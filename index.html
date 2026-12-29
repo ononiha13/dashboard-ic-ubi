@@ -149,8 +149,11 @@
       border-radius: 12px;
       padding: 18px;
     }
+    .card.clickable { cursor: pointer; transition: border-color .15s ease; }
+    .card.clickable:hover { border-color: var(--accent); }
     .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
     .val { font-size: 28px; font-weight: 700; margin-top: 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .controls {
       display: flex;
       gap: 12px;
@@ -242,7 +245,8 @@
       <span class="drawer-title">Menu IC</span>
       <button id="btnCloseDrawer" class="close-btn" type="button">Tutup</button>
     </div>
-    <button class="nav-btn active" data-view="rekap" type="button">Log Opname &amp; Selisih</button>
+    <button class="nav-btn active" data-view="overview" type="button">Dashboard Utama</button>
+    <button class="nav-btn" data-view="rekap" type="button">Log Opname &amp; Selisih</button>
     <button class="nav-btn" data-view="temuan" type="button">Temuan Audit</button>
     <button class="nav-btn" data-view="gudang" type="button">Ringkasan Per Gudang</button>
     <button class="nav-btn" data-view="odoo" type="button">Monitoring IA Odoo</button>
@@ -258,7 +262,7 @@
         <button id="btnBurger" class="burger" type="button" aria-label="Buka Menu">☰</button>
         <div>
           <h1 id="pageTitle">Inventory Control Report — PT Universal Bahtera Indo</h1>
-          <div id="pageSub" class="sub">Log Opname &amp; Selisih • Sumber: LOG_SELISIH via Apps Script</div>
+          <div id="pageSub" class="sub">Dashboard Utama • Ringkasan &amp; Katalog Item Master ICS 2027</div>
         </div>
       </div>
       <div class="actions">
@@ -267,8 +271,53 @@
       </div>
     </div>
 
+    <!-- VIEW 0: DASHBOARD UTAMA (DEFAULT LANDING) -->
+    <section id="view-overview" class="view active">
+      <div class="grid">
+        <div class="card">
+          <div class="label">Total Master Item</div>
+          <div id="oItems" class="val">0</div>
+          <div class="hint">Sumber: MASTER ITEM</div>
+        </div>
+        <div class="card clickable" onclick="switchView('rekap')">
+          <div class="label">Catatan Selisih</div>
+          <div id="oSelisih" class="val">0</div>
+          <div class="hint">Klik untuk buka Log Opname</div>
+        </div>
+        <div class="card clickable" onclick="switchView('temuan')">
+          <div class="label">Temuan Audit</div>
+          <div id="oTemuan" class="val">0</div>
+          <div class="hint">Klik untuk buka Dashboard Auditor</div>
+        </div>
+        <div class="card clickable" onclick="switchView('odoo')">
+          <div class="label">Monitoring IA Odoo</div>
+          <div id="oOdoo" class="val">0</div>
+          <div class="hint">Klik untuk buka IA_ODOO</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="masterSearch" type="text" placeholder="Cari nama item atau satuan di PT Universal Bahtera Indo..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">No</th>
+              <th>Item / Produk</th>
+              <th style="width:140px;">Satuan (Unit)</th>
+            </tr>
+          </thead>
+          <tbody id="masterBody">
+            <tr><td colspan="3">Memuat daftar item...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- VIEW 1: LOG OPNAME & SELISIH -->
-    <section id="view-rekap" class="view active">
+    <section id="view-rekap" class="view">
       <div class="grid">
         <div class="card"><div class="label">Total Baris Catatan</div><div id="kTotal" class="val">0</div></div>
         <div class="card"><div class="label">Total Selisih (Net)</div><div id="kNet" class="val">0</div></div>
@@ -403,7 +452,7 @@
   </div>
 
   <script>
-    const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec](https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
+    const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
     const STORAGE_KEY = "ic_ubi_api_url";
 
     const params = new URLSearchParams(window.location.search);
@@ -415,6 +464,7 @@
     const btnCloseDrawer = document.getElementById("btnCloseDrawer");
     const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
     const views = {
+      overview: document.getElementById("view-overview"),
       rekap: document.getElementById("view-rekap"),
       temuan: document.getElementById("view-temuan"),
       gudang: document.getElementById("view-gudang"),
@@ -424,6 +474,7 @@
 
     const btnApi = document.getElementById("btnApi");
     const btnRefresh = document.getElementById("btnRefresh");
+    const masterSearch = document.getElementById("masterSearch");
     const searchInput = document.getElementById("searchInput");
     const warehouseSelect = document.getElementById("warehouseSelect");
 
@@ -434,6 +485,7 @@
     const temuanSearch = document.getElementById("temuanSearch");
     const odooSearch = document.getElementById("odooSearch");
 
+    const masterBody = document.getElementById("masterBody");
     const tbody = document.getElementById("tbody");
     const temuanBody = document.getElementById("temuanBody");
     const gudangBody = document.getElementById("gudangBody");
@@ -458,18 +510,19 @@
     backdrop.addEventListener("click", closeDrawer);
 
     const subLabels = {
+      overview: "Dashboard Utama • Ringkasan & Katalog Item Master ICS 2027",
       rekap: "Log Opname & Selisih • Sumber: LOG_SELISIH via Apps Script",
       temuan: "Dashboard Auditor • Pilih gudang untuk melihat LOG_TEMUAN",
       gudang: "Ringkasan Per Gudang • Klik nama gudang untuk langsung memfilter di Log Opname & Selisih",
       odoo: "Monitoring IA Odoo • Sumber: IA_ODOO via Apps Script"
     };
 
-    function switchView(viewName) {
+    window.switchView = function(viewName) {
       Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === viewName));
       navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
-      pageSub.textContent = subLabels[viewName] || subLabels.rekap;
+      pageSub.textContent = subLabels[viewName] || subLabels.overview;
       closeDrawer();
-    }
+    };
 
     navButtons.forEach(btn => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
@@ -478,6 +531,7 @@
     let allRows = [];
     let temuanRows = [];
     let iaOdooRows = [];
+    let masterRows = [];
 
     function getApiUrl() {
       return localStorage.getItem(STORAGE_KEY) || DEFAULT_URL;
@@ -488,6 +542,34 @@
       const d = new Date(val);
       if (Number.isNaN(d.getTime())) return String(val);
       return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function renderOverview() {
+      document.getElementById("oItems").textContent = masterRows.length;
+      document.getElementById("oSelisih").textContent = allRows.length;
+      document.getElementById("oTemuan").textContent = temuanRows.length;
+      document.getElementById("oOdoo").textContent = iaOdooRows.length;
+
+      const q = masterSearch.value.trim().toLowerCase();
+      const filtered = masterRows.filter(r => {
+        const item = String(r.Item ?? r.item ?? "");
+        const unit = String(r.Unit ?? r.unit ?? "");
+        return !q || item.toLowerCase().includes(q) || unit.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        masterBody.innerHTML = '<tr><td colspan="3">Belum ada data item di MASTER ITEM (atau tidak cocok dengan pencarian).</td></tr>';
+        return;
+      }
+
+      const shown = filtered.slice(0, 100);
+      masterBody.innerHTML = shown.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.Item ?? r.item ?? ""}</td>
+          <td>${r.Unit ?? r.unit ?? ""}</td>
+        </tr>
+      `).join("");
     }
 
     function renderRekap() {
@@ -723,13 +805,16 @@
           allRows = json;
           temuanRows = [];
           iaOdooRows = [];
+          masterRows = [];
         } else {
           allRows = json.selisih || json.data || json.rows || [];
           temuanRows = json.temuan || [];
           iaOdooRows = json.iaOdoo || [];
+          masterRows = json.masterItem || [];
         }
 
         populateWarehouses();
+        renderOverview();
         renderRekap();
         renderTemuan();
         renderGudang();
@@ -738,6 +823,7 @@
         const now = new Date();
         statusText.textContent = `Terakhir diperbarui: ${now.toTimeString().slice(0, 8)}`;
       } catch (err) {
+        masterBody.innerHTML = '<tr><td colspan="3">Gagal memuat data dari API.</td></tr>';
         tbody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
         temuanBody.innerHTML = '<tr><td colspan="7">Gagal memuat data dari API.</td></tr>';
         gudangBody.innerHTML = '<tr><td colspan="5">Gagal memuat data dari API.</td></tr>';
@@ -755,6 +841,7 @@
     });
 
     btnRefresh.addEventListener("click", loadData);
+    masterSearch.addEventListener("input", renderOverview);
     searchInput.addEventListener("input", renderRekap);
     warehouseSelect.addEventListener("change", renderRekap);
     auditorWarehouseSelect.addEventListener("change", renderTemuan);
