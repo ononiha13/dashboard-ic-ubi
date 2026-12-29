@@ -8,6 +8,7 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --panel: #0b1220;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -24,6 +25,8 @@
       padding: 24px;
     }
     .wrap { max-width: 1200px; margin: 0 auto; }
+
+    /* Top bar + hamburger */
     .top {
       display: flex;
       justify-content: space-between;
@@ -31,6 +34,21 @@
       gap: 16px;
       flex-wrap: wrap;
       margin-bottom: 20px;
+    }
+    .title-group { display: flex; align-items: flex-start; gap: 12px; }
+    .burger {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     h1 { margin: 0 0 4px; font-size: 24px; }
     .sub { color: var(--muted); font-size: 14px; }
@@ -45,6 +63,80 @@
       background: var(--btn);
     }
     button.primary { background: var(--accent); }
+
+    /* Drawer & backdrop */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      z-index: 40;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      max-width: 85vw;
+      height: 100vh;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      transform: translateX(-100%);
+      transition: transform .22s ease;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .drawer-title { font-weight: 700; font-size: 15px; }
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .nav-btn:hover { background: rgba(148, 163, 184, 0.12); }
+    .nav-btn.active {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .drawer-foot {
+      margin-top: auto;
+      padding: 12px 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -91,17 +183,46 @@
     .minus { color: #f87171; font-weight: 600; }
     .plus { color: var(--positive); font-weight: 600; }
     .status { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .hint-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
     @media (max-width: 800px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
+  <div id="backdrop" class="backdrop"></div>
+
+  <aside id="drawer" class="drawer" aria-label="Menu Navigasi">
+    <div class="drawer-head">
+      <span class="drawer-title">Menu IC</span>
+      <button id="btnCloseDrawer" class="close-btn" type="button">Tutup</button>
+    </div>
+    <button class="nav-btn active" data-view="rekap" type="button">Rekap Hasil Opname</button>
+    <button class="nav-btn" data-view="temuan" type="button">Temuan</button>
+    <button class="nav-btn" data-view="gudang" type="button">Ringkasan Per Gudang</button>
+    <button class="nav-btn" data-view="lainnya" type="button">Menu Tambahan (Ide Baru)</button>
+    <div class="drawer-foot">
+      PT Universal Bahtera Indo<br />
+      Sumber: Data IC
+    </div>
+  </aside>
+
   <div class="wrap">
     <div class="top">
-      <div>
-        <h1>Inventory Control Report — PT Universal Bahtera Indo</h1>
-        <div class="sub">Sumber data: Google Sheets (Data IC) via Apps Script</div>
+      <div class="title-group">
+        <button id="btnBurger" class="burger" type="button" aria-label="Buka Menu">☰</button>
+        <div>
+          <h1 id="pageTitle">Inventory Control Report — PT Universal Bahtera Indo</h1>
+          <div id="pageSub" class="sub">Rekap Hasil Opname • Sumber data: Google Sheets (Data IC) via Apps Script</div>
+        </div>
       </div>
       <div class="actions">
         <button id="btnApi" type="button" style="display:none;">Ganti URL API</button>
@@ -109,37 +230,91 @@
       </div>
     </div>
 
-    <div class="grid">
-      <div class="card"><div class="label">Total Baris Catatan</div><div id="kTotal" class="val">0</div></div>
-      <div class="card"><div class="label">Total Selisih (Net)</div><div id="kNet" class="val">0</div></div>
-      <div class="card"><div class="label">Item Minus (Kurang)</div><div id="kMinus" class="val">0</div></div>
-      <div class="card"><div class="label">Item Plus (Lebih)</div><div id="kPlus" class="val">0</div></div>
-    </div>
+    <!-- VIEW 1: REKAP HASIL OPNAME -->
+    <section id="view-rekap" class="view active">
+      <div class="grid">
+        <div class="card"><div class="label">Total Baris Catatan</div><div id="kTotal" class="val">0</div></div>
+        <div class="card"><div class="label">Total Selisih (Net)</div><div id="kNet" class="val">0</div></div>
+        <div class="card"><div class="label">Item Minus (Kurang)</div><div id="kMinus" class="val">0</div></div>
+        <div class="card"><div class="label">Item Plus (Lebih)</div><div id="kPlus" class="val">0</div></div>
+      </div>
 
-    <div class="controls">
-      <input id="searchInput" type="text" placeholder="Cari Product atau Keterangan..." />
-      <select id="warehouseSelect">
-        <option value="">Semua Gudang</option>
-      </select>
-    </div>
+      <div class="controls">
+        <input id="searchInput" type="text" placeholder="Cari Product atau Keterangan..." />
+        <select id="warehouseSelect">
+          <option value="">Semua Gudang</option>
+        </select>
+      </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Gudang</th>
-            <th>Product</th>
-            <th>Selisih</th>
-            <th>Satuan</th>
-            <th>Keterangan</th>
-          </tr>
-        </thead>
-        <tbody id="tbody">
-          <tr><td colspan="6">Memuat data...</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Gudang</th>
+              <th>Product</th>
+              <th>Selisih</th>
+              <th>Satuan</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="6">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TEMUAN -->
+    <section id="view-temuan" class="view">
+      <div class="controls">
+        <input id="temuanSearch" type="text" placeholder="Cari temuan, gudang, atau keterangan..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Gudang</th>
+              <th>Product</th>
+              <th>Selisih</th>
+              <th>Keterangan / Temuan</th>
+            </tr>
+          </thead>
+          <tbody id="temuanBody">
+            <tr><td colspan="5">Memuat data temuan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RINGKASAN PER GUDANG -->
+    <section id="view-gudang" class="view">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gudang</th>
+              <th>Jumlah Baris</th>
+              <th>Minus</th>
+              <th>Plus</th>
+              <th>Selisih Net</th>
+            </tr>
+          </thead>
+          <tbody id="gudangBody">
+            <tr><td colspan="5">Memuat ringkasan gudang...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MENU TAMBAHAN -->
+    <section id="view-lainnya" class="view">
+      <div class="hint-box">
+        <strong>Ruang untuk ide berikutnya</strong><br />
+        Tab ini sudah disiapkan agar nanti kalau Anda ingin menambah tampilan (misalnya <em>Rekap Berita Acara</em>, <em>Status FPK</em>, atau <em>Export CSV</em>), kita tinggal menyambungkannya ke menu garis tiga tanpa mengubah alur utama.
+      </div>
+    </section>
 
     <div id="statusText" class="status">Menyiapkan dashboard...</div>
   </div>
@@ -151,16 +326,63 @@
     const params = new URLSearchParams(window.location.search);
     const isAdmin = params.get("admin") === "1";
 
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const btnBurger = document.getElementById("btnBurger");
+    const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+    const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
+    const views = {
+      rekap: document.getElementById("view-rekap"),
+      temuan: document.getElementById("view-temuan"),
+      gudang: document.getElementById("view-gudang"),
+      lainnya: document.getElementById("view-lainnya")
+    };
+    const pageSub = document.getElementById("pageSub");
+
     const btnApi = document.getElementById("btnApi");
     const btnRefresh = document.getElementById("btnRefresh");
     const searchInput = document.getElementById("searchInput");
+    const temuanSearch = document.getElementById("temuanSearch");
     const warehouseSelect = document.getElementById("warehouseSelect");
     const tbody = document.getElementById("tbody");
+    const temuanBody = document.getElementById("temuanBody");
+    const gudangBody = document.getElementById("gudangBody");
     const statusText = document.getElementById("statusText");
 
     if (isAdmin) {
       btnApi.style.display = "inline-block";
     }
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    btnBurger.addEventListener("click", openDrawer);
+    btnCloseDrawer.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    const subLabels = {
+      rekap: "Rekap Hasil Opname • Sumber data: Google Sheets (Data IC) via Apps Script",
+      temuan: "Temuan & Selisih • Fokus baris yang memiliki selisih atau catatan",
+      gudang: "Ringkasan Per Gudang • Klik nama gudang untuk langsung memfilter di Rekap",
+      lainnya: "Menu Tambahan • Siap diisi fitur lanjutan"
+    };
+
+    function switchView(viewName) {
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === viewName));
+      navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
+      pageSub.textContent = subLabels[viewName] || subLabels.rekap;
+      closeDrawer();
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
 
     let allRows = [];
 
@@ -175,7 +397,7 @@
       return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
     }
 
-    function render() {
+    function renderRekap() {
       const q = searchInput.value.trim().toLowerCase();
       const wh = warehouseSelect.value;
 
@@ -222,6 +444,74 @@
       }).join("");
     }
 
+    function renderTemuan() {
+      const q = temuanSearch.value.trim().toLowerCase();
+      const rows = allRows.filter(r => {
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        const gudang = String(r.Gudang ?? r.gudang ?? "");
+        const product = String(r.Product ?? r.product ?? "");
+        const ket = String(r.Keterangan ?? r.keterangan ?? "");
+        const isFinding = n !== 0 || ket.trim() !== "";
+        const matchQ = !q || gudang.toLowerCase().includes(q) || product.toLowerCase().includes(q) || ket.toLowerCase().includes(q);
+        return isFinding && matchQ;
+      });
+
+      if (!rows.length) {
+        temuanBody.innerHTML = '<tr><td colspan="5">Belum ada temuan yang tercatat.</td></tr>';
+        return;
+      }
+
+      temuanBody.innerHTML = rows.map(r => {
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        const cls = n < 0 ? "minus" : (n > 0 ? "plus" : "");
+        return `
+          <tr>
+            <td>${formatDate(r.Tanggal ?? r.tanggal ?? "")}</td>
+            <td>${r.Gudang ?? r.gudang ?? ""}</td>
+            <td>${r.Product ?? r.product ?? ""}</td>
+            <td class="${cls}">${n}</td>
+            <td>${r.Keterangan ?? r.keterangan ?? ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderGudang() {
+      const map = new Map();
+      allRows.forEach(r => {
+        const wh = String(r.Gudang ?? r.gudang ?? "Tanpa Gudang").trim() || "Tanpa Gudang";
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        if (!map.has(wh)) map.set(wh, { wh, count: 0, minus: 0, plus: 0, net: 0 });
+        const item = map.get(wh);
+        item.count++;
+        item.net += n;
+        if (n < 0) item.minus++;
+        if (n > 0) item.plus++;
+      });
+
+      const list = Array.from(map.values()).sort((a, b) => a.wh.localeCompare(b.wh));
+      if (!list.length) {
+        gudangBody.innerHTML = '<tr><td colspan="5">Belum ada data gudang.</td></tr>';
+        return;
+      }
+
+      gudangBody.innerHTML = list.map(item => `
+        <tr>
+          <td><button type="button" class="nav-btn" style="display:inline-block;width:auto;padding:4px 8px;" onclick="filterByGudang('${item.wh.replace(/'/g, "\\'")}')">${item.wh}</button></td>
+          <td>${item.count}</td>
+          <td class="minus">${item.minus}</td>
+          <td class="plus">${item.plus}</td>
+          <td>${item.net}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.filterByGudang = function(wh) {
+      warehouseSelect.value = wh;
+      renderRekap();
+      switchView("rekap");
+    };
+
     function populateWarehouses() {
       const current = warehouseSelect.value;
       const set = new Set(allRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim()).filter(Boolean));
@@ -238,11 +528,15 @@
         const json = await res.json();
         allRows = Array.isArray(json) ? json : (json.data || json.rows || []);
         populateWarehouses();
-        render();
+        renderRekap();
+        renderTemuan();
+        renderGudang();
         const now = new Date();
         statusText.textContent = `Terakhir diperbarui: ${now.toTimeString().slice(0, 8)}`;
       } catch (err) {
         tbody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
+        temuanBody.innerHTML = '<tr><td colspan="5">Gagal memuat data dari API.</td></tr>';
+        gudangBody.innerHTML = '<tr><td colspan="5">Gagal memuat data dari API.</td></tr>';
         statusText.textContent = "Gagal memuat data.";
       }
     }
@@ -256,8 +550,9 @@
     });
 
     btnRefresh.addEventListener("click", loadData);
-    searchInput.addEventListener("input", render);
-    warehouseSelect.addEventListener("change", render);
+    searchInput.addEventListener("input", renderRekap);
+    warehouseSelect.addEventListener("change", renderRekap);
+    temuanSearch.addEventListener("input", renderTemuan);
 
     loadData();
   </script>
