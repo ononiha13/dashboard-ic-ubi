@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Inventory Control — PT Universal Bahtera Indo</title>
+  <title>Dashboard Inventory Control – PT Universal Bahtera Indo</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,70 +13,65 @@
       --muted: #94a3b8;
       --accent: #ef4444;
       --positive: #22c55e;
-      --negative: #f87171;
+      --btn: #334155;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       padding: 24px;
     }
-    .container { max-width: 1180px; margin: 0 auto; }
-    header {
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .top {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
       margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 1.35rem; font-weight: 700; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .actions { display: flex; gap: 8px; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
+      border: 0;
       border-radius: 8px;
+      padding: 10px 16px;
       font-weight: 600;
       cursor: pointer;
+      color: #fff;
+      background: var(--btn);
     }
-    button.secondary {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .stats {
+    button.primary { background: var(--accent); }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 18px;
     }
-    .card .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
-    .card .value { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
-    .filters {
+    .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .val { font-size: 28px; font-weight: 700; margin-top: 8px; }
+    .controls {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
     input, select {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.92rem;
+      padding: 10px 12px;
+      font-size: 14px;
     }
     input { flex: 1; min-width: 240px; }
     .table-wrap {
@@ -85,55 +80,50 @@
       border-radius: 12px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #162032; color: var(--muted); font-weight: 600; }
-    tr:last-child td { border-bottom: none; }
-    .pos { color: var(--positive); font-weight: 600; }
-    .neg { color: var(--negative); font-weight: 600; }
-    .status { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, .14);
+      font-size: 14px;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .minus { color: #f87171; font-weight: 600; }
+    .plus { color: var(--positive); font-weight: 600; }
+    .status { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="wrap">
+    <div class="top">
       <div>
         <h1>Inventory Control Report — PT Universal Bahtera Indo</h1>
-        <div class="subtitle">Sumber data: Google Sheets (Data IC) via Apps Script</div>
+        <div class="sub">Sumber data: Google Sheets (Data IC) via Apps Script</div>
       </div>
       <div class="actions">
-        <button class="secondary" onclick="ubahUrl()">Ganti URL API</button>
-        <button onclick="muatData()">Refresh Data</button>
+        <button id="btnApi" type="button" style="display:none;">Ganti URL API</button>
+        <button id="btnRefresh" class="primary" type="button">Refresh Data</button>
       </div>
-    </header>
+    </div>
 
-    <section class="stats">
-      <div class="card">
-        <div class="label">Total Baris Catatan</div>
-        <div class="value" id="statRows">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Total Selisih (Net)</div>
-        <div class="value" id="statNet">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Item Minus (Kurang)</div>
-        <div class="value" id="statMinus">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Item Plus (Lebih)</div>
-        <div class="value" id="statPlus">0</div>
-      </div>
-    </section>
+    <div class="grid">
+      <div class="card"><div class="label">Total Baris Catatan</div><div id="kTotal" class="val">0</div></div>
+      <div class="card"><div class="label">Total Selisih (Net)</div><div id="kNet" class="val">0</div></div>
+      <div class="card"><div class="label">Item Minus (Kurang)</div><div id="kMinus" class="val">0</div></div>
+      <div class="card"><div class="label">Item Plus (Lebih)</div><div id="kPlus" class="val">0</div></div>
+    </div>
 
-    <section class="filters">
-      <input id="searchInput" type="text" placeholder="Cari Product atau Keterangan..." oninput="renderTable()" />
-      <select id="gudangFilter" onchange="renderTable()">
+    <div class="controls">
+      <input id="searchInput" type="text" placeholder="Cari Product atau Keterangan..." />
+      <select id="warehouseSelect">
         <option value="">Semua Gudang</option>
       </select>
-    </section>
+    </div>
 
-    <section class="table-wrap">
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -145,130 +135,131 @@
             <th>Keterangan</th>
           </tr>
         </thead>
-        <tbody id="tableBody">
+        <tbody id="tbody">
           <tr><td colspan="6">Memuat data...</td></tr>
         </tbody>
       </table>
-    </section>
+    </div>
 
-    <div class="status" id="statusText">Menyiapkan koneksi...</div>
+    <div id="statusText" class="status">Menyiapkan dashboard...</div>
   </div>
 
   <script>
-    const DEFAULT_URL = "TEMPEL_URL_WEB_APP_ANDA_DI_SINI";
-    let semuaData = [];
+    const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
+    const STORAGE_KEY = "ic_ubi_api_url";
+
+    const params = new URLSearchParams(window.location.search);
+    const isAdmin = params.get("admin") === "1";
+
+    const btnApi = document.getElementById("btnApi");
+    const btnRefresh = document.getElementById("btnRefresh");
+    const searchInput = document.getElementById("searchInput");
+    const warehouseSelect = document.getElementById("warehouseSelect");
+    const tbody = document.getElementById("tbody");
+    const statusText = document.getElementById("statusText");
+
+    if (isAdmin) {
+      btnApi.style.display = "inline-block";
+    }
+
+    let allRows = [];
 
     function getApiUrl() {
-      const saved = localStorage.getItem("IC_API_URL");
-      if (saved && saved.startsWith("http")) return saved;
-      return DEFAULT_URL;
+      return localStorage.getItem(STORAGE_KEY) || DEFAULT_URL;
     }
 
-    function ubahUrl() {
-      const current = getApiUrl();
-      const input = prompt("Tempel URL Web App Apps Script Anda:", current === DEFAULT_URL ? "" : current);
-      if (input && input.trim().startsWith("http")) {
-        localStorage.setItem("IC_API_URL", input.trim());
-        muatData();
-      }
-    }
-
-    function formatTanggal(val) {
-      if (!val) return "-";
+    function formatDate(val) {
+      if (!val) return "";
       const d = new Date(val);
-      if (isNaN(d.getTime())) return String(val);
+      if (Number.isNaN(d.getTime())) return String(val);
       return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
     }
 
-    async function muatData() {
-      const url = getApiUrl();
-      const statusEl = document.getElementById("statusText");
-      const tbody = document.getElementById("tableBody");
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const wh = warehouseSelect.value;
 
-      if (!url || url.includes("TEMPEL_URL")) {
-        tbody.innerHTML = '<tr><td colspan="6">Klik <b>Ganti URL API</b> lalu tempel URL Web App Apps Script Anda.</td></tr>';
-        statusEl.textContent = "URL API belum diatur.";
-        return;
-      }
-
-      statusEl.textContent = "Mengambil data dari Google Sheets...";
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        semuaData = Array.isArray(json) ? json : [];
-        isiFilterGudang();
-        renderTable();
-        statusEl.textContent = "Terakhir diperbarui: " + new Date().toLocaleTimeString("id-ID");
-      } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="6">Gagal memuat data. Periksa akses deployment Apps Script (Siapa saja).</td></tr>';
-        statusEl.textContent = "Error: " + err.message;
-      }
-    }
-
-    function isiFilterGudang() {
-      const select = document.getElementById("gudangFilter");
-      const nilaiSekarang = select.value;
-      const gudangUnik = [...new Set(semuaData.map(r => (r.Gudang || "").toString().trim()).filter(Boolean))].sort();
-      select.innerHTML = '<option value="">Semua Gudang</option>' +
-        gudangUnik.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-      select.value = gudangUnik.includes(nilaiSekarang) ? nilaiSekarang : "";
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderTable() {
-      const q = document.getElementById("searchInput").value.toLowerCase().trim();
-      const gudang = document.getElementById("gudangFilter").value;
-
-      const filtered = semuaData.filter(row => {
-        const cocokGudang = !gudang || String(row.Gudang || "").trim() === gudang;
-        const teks = `${row.Product || ""} ${row.Keterangan || ""} ${row.Gudang || ""}`.toLowerCase();
-        const cocokCari = !q || teks.includes(q);
-        return cocokGudang && cocokCari;
+      const filtered = allRows.filter(r => {
+        const gudang = String(r.Gudang ?? r.gudang ?? "");
+        const product = String(r.Product ?? r.product ?? "");
+        const ket = String(r.Keterangan ?? r.keterangan ?? "");
+        const matchWh = !wh || gudang === wh;
+        const matchQ = !q || product.toLowerCase().includes(q) || ket.toLowerCase().includes(q) || gudang.toLowerCase().includes(q);
+        return matchWh && matchQ;
       });
 
       let net = 0, minus = 0, plus = 0;
       filtered.forEach(r => {
-        const n = Number(r.Selisih) || 0;
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
         net += n;
         if (n < 0) minus++;
         if (n > 0) plus++;
       });
 
-      document.getElementById("statRows").textContent = filtered.length;
-      document.getElementById("statNet").textContent = net;
-      document.getElementById("statMinus").textContent = minus;
-      document.getElementById("statPlus").textContent = plus;
+      document.getElementById("kTotal").textContent = filtered.length;
+      document.getElementById("kNet").textContent = net;
+      document.getElementById("kMinus").textContent = minus;
+      document.getElementById("kPlus").textContent = plus;
 
-      const tbody = document.getElementById("tableBody");
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="6">Tidak ada data yang cocok.</td></tr>';
         return;
       }
 
       tbody.innerHTML = filtered.map(r => {
-        const n = Number(r.Selisih) || 0;
-        const cls = n < 0 ? "neg" : (n > 0 ? "pos" : "");
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        const cls = n < 0 ? "minus" : (n > 0 ? "plus" : "");
         return `
           <tr>
-            <td>${escapeHtml(formatTanggal(r.Tanggal))}</td>
-            <td>${escapeHtml(r.Gudang || "-")}</td>
-            <td>${escapeHtml(r.Product || "-")}</td>
+            <td>${formatDate(r.Tanggal ?? r.tanggal ?? "")}</td>
+            <td>${r.Gudang ?? r.gudang ?? ""}</td>
+            <td>${r.Product ?? r.product ?? ""}</td>
             <td class="${cls}">${n}</td>
-            <td>${escapeHtml(r.Satuan || "-")}</td>
-            <td>${escapeHtml(r.Keterangan || "-")}</td>
+            <td>${r.Satuan ?? r.satuan ?? ""}</td>
+            <td>${r.Keterangan ?? r.keterangan ?? ""}</td>
           </tr>
         `;
       }).join("");
     }
 
-    muatData();
+    function populateWarehouses() {
+      const current = warehouseSelect.value;
+      const set = new Set(allRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim()).filter(Boolean));
+      warehouseSelect.innerHTML = '<option value="">Semua Gudang</option>' +
+        Array.from(set).sort().map(w => `<option value="${w}">${w}</option>`).join("");
+      warehouseSelect.value = current;
+    }
+
+    async function loadData() {
+      const url = getApiUrl();
+      statusText.textContent = "Memuat data...";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const json = await res.json();
+        allRows = Array.isArray(json) ? json : (json.data || json.rows || []);
+        populateWarehouses();
+        render();
+        const now = new Date();
+        statusText.textContent = `Terakhir diperbarui: ${now.toTimeString().slice(0, 8)}`;
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
+        statusText.textContent = "Gagal memuat data.";
+      }
+    }
+
+    btnApi.addEventListener("click", () => {
+      const next = prompt("Masukkan URL Web App Apps Script (/exec):", getApiUrl());
+      if (next && next.trim()) {
+        localStorage.setItem(STORAGE_KEY, next.trim());
+        loadData();
+      }
+    });
+
+    btnRefresh.addEventListener("click", loadData);
+    searchInput.addEventListener("input", render);
+    warehouseSelect.addEventListener("change", render);
+
+    loadData();
   </script>
 </body>
 </html>
