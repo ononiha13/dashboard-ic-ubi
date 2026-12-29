@@ -205,7 +205,7 @@
       <span class="drawer-title">Menu IC</span>
       <button id="btnCloseDrawer" class="close-btn" type="button">Tutup</button>
     </div>
-    <button class="nav-btn active" data-view="rekap" type="button">Rekap Hasil Opname</button>
+    <button class="nav-btn active" data-view="rekap" type="button">Log Opname & Selisih</button>
     <button class="nav-btn" data-view="temuan" type="button">Temuan</button>
     <button class="nav-btn" data-view="gudang" type="button">Ringkasan Per Gudang</button>
     <button class="nav-btn" data-view="lainnya" type="button">Menu Tambahan (Ide Baru)</button>
@@ -221,7 +221,7 @@
         <button id="btnBurger" class="burger" type="button" aria-label="Buka Menu">☰</button>
         <div>
           <h1 id="pageTitle">Inventory Control Report — PT Universal Bahtera Indo</h1>
-          <div id="pageSub" class="sub">Rekap Hasil Opname • Sumber data: Google Sheets (Data IC) via Apps Script</div>
+          <div id="pageSub" class="sub">Log Opname & Selisih • Sumber data: Google Sheets (Data IC) via Apps Script</div>
         </div>
       </div>
       <div class="actions">
@@ -230,7 +230,7 @@
       </div>
     </div>
 
-    <!-- VIEW 1: REKAP HASIL OPNAME -->
+    <!-- VIEW 1: Log Opname & Selisih -->
     <section id="view-rekap" class="view active">
       <div class="grid">
         <div class="card"><div class="label">Total Baris Catatan</div><div id="kTotal" class="val">0</div></div>
@@ -367,7 +367,7 @@
     backdrop.addEventListener("click", closeDrawer);
 
     const subLabels = {
-      rekap: "Rekap Hasil Opname • Sumber data: Google Sheets (Data IC) via Apps Script",
+      rekap: "Log Opname & Selisih • Sumber data: Google Sheets (Data IC) via Apps Script",
       temuan: "Temuan & Selisih • Fokus baris yang memiliki selisih atau catatan",
       gudang: "Ringkasan Per Gudang • Klik nama gudang untuk langsung memfilter di Rekap",
       lainnya: "Menu Tambahan • Siap diisi fitur lanjutan"
