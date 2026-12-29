@@ -223,20 +223,12 @@
       text-align: left;
       border-bottom: 1px solid rgba(148, 163, 184, .14);
       font-size: 14px;
+      vertical-align: top;
     }
     th { color: var(--muted); font-weight: 600; }
     .minus { color: #f87171; font-weight: 600; }
     .plus { color: var(--positive); font-weight: 600; }
     .status { margin-top: 12px; color: var(--muted); font-size: 13px; }
-    .hint-box {
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-    }
     @media (max-width: 800px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -253,10 +245,10 @@
     <button class="nav-btn active" data-view="rekap" type="button">Log Opname &amp; Selisih</button>
     <button class="nav-btn" data-view="temuan" type="button">Temuan Audit</button>
     <button class="nav-btn" data-view="gudang" type="button">Ringkasan Per Gudang</button>
-    <button class="nav-btn" data-view="lainnya" type="button">Menu Tambahan (Ide Baru)</button>
+    <button class="nav-btn" data-view="odoo" type="button">Monitoring IA Odoo</button>
     <div class="drawer-foot">
       PT Universal Bahtera Indo<br />
-      Sumber: Data IC
+      Sumber: Master ICS 2027
     </div>
   </aside>
 
@@ -266,7 +258,7 @@
         <button id="btnBurger" class="burger" type="button" aria-label="Buka Menu">☰</button>
         <div>
           <h1 id="pageTitle">Inventory Control Report — PT Universal Bahtera Indo</h1>
-          <div id="pageSub" class="sub">Log Opname &amp; Selisih • Sumber data: Google Sheets (Data IC) via Apps Script</div>
+          <div id="pageSub" class="sub">Log Opname &amp; Selisih • Sumber: LOG_SELISIH via Apps Script</div>
         </div>
       </div>
       <div class="actions">
@@ -285,7 +277,7 @@
       </div>
 
       <div class="controls">
-        <input id="searchInput" type="text" placeholder="Cari Product atau Keterangan..." />
+        <input id="searchInput" type="text" placeholder="Cari Kode Item, Product, atau Status..." />
         <select id="warehouseSelect">
           <option value="">Semua Gudang</option>
         </select>
@@ -299,8 +291,8 @@
               <th>Gudang</th>
               <th>Product</th>
               <th>Selisih</th>
-              <th>Satuan</th>
-              <th>Keterangan</th>
+              <th>Status</th>
+              <th>Kode Item</th>
             </tr>
           </thead>
           <tbody id="tbody">
@@ -333,13 +325,13 @@
       <div id="auditorContent" style="display:none;">
         <div class="grid">
           <div class="card"><div class="label">Temuan Gudang</div><div id="aTotal" class="val">0</div></div>
-          <div class="card"><div class="label">Selisih Net</div><div id="aNet" class="val">0</div></div>
-          <div class="card"><div class="label">Item Minus</div><div id="aMinus" class="val">0</div></div>
-          <div class="card"><div class="label">Item Plus</div><div id="aPlus" class="val">0</div></div>
+          <div class="card"><div class="label">Risk High / Critical</div><div id="aRisk" class="val">0</div></div>
+          <div class="card"><div class="label">Open / Proses</div><div id="aOpen" class="val">0</div></div>
+          <div class="card"><div class="label">Closed / Selesai</div><div id="aClosed" class="val">0</div></div>
         </div>
 
         <div class="controls">
-          <input id="temuanSearch" type="text" placeholder="Cari produk atau keterangan temuan di gudang ini..." />
+          <input id="temuanSearch" type="text" placeholder="Cari kategori, PIC, status, atau kronologi temuan..." />
         </div>
 
         <div class="table-wrap">
@@ -348,13 +340,15 @@
               <tr>
                 <th>Tanggal</th>
                 <th>Gudang</th>
-                <th>Product</th>
-                <th>Selisih</th>
-                <th>Keterangan / Temuan</th>
+                <th>Kategori</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th>PIC IC</th>
+                <th>Detail / Kronologi</th>
               </tr>
             </thead>
             <tbody id="temuanBody">
-              <tr><td colspan="5">Memuat data temuan...</td></tr>
+              <tr><td colspan="7">Memuat data temuan...</td></tr>
             </tbody>
           </table>
         </div>
@@ -381,11 +375,27 @@
       </div>
     </section>
 
-    <!-- VIEW 4: MENU TAMBAHAN -->
-    <section id="view-lainnya" class="view">
-      <div class="hint-box">
-        <strong>Ruang untuk ide berikutnya</strong><br />
-        Tab ini sudah disiapkan agar nanti kalau Anda ingin menambah tampilan (misalnya <em>Berita Acara</em>, <em>Status FPK</em>, atau <em>Export CSV</em>), kita tinggal menyambungkannya ke menu garis tiga tanpa mengubah alur utama.
+    <!-- VIEW 4: MONITORING IA ODOO -->
+    <section id="view-odoo" class="view">
+      <div class="controls">
+        <input id="odooSearch" type="text" placeholder="Cari No PI, Gudang, PIC IC, Reason IA, atau Status..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th>
+              <th>Gudang</th>
+              <th>No PI</th>
+              <th>PIC IC</th>
+              <th>Reason IA</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="odooBody">
+            <tr><td colspan="6">Memuat data IA Odoo...</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -408,7 +418,7 @@
       rekap: document.getElementById("view-rekap"),
       temuan: document.getElementById("view-temuan"),
       gudang: document.getElementById("view-gudang"),
-      lainnya: document.getElementById("view-lainnya")
+      odoo: document.getElementById("view-odoo")
     };
     const pageSub = document.getElementById("pageSub");
 
@@ -419,4 +429,339 @@
 
     const auditorWarehouseSelect = document.getElementById("auditorWarehouseSelect");
     const auditorChips = document.getElementById("auditorChips");
-    const auditorGate = document.getElementById("auditorGate
+    const auditorGate = document.getElementById("auditorGate");
+    const auditorContent = document.getElementById("auditorContent");
+    const temuanSearch = document.getElementById("temuanSearch");
+    const odooSearch = document.getElementById("odooSearch");
+
+    const tbody = document.getElementById("tbody");
+    const temuanBody = document.getElementById("temuanBody");
+    const gudangBody = document.getElementById("gudangBody");
+    const odooBody = document.getElementById("odooBody");
+    const statusText = document.getElementById("statusText");
+
+    if (isAdmin) {
+      btnApi.style.display = "inline-block";
+    }
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    btnBurger.addEventListener("click", openDrawer);
+    btnCloseDrawer.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    const subLabels = {
+      rekap: "Log Opname & Selisih • Sumber: LOG_SELISIH via Apps Script",
+      temuan: "Dashboard Auditor • Pilih gudang untuk melihat LOG_TEMUAN",
+      gudang: "Ringkasan Per Gudang • Klik nama gudang untuk langsung memfilter di Log Opname & Selisih",
+      odoo: "Monitoring IA Odoo • Sumber: IA_ODOO via Apps Script"
+    };
+
+    function switchView(viewName) {
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === viewName));
+      navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
+      pageSub.textContent = subLabels[viewName] || subLabels.rekap;
+      closeDrawer();
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    let allRows = [];
+    let temuanRows = [];
+    let iaOdooRows = [];
+
+    function getApiUrl() {
+      return localStorage.getItem(STORAGE_KEY) || DEFAULT_URL;
+    }
+
+    function formatDate(val) {
+      if (!val) return "";
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return String(val);
+      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function renderRekap() {
+      const q = searchInput.value.trim().toLowerCase();
+      const wh = warehouseSelect.value;
+
+      const filtered = allRows.filter(r => {
+        const gudang = String(r.Gudang ?? r.gudang ?? "");
+        const product = String(r.Product ?? r.Nama_Barang ?? r.product ?? "");
+        const kode = String(r.Kode_Item ?? r.kode_item ?? "");
+        const status = String(r.Status ?? r.status ?? "");
+        const matchWh = !wh || gudang === wh;
+        const matchQ = !q ||
+          product.toLowerCase().includes(q) ||
+          kode.toLowerCase().includes(q) ||
+          status.toLowerCase().includes(q) ||
+          gudang.toLowerCase().includes(q);
+        return matchWh && matchQ;
+      });
+
+      let net = 0, minus = 0, plus = 0;
+      filtered.forEach(r => {
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        net += n;
+        if (n < 0) minus++;
+        if (n > 0) plus++;
+      });
+
+      document.getElementById("kTotal").textContent = filtered.length;
+      document.getElementById("kNet").textContent = net;
+      document.getElementById("kMinus").textContent = minus;
+      document.getElementById("kPlus").textContent = plus;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6">Tidak ada data yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        const cls = n < 0 ? "minus" : (n > 0 ? "plus" : "");
+        return `
+          <tr>
+            <td>${formatDate(r.Tanggal ?? r.tanggal ?? "")}</td>
+            <td>${r.Gudang ?? r.gudang ?? ""}</td>
+            <td>${r.Product ?? r.Nama_Barang ?? r.product ?? ""}</td>
+            <td class="${cls}">${n}</td>
+            <td>${r.Status ?? r.status ?? ""}</td>
+            <td>${r.Kode_Item ?? r.kode_item ?? ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAuditorChips(warehouses) {
+      const selected = auditorWarehouseSelect.value;
+      auditorChips.innerHTML = warehouses.map(w => {
+        const active = selected === w ? "active" : "";
+        const safe = w.replace(/'/g, "\\'");
+        return `<button type="button" class="chip ${active}" onclick="selectAuditorWarehouse('${safe}')">${w}</button>`;
+      }).join("");
+    }
+
+    window.selectAuditorWarehouse = function(wh) {
+      auditorWarehouseSelect.value = wh;
+      renderTemuan();
+    };
+
+    function renderTemuan() {
+      const selectedWh = auditorWarehouseSelect.value;
+      const warehouses = Array.from(new Set(
+        temuanRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim()).filter(Boolean)
+      )).sort();
+      renderAuditorChips(warehouses);
+
+      if (!selectedWh) {
+        auditorGate.style.display = "block";
+        auditorContent.style.display = "none";
+        return;
+      }
+
+      auditorGate.style.display = "none";
+      auditorContent.style.display = "block";
+
+      const q = temuanSearch.value.trim().toLowerCase();
+      const rows = temuanRows.filter(r => {
+        const gudang = String(r.Gudang ?? r.gudang ?? "").trim();
+        const kategori = String(r.Kategori ?? r.kategori ?? "");
+        const pic = String(r.PIC_IC ?? r.pic ?? "");
+        const status = String(r.Status ?? r.status ?? "");
+        const ket = String(r.Keterangan ?? r.Detail ?? r.keterangan ?? "");
+        const matchWh = selectedWh === "__ALL__" || gudang === selectedWh;
+        const matchQ = !q ||
+          gudang.toLowerCase().includes(q) ||
+          kategori.toLowerCase().includes(q) ||
+          pic.toLowerCase().includes(q) ||
+          status.toLowerCase().includes(q) ||
+          ket.toLowerCase().includes(q);
+        return matchWh && matchQ;
+      });
+
+      let risk = 0, openCount = 0, closedCount = 0;
+      rows.forEach(r => {
+        const rk = String(r.Risk_Rating ?? "").toLowerCase();
+        const st = String(r.Status ?? "").toLowerCase();
+        if (rk.includes("high") || rk.includes("critical")) risk++;
+        if (st.includes("closed") || st.includes("selesai") || st.includes("done")) closedCount++;
+        else openCount++;
+      });
+
+      document.getElementById("aTotal").textContent = rows.length;
+      document.getElementById("aRisk").textContent = risk;
+      document.getElementById("aOpen").textContent = openCount;
+      document.getElementById("aClosed").textContent = closedCount;
+
+      if (!rows.length) {
+        temuanBody.innerHTML = '<tr><td colspan="7">Tidak ada temuan audit untuk filter ini.</td></tr>';
+        return;
+      }
+
+      temuanBody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${formatDate(r.Tanggal ?? r.tanggal ?? "")}</td>
+          <td>${r.Gudang ?? r.gudang ?? ""}</td>
+          <td>${r.Kategori ?? ""}</td>
+          <td>${r.Risk_Rating ?? ""}</td>
+          <td>${r.Status ?? ""}</td>
+          <td>${r.PIC_IC ?? ""}</td>
+          <td>${r.Keterangan ?? ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderGudang() {
+      const map = new Map();
+      allRows.forEach(r => {
+        const wh = String(r.Gudang ?? r.gudang ?? "Tanpa Gudang").trim() || "Tanpa Gudang";
+        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
+        if (!map.has(wh)) map.set(wh, { wh, count: 0, minus: 0, plus: 0, net: 0 });
+        const item = map.get(wh);
+        item.count++;
+        item.net += n;
+        if (n < 0) item.minus++;
+        if (n > 0) item.plus++;
+      });
+
+      const list = Array.from(map.values()).sort((a, b) => a.wh.localeCompare(b.wh));
+      if (!list.length) {
+        gudangBody.innerHTML = '<tr><td colspan="5">Belum ada data gudang.</td></tr>';
+        return;
+      }
+
+      gudangBody.innerHTML = list.map(item => `
+        <tr>
+          <td><button type="button" class="nav-btn" style="display:inline-block;width:auto;padding:4px 8px;" onclick="filterByGudang('${item.wh.replace(/'/g, "\\'")}')">${item.wh}</button></td>
+          <td>${item.count}</td>
+          <td class="minus">${item.minus}</td>
+          <td class="plus">${item.plus}</td>
+          <td>${item.net}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderIaOdoo() {
+      const q = odooSearch.value.trim().toLowerCase();
+      const rows = iaOdooRows.filter(r => {
+        const periode = String(r.Periode ?? "");
+        const gudang = String(r.Gudang ?? "");
+        const noPi = String(r.No_PI ?? "");
+        const pic = String(r.PIC_IC ?? "");
+        const reason = String(r.Reason_IA ?? "");
+        const status = String(r.Status ?? "");
+        return !q ||
+          periode.toLowerCase().includes(q) ||
+          gudang.toLowerCase().includes(q) ||
+          noPi.toLowerCase().includes(q) ||
+          pic.toLowerCase().includes(q) ||
+          reason.toLowerCase().includes(q) ||
+          status.toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        odooBody.innerHTML = '<tr><td colspan="6">Belum ada data IA Odoo.</td></tr>';
+        return;
+      }
+
+      odooBody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.Periode ?? ""}</td>
+          <td>${r.Gudang ?? ""}</td>
+          <td>${r.No_PI ?? ""}</td>
+          <td>${r.PIC_IC ?? ""}</td>
+          <td>${r.Reason_IA ?? ""}</td>
+          <td>${r.Status ?? ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.filterByGudang = function(wh) {
+      warehouseSelect.value = wh;
+      renderRekap();
+      switchView("rekap");
+    };
+
+    function populateWarehouses() {
+      const current = warehouseSelect.value;
+      const set = new Set([
+        ...allRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim()),
+        ...temuanRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim())
+      ].filter(Boolean));
+      const sorted = Array.from(set).sort();
+
+      warehouseSelect.innerHTML = '<option value="">Semua Gudang</option>' +
+        sorted.map(w => `<option value="${w}">${w}</option>`).join("");
+      warehouseSelect.value = current;
+
+      const currentAud = auditorWarehouseSelect.value;
+      auditorWarehouseSelect.innerHTML =
+        '<option value="">-- Pilih Gudang --</option>' +
+        '<option value="__ALL__">Semua Gudang (Gabungan)</option>' +
+        sorted.map(w => `<option value="${w}">${w}</option>`).join("");
+      auditorWarehouseSelect.value = currentAud;
+    }
+
+    async function loadData() {
+      const url = getApiUrl();
+      statusText.textContent = "Memuat data...";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const json = await res.json();
+
+        if (Array.isArray(json)) {
+          allRows = json;
+          temuanRows = [];
+          iaOdooRows = [];
+        } else {
+          allRows = json.selisih || json.data || json.rows || [];
+          temuanRows = json.temuan || [];
+          iaOdooRows = json.iaOdoo || [];
+        }
+
+        populateWarehouses();
+        renderRekap();
+        renderTemuan();
+        renderGudang();
+        renderIaOdoo();
+
+        const now = new Date();
+        statusText.textContent = `Terakhir diperbarui: ${now.toTimeString().slice(0, 8)}`;
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
+        temuanBody.innerHTML = '<tr><td colspan="7">Gagal memuat data dari API.</td></tr>';
+        gudangBody.innerHTML = '<tr><td colspan="5">Gagal memuat data dari API.</td></tr>';
+        odooBody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
+        statusText.textContent = "Gagal memuat data.";
+      }
+    }
+
+    btnApi.addEventListener("click", () => {
+      const next = prompt("Masukkan URL Web App Apps Script (/exec):", getApiUrl());
+      if (next && next.trim()) {
+        localStorage.setItem(STORAGE_KEY, next.trim());
+        loadData();
+      }
+    });
+
+    btnRefresh.addEventListener("click", loadData);
+    searchInput.addEventListener("input", renderRekap);
+    warehouseSelect.addEventListener("change", renderRekap);
+    auditorWarehouseSelect.addEventListener("change", renderTemuan);
+    temuanSearch.addEventListener("input", renderTemuan);
+    odooSearch.addEventListener("input", renderIaOdoo);
+
+    loadData();
+  </script>
+</body>
+</html>
