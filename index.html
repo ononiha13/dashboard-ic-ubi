@@ -556,7 +556,8 @@
           temuan: json.temuan || [], iaOdoo: json.iaOdoo || [], masterItem: json.masterItem || []
         };
         renderKpi(); renderMasterTable(); renderLogs();
-        document.getElementById("statusLine").textContent = `Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
+        const src = json.spreadsheetName ? `${json.spreadsheetName} | ` : "";
+        document.getElementById("statusLine").textContent = `${src}Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
       } catch (err) {
         document.getElementById("statusLine").textContent = "Gagal memuat data: " + err.message;
       }
