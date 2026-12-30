@@ -22,6 +22,7 @@
     .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
     .btn:hover { background: var(--surface-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
     .btn-primary { background: var(--accent); border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-teal { background: var(--teal); border-color: var(--teal); color: #06201d; }
@@ -49,7 +50,7 @@
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .pic-checks { display: flex; flex-wrap: wrap; gap: 10px; background: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; }
+    .pic-checks { display: flex; flex-wrap: wrap; gap: 14px; background: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; }
     .pic-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
     .badge-done { background: rgba(34,197,94,.18); color: #4ade80; }
@@ -149,8 +150,8 @@
         <table>
           <thead>
             <tr>
-              <th>Periode</th><th>Rentang Jadwal</th><th>Gudang</th><th>PIC IC</th>
-              <th>Mulai Opname</th><th>Kirim Excel</th><th>Status Gudang</th><th>Keterangan</th>
+              <th>Periode</th><th>Tgl Jadwal</th><th>Gudang</th><th>PIC</th>
+              <th>Tgl Opname Realisasi</th><th>Tgl Kirim Excel</th><th>Status</th><th>Ket</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="jadwalBody"></tbody>
@@ -201,7 +202,8 @@
   <!-- MODAL JADWAL OPNAME -->
   <div class="modal-backdrop" id="jadwalModal">
     <div class="modal">
-      <h3 style="margin-bottom:12px;">Input Jadwal Opname</h3>
+      <h3 id="jadwalModalTitle" style="margin-bottom:12px;">Input Jadwal Opname</h3>
+      <input type="hidden" id="jRowIndex" value="" />
       <div class="grid-2">
         <div>
           <label class="modal-label">Periode (Bulan)</label>
@@ -213,21 +215,20 @@
         </div>
       </div>
       <label class="modal-label">Rentang Tanggal Jadwal (Target / Deadline)</label>
-      <input id="jRentang" class="field" placeholder="Contoh: 05 Januari - 15 Januari" />
+      <input id="jRentang" class="field" placeholder="Contoh: 2-14 JAN 2027" />
       <label class="modal-label">PIC IC (bisa pilih lebih dari satu)</label>
       <div class="pic-checks" id="jPicChecks">
         <label class="pic-check"><input type="checkbox" value="Pontianus" /> Pontianus</label>
         <label class="pic-check"><input type="checkbox" value="Ade Kurniawan" /> Ade Kurniawan</label>
-        <label class="pic-check"><input type="checkbox" value="Tjoeng Stevanus" /> Tjoeng Stevanus</label>
-        <label class="pic-check"><input type="checkbox" value="Galang" /> Galang</label>
+        <label class="pic-check"><input type="checkbox" value="Gilang" /> Gilang</label>
       </div>
       <div class="grid-2">
         <div>
-          <label class="modal-label">Tanggal Mulai Opname (Realisasi)</label>
+          <label class="modal-label">Tgl Opname Realisasi (isi saat mulai opname)</label>
           <input id="jMulai" type="date" class="field" />
         </div>
         <div>
-          <label class="modal-label">Tanggal Kirim Excel (ke Admin Stok)</label>
+          <label class="modal-label">Tgl Kirim Excel (isi saat kirim ke admin)</label>
           <input id="jKirim" type="date" class="field" />
         </div>
       </div>
@@ -346,8 +347,7 @@
       <select id="tPic" class="field">
         <option value="Pontianus">Pontianus</option>
         <option value="Ade Kurniawan">Ade Kurniawan</option>
-        <option value="Tjoeng Stevanus">Tjoeng Stevanus</option>
-        <option value="Galang">Galang</option>
+        <option value="Gilang">Gilang</option>
       </select>
       <label class="modal-label">Keterangan</label>
       <input id="tKet" class="field" placeholder="Tulis detail keterangan..." />
@@ -390,8 +390,7 @@
           <select id="iPic" class="field">
             <option value="Pontianus">Pontianus</option>
             <option value="Ade Kurniawan">Ade Kurniawan</option>
-            <option value="Tjoeng Stevanus">Tjoeng Stevanus</option>
-            <option value="Galang">Galang</option>
+            <option value="Gilang">Gilang</option>
           </select>
         </div>
       </div>
@@ -462,6 +461,22 @@
       return Number.isNaN(d.getTime()) ? null : d;
     }
 
+    function toDateInputVal(v) {
+      const d = parseDateObj(v);
+      if (!d) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDMY(v) {
+      if (!v) return "-";
+      const d = parseDateObj(v);
+      if (!d) return String(v);
+      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
     function bulanLabelToKey(label) {
       const norm = String(label || "").trim().toLowerCase();
       const found = BULAN_LIST.find(b => b.label.toLowerCase() === norm || b.value === norm);
@@ -483,11 +498,19 @@
 
     function initPeriodeSelects() {
       const opts = BULAN_LIST.map(b => `<option value="${b.label}">${b.label}</option>`).join("");
-      const defaultBulan = BULAN_LIST[new Date().getMonth()].label;
-      ["jPeriode", "sPeriode", "tPeriode"].forEach(id => {
+      const nextMonthLabel = BULAN_LIST[(new Date().getMonth() + 1) % 12].label;
+      const currentMonthLabel = BULAN_LIST[new Date().getMonth()].label;
+
+      const jEl = document.getElementById("jPeriode");
+      const prevJ = jEl.value;
+      jEl.innerHTML = opts;
+      jEl.value = prevJ || nextMonthLabel;
+
+      ["sPeriode", "tPeriode"].forEach(id => {
         const el = document.getElementById(id);
+        const prev = el.value;
         el.innerHTML = opts;
-        el.value = defaultBulan;
+        el.value = prev || currentMonthLabel;
       });
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
@@ -536,14 +559,24 @@
       return m ? { kode: m[1].trim(), product: m[2].trim() } : { kode: "", product: str };
     }
 
-    function openJadwalModal() {
-      document.getElementById("jPeriode").value = BULAN_LIST[new Date().getMonth()].label;
-      document.getElementById("jRentang").value = "";
-      document.querySelectorAll('#jPicChecks input[type="checkbox"]').forEach(cb => { cb.checked = false; });
-      document.getElementById("jMulai").value = todayISO();
-      document.getElementById("jKirim").value = "";
-      document.getElementById("jStatus").value = "Stock Opname";
-      document.getElementById("jKet").value = "";
+    function openJadwalModal(rowIndex = null) {
+      const isEdit = rowIndex !== null && state.jadwal[rowIndex];
+      const row = isEdit ? state.jadwal[rowIndex] : null;
+      document.getElementById("jadwalModalTitle").textContent = isEdit ? "Update Jadwal Opname" : "Input Jadwal Opname";
+      document.getElementById("jRowIndex").value = isEdit ? String(rowIndex) : "";
+      document.getElementById("jPeriode").value = isEdit ? (formatRowPeriode(row) || "Januari") : BULAN_LIST[(new Date().getMonth() + 1) % 12].label;
+      document.getElementById("jGudang").value = isEdit ? (row.Gudang || GUDANG_LIST[0]) : GUDANG_LIST[0];
+      document.getElementById("jRentang").value = isEdit ? (row.Rentang_Jadwal || "") : "";
+
+      const selectedPics = isEdit ? String(row.PIC_IC || "").split(",").map(s => s.trim().toLowerCase()) : [];
+      document.querySelectorAll('#jPicChecks input[type="checkbox"]').forEach(cb => {
+        cb.checked = selectedPics.includes(cb.value.toLowerCase());
+      });
+
+      document.getElementById("jMulai").value = isEdit ? toDateInputVal(row.Tanggal_Mulai_Aktual) : "";
+      document.getElementById("jKirim").value = isEdit ? toDateInputVal(row.Tanggal_Kirim_Excel) : "";
+      document.getElementById("jStatus").value = isEdit ? (row.Status_Gudang || "Stock Opname") : "Stock Opname";
+      document.getElementById("jKet").value = isEdit ? (row.Keterangan || "") : "";
       document.getElementById("jPin").value = "";
       document.getElementById("jMsg").textContent = "";
       document.getElementById("jadwalModal").classList.add("open");
@@ -652,13 +685,16 @@
     async function saveJadwal() {
       const msg = document.getElementById("jMsg"), btn = document.getElementById("btnSaveJadwal");
       const pin = document.getElementById("jPin").value.trim();
+      const rowIndexRaw = document.getElementById("jRowIndex").value;
+      const isEdit = rowIndexRaw !== "";
       const pics = Array.from(document.querySelectorAll('#jPicChecks input[type="checkbox"]:checked')).map(cb => cb.value);
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC IC."; return; }
+      if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC IC (Pontianus, Ade Kurniawan, atau Gilang)."; return; }
       btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
         await postToApi({
-          type: "jadwal",
+          type: isEdit ? "update_jadwal" : "jadwal",
+          rowIndex: isEdit ? Number(rowIndexRaw) : undefined,
           pin,
           Periode: document.getElementById("jPeriode").value,
           Rentang_Jadwal: document.getElementById("jRentang").value.trim(),
@@ -717,24 +753,27 @@
       const p = document.getElementById("jadwalPeriodeFilter").value;
       const g = document.getElementById("jadwalGudangFilter").value;
       const st = document.getElementById("jadwalStatusFilter").value;
-      const rows = (state.jadwal || []).filter(r =>
-        (!p || getRowMonthKey(r) === p) &&
-        (!g || String(r.Gudang) === g) &&
-        (!st || String(r.Status_Gudang) === st) &&
-        (!q || [r.PIC_IC, r.Rentang_Jadwal, r.Keterangan, r.Gudang].some(v => String(v || "").toLowerCase().includes(q)))
-      );
+      const rows = (state.jadwal || [])
+        .map((r, idx) => ({ r, idx }))
+        .filter(({ r }) =>
+          (!p || getRowMonthKey(r) === p) &&
+          (!g || String(r.Gudang) === g) &&
+          (!st || String(r.Status_Gudang) === st) &&
+          (!q || [r.PIC_IC, r.Rentang_Jadwal, r.Keterangan, r.Gudang].some(v => String(v || "").toLowerCase().includes(q)))
+        );
       document.getElementById("jadwalBody").innerHTML = rows.length
-        ? rows.map(r => `<tr>
+        ? rows.map(({ r, idx }) => `<tr>
             <td>${esc(formatRowPeriode(r))}</td>
-            <td>${esc(r.Rentang_Jadwal)}</td>
+            <td>${esc(r.Rentang_Jadwal || "-")}</td>
             <td>${esc(r.Gudang)}</td>
-            <td>${esc(r.PIC_IC)}</td>
-            <td>${esc(formatDate(r.Tanggal_Mulai_Aktual))}</td>
-            <td>${esc(formatDate(r.Tanggal_Kirim_Excel))}</td>
+            <td>${esc(r.PIC_IC || "-")}</td>
+            <td>${esc(formatDMY(r.Tanggal_Mulai_Aktual))}</td>
+            <td>${esc(formatDMY(r.Tanggal_Kirim_Excel))}</td>
             <td>${statusBadge(r.Status_Gudang)}</td>
-            <td>${esc(r.Keterangan)}</td>
+            <td>${esc(r.Keterangan || "-")}</td>
+            <td><button class="btn btn-sm" onclick="openJadwalModal(${idx})">Update</button></td>
           </tr>`).join("")
-        : `<tr><td colspan="8" class="empty">Belum ada jadwal opname</td></tr>`;
+        : `<tr><td colspan="9" class="empty">Belum ada jadwal opname</td></tr>`;
     }
 
     function renderMasterTable() {
