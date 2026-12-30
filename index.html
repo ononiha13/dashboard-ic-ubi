@@ -119,6 +119,11 @@
     </section>
 
     <section id="view-temuan" class="view">
+      <div class="toolbar">
+        <input type="text" id="temuanSearch" class="search-box" style="margin:0;" placeholder="Cari kronologi, PIC, atau keterangan..." oninput="renderLogs()" />
+        <select id="temuanPeriodeFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
+        <select id="temuanGudangFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
@@ -333,6 +338,7 @@
     function initGudangSelects() {
       const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
+      document.getElementById("temuanGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("sGudang").innerHTML = opts;
       document.getElementById("tGudang").innerHTML = opts;
       document.getElementById("iGudang").innerHTML = opts;
@@ -376,11 +382,18 @@
       sPeriode.innerHTML = opts;
       sPeriode.value = BULAN_LIST[new Date().getMonth()].label;
 
-      const filterSel = document.getElementById("selisihPeriodeFilter");
-      const prev = filterSel.value;
-      filterSel.innerHTML = `<option value="">Semua Periode (Jan - Des)</option>` +
+      const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
-      if (prev && BULAN_LIST.some(b => b.value === prev)) filterSel.value = prev;
+
+      const sFilter = document.getElementById("selisihPeriodeFilter");
+      const prevS = sFilter.value;
+      sFilter.innerHTML = filterOpts;
+      if (prevS && BULAN_LIST.some(b => b.value === prevS)) sFilter.value = prevS;
+
+      const tFilter = document.getElementById("temuanPeriodeFilter");
+      const prevT = tFilter.value;
+      tFilter.innerHTML = filterOpts;
+      if (prevT && BULAN_LIST.some(b => b.value === prevT)) tFilter.value = prevT;
     }
 
     function toggleDrawer(open) {
@@ -598,8 +611,16 @@
         ? sRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">Belum ada log selisih</td></tr>`;
 
-      document.getElementById("temuanBody").innerHTML = state.temuan.length
-        ? state.temuan.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+      const tq = document.getElementById("temuanSearch").value.trim().toLowerCase();
+      const tp = document.getElementById("temuanPeriodeFilter").value;
+      const tg = document.getElementById("temuanGudangFilter").value;
+      const tRows = state.temuan.filter(r =>
+        (!tp || getRowMonthKey(r) === tp) &&
+        (!tg || String(r.Gudang) === tg) &&
+        (!tq || [r.Kronologi, r.PIC_IC, r.Keterangan, r.Kategori, r.Status].some(v => String(v || "").toLowerCase().includes(tq)))
+      );
+      document.getElementById("temuanBody").innerHTML = tRows.length
+        ? tRows.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="8" class="empty">Belum ada temuan</td></tr>`;
 
       document.getElementById("iaBody").innerHTML = state.iaOdoo.length
