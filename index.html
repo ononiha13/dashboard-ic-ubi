@@ -121,6 +121,7 @@
           <option value="Open">Open</option>
           <option value="In Progress">In Progress</option>
           <option value="Close">Close</option>
+          <option value="Done">Done</option>
         </select>
       </div>
       <div class="table-wrap">
@@ -347,7 +348,7 @@
             Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
             Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
             Selisih: Number.isNaN(selisih) ? 0 : selisih,
-            Status: String(row.Status || "Open").trim(),
+            Status: String(row.Status || "Done").trim(),
             Keterangan: ket
           };
         }).filter(r => r.Product || r.Kode_Item);
@@ -385,7 +386,7 @@
           Stok_Sistem: Number(document.getElementById("sSistem").value || 0),
           Stok_Fisik: Number(document.getElementById("sFisik").value || 0),
           Selisih: manualSelisih ?? 0,
-          Status: "Open",
+          Status: "Done",
           Keterangan: ket
         });
       }
