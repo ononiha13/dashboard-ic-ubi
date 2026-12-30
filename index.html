@@ -140,16 +140,12 @@
   <div class="modal-backdrop" id="selisihModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Log Opname &amp; Selisih</h3>
-
       <label class="modal-label">Gudang</label>
       <select id="sGudang" class="field"></select>
-
       <label class="modal-label">Kode Item atau Nama Barang (MASTER_ITEM)</label>
       <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode atau nama barang..." oninput="resolveMasterLookup()" />
       <datalist id="masterLookupList"></datalist>
-
       <div class="preview-box" id="sLookupPreview">Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b></div>
-
       <div class="grid-2">
         <div>
           <label class="modal-label">Stok Sistem</label>
@@ -160,29 +156,23 @@
           <input id="sFisik" type="number" step="any" class="field" placeholder="Contoh: 85" oninput="calcManualSelisih()" />
         </div>
       </div>
-
       <div class="preview-box" id="sSelisihPreview">Selisih (Fisik - Sistem): <b>-</b></div>
-
       <label class="modal-label">Keterangan / Reason</label>
       <input id="sKet" class="field" placeholder="Tulis alasan selisih / no BA / no DO..." />
-
       <label class="modal-label">Import Excel (.xlsx / .xls / .csv)</label>
       <div style="display:flex;gap:10px;align-items:center;margin:6px 0 12px;flex-wrap:wrap;">
         <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImport(event)" />
         <button type="button" class="btn" onclick="document.getElementById('excelFileInput').click()">Import Excel</button>
         <span id="excelSummary" style="font-size:12px;color:#94a3b8;">Belum ada file diimport</span>
       </div>
-
       <div class="table-wrap" id="excelPreviewWrap" style="display:none;max-height:170px;margin-bottom:12px;">
         <table>
           <thead><tr><th>Product</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Keterangan</th></tr></thead>
           <tbody id="excelPreviewBody"></tbody>
         </table>
       </div>
-
       <label class="modal-label">PIN Tim IC</label>
       <input id="sPin" type="password" class="field" placeholder="Masukkan PIN tim" />
-
       <div class="modal-msg" id="sMsg"></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModal('selisihModal')">Batal</button>
@@ -195,9 +185,7 @@
   <div class="modal-backdrop" id="temuanModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Temuan Audit</h3>
-
       <div class="preview-box" id="tTanggalPreview">Tanggal Otomatis: <b>-</b></div>
-
       <div class="grid-2">
         <div>
           <label class="modal-label">Gudang</label>
@@ -211,10 +199,8 @@
           </select>
         </div>
       </div>
-
       <label class="modal-label">Kronologi</label>
       <textarea id="tKronologi" class="field" rows="3" placeholder="Jelaskan detail kejadiannya bagaimana..."></textarea>
-
       <div class="grid-2">
         <div>
           <label class="modal-label">Risk</label>
@@ -234,20 +220,16 @@
           </select>
         </div>
       </div>
-
       <label class="modal-label">PIC</label>
       <select id="tPic" class="field">
         <option value="Pontianus">Pontianus</option>
         <option value="Ade Kurniawan">Ade Kurniawan</option>
         <option value="Galang">Galang</option>
       </select>
-
       <label class="modal-label">Keterangan</label>
       <input id="tKet" class="field" placeholder="Tulis detail keterangan..." />
-
       <label class="modal-label">PIN Tim IC</label>
       <input id="tPin" type="password" class="field" placeholder="Masukkan PIN tim" />
-
       <div class="modal-msg" id="tMsg"></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModal('temuanModal')">Batal</button>
@@ -260,23 +242,14 @@
   <div class="modal-backdrop" id="iaModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Monitoring IA Odoo</h3>
-
       <div class="grid-2">
         <div>
           <label class="modal-label">Periode (Bulan)</label>
           <select id="iPeriode" class="field">
-            <option value="Januari">Januari</option>
-            <option value="Februari">Februari</option>
-            <option value="Maret">Maret</option>
-            <option value="April">April</option>
-            <option value="Mei">Mei</option>
-            <option value="Juni">Juni</option>
-            <option value="Juli">Juli</option>
-            <option value="Agustus">Agustus</option>
-            <option value="September">September</option>
-            <option value="Oktober">Oktober</option>
-            <option value="November">November</option>
-            <option value="Desember">Desember</option>
+            <option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option>
+            <option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option>
+            <option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option>
+            <option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option>
           </select>
         </div>
         <div>
@@ -284,7 +257,6 @@
           <select id="iGudang" class="field"></select>
         </div>
       </div>
-
       <div class="grid-2">
         <div>
           <label class="modal-label">No PI</label>
@@ -299,15 +271,11 @@
           </select>
         </div>
       </div>
-
       <label class="modal-label">Reason</label>
       <input id="iReason" class="field" placeholder="Tulis alasan / reason IA..." />
-
       <div class="preview-box">Status: <b>Done</b> (otomatis)</div>
-
       <label class="modal-label">PIN Tim IC</label>
       <input id="iPin" type="password" class="field" placeholder="Masukkan PIN tim" />
-
       <div class="modal-msg" id="iMsg"></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModal('iaModal')">Batal</button>
@@ -319,24 +287,15 @@
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
     const GUDANG_LIST = [
-      "PROD/Ecer 01",
-      "SPBB/Retur 02",
-      "FG/Retur 03",
-      "FG/Ecer 04",
-      "FG/Titip 05",
-      "FG/Retur Pending 06",
-      "SPPBB/Stock ( Sparepart )",
-      "SPBB/Stock ( Bahan Baku + Gilingan )",
-      "SPBB/ Stock ( DUS )",
-      "SEMI/Stock",
-      "GA/Pabrik",
-      "GA/Office",
-      "FG/Retur Service 08",
-      "FG/DUS 09",
-      "MKTPC/Stock"
+      "PROD/Ecer 01", "SPBB/Retur 02", "FG/Retur 03", "FG/Ecer 04", "FG/Titip 05",
+      "FG/Retur Pending 06", "SPPBB/Stock ( Sparepart )", "SPBB/Stock ( Bahan Baku + Gilingan )",
+      "SPBB/ Stock ( DUS )", "SEMI/Stock", "GA/Pabrik", "GA/Office", "FG/Retur Service 08",
+      "FG/DUS 09", "MKTPC/Stock"
     ];
     const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
-    let apiUrl = localStorage.getItem("ic_api_url") || DEFAULT_API;
+    localStorage.removeItem("ic_api_url");
+    let apiUrl = DEFAULT_API;
+
     let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
     let importedRows = [];
     let resolvedItem = { kode: "", product: "" };
@@ -367,15 +326,12 @@
       toggleDrawer(false);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function changeApiUrl() {
-      const next = prompt("Masukkan URL Apps Script (/exec):", apiUrl);
+      const next = prompt("Masukkan URL Apps Script (/exec) sementara untuk sesi ini:", apiUrl);
       if (next && next.trim().startsWith("http")) {
         apiUrl = next.trim();
-        localStorage.setItem("ic_api_url", apiUrl);
         loadData();
       }
     }
@@ -383,23 +339,16 @@
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
-
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
     function formatDate(v) {
       if (!v) return "";
       const d = new Date(v);
-      if (Number.isNaN(d.getTime())) return String(v);
-      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
     }
-
     function splitCodeAndName(raw) {
       const str = String(raw || "").trim();
       const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
-      if (m) return { kode: m[1].trim(), product: m[2].trim() };
-      return { kode: "", product: str };
+      return m ? { kode: m[1].trim(), product: m[2].trim() } : { kode: "", product: str };
     }
 
     function resolveMasterLookup() {
@@ -411,43 +360,31 @@
         return;
       }
       const found = state.masterItem.find(r => String(r.Item || "").toLowerCase().includes(q));
-      if (found) {
-        const parsed = splitCodeAndName(found.Item);
-        resolvedItem = { kode: parsed.kode, product: found.Item };
-      } else {
-        const parsed = splitCodeAndName(rawInput);
-        resolvedItem = { kode: parsed.kode, product: rawInput };
-      }
-      document.getElementById("sLookupPreview").innerHTML =
-        `Kode Item: <b>${esc(resolvedItem.kode || "-")}</b> &nbsp;|&nbsp; Nama Produk: <b>${esc(resolvedItem.product || "-")}</b>`;
+      resolvedItem = found ? { kode: splitCodeAndName(found.Item).kode, product: found.Item } : { kode: splitCodeAndName(rawInput).kode, product: rawInput };
+      document.getElementById("sLookupPreview").innerHTML = `Kode Item: <b>${esc(resolvedItem.kode || "-")}</b> &nbsp;|&nbsp; Nama Produk: <b>${esc(resolvedItem.product || "-")}</b>`;
     }
 
     function calcManualSelisih() {
-      const sistemRaw = document.getElementById("sSistem").value;
-      const fisikRaw = document.getElementById("sFisik").value;
-      if (sistemRaw === "" && fisikRaw === "") {
+      const s = document.getElementById("sSistem").value;
+      const f = document.getElementById("sFisik").value;
+      if (s === "" && f === "") {
         manualSelisih = null;
         document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
         return;
       }
-      manualSelisih = Number(fisikRaw || 0) - Number(sistemRaw || 0);
-      const sign = manualSelisih > 0 ? "+" : "";
-      document.getElementById("sSelisihPreview").innerHTML = `Selisih (Fisik - Sistem): <b>${sign}${manualSelisih}</b>`;
+      manualSelisih = Number(f || 0) - Number(s || 0);
+      document.getElementById("sSelisihPreview").innerHTML = `Selisih (Fisik - Sistem): <b>${manualSelisih > 0 ? "+" : ""}${manualSelisih}</b>`;
     }
 
     function openSelisihModal() {
-      importedRows = [];
-      manualSelisih = null;
-      resolvedItem = { kode: "", product: "" };
+      importedRows = []; manualSelisih = null; resolvedItem = { kode: "", product: "" };
       document.getElementById("sLookup").value = "";
       document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
-      document.getElementById("sSistem").value = "";
-      document.getElementById("sFisik").value = "";
+      document.getElementById("sSistem").value = ""; document.getElementById("sFisik").value = "";
       document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
       document.getElementById("excelPreviewWrap").style.display = "none";
       document.getElementById("excelSummary").textContent = "Belum ada file diimport";
-      document.getElementById("masterLookupList").innerHTML =
-        state.masterItem.slice(0, 2000).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
+      document.getElementById("masterLookupList").innerHTML = state.masterItem.slice(0, 2000).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
       document.getElementById("sMsg").textContent = "";
       document.getElementById("selisihModal").classList.add("open");
     }
@@ -455,18 +392,14 @@
     function openTemuanModal() {
       const t = todayISO();
       document.getElementById("tTanggalPreview").innerHTML = `Tanggal Otomatis: <b>${esc(formatDate(t))}</b> (${esc(t)})`;
-      document.getElementById("tKronologi").value = "";
-      document.getElementById("tKet").value = "";
-      document.getElementById("tPin").value = "";
-      document.getElementById("tMsg").textContent = "";
+      document.getElementById("tKronologi").value = ""; document.getElementById("tKet").value = "";
+      document.getElementById("tPin").value = ""; document.getElementById("tMsg").textContent = "";
       document.getElementById("temuanModal").classList.add("open");
     }
 
     function openIaModal() {
-      document.getElementById("iNoPi").value = "";
-      document.getElementById("iReason").value = "";
-      document.getElementById("iPin").value = "";
-      document.getElementById("iMsg").textContent = "";
+      document.getElementById("iNoPi").value = ""; document.getElementById("iReason").value = "";
+      document.getElementById("iPin").value = ""; document.getElementById("iMsg").textContent = "";
       document.getElementById("iaModal").classList.add("open");
     }
 
@@ -476,40 +409,34 @@
       const reader = new FileReader();
       reader.onload = (evt) => {
         const wb = XLSX.read(evt.target.result, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(ws, { defval: "" });
+        const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
         const gudang = document.getElementById("sGudang").value;
         const ketDefault = document.getElementById("sKet").value.trim();
-
         importedRows = json.map(row => {
           const kode = String(row.Kode_Item || row.kode_item || row.Kode || row.kode || "").trim();
           const prod = String(row.Product || row.product || row.Item || row.Nama_Barang || "").trim();
-          const hasSistem = row.Stok_Sistem !== undefined || row.Sistem !== undefined || row.sistem !== undefined;
-          const hasFisik = row.Stok_Fisik !== undefined || row.Fisik !== undefined || row.fisik !== undefined;
+          const hasS = row.Stok_Sistem !== undefined || row.Sistem !== undefined || row.sistem !== undefined;
+          const hasF = row.Stok_Fisik !== undefined || row.Fisik !== undefined || row.fisik !== undefined;
           const sistem = Number(row.Stok_Sistem ?? row.Sistem ?? row.sistem ?? 0);
           const fisik = Number(row.Stok_Fisik ?? row.Fisik ?? row.fisik ?? 0);
-          const selisih = (hasSistem || hasFisik) ? (fisik - sistem) : Number(row.Selisih ?? row.selisih ?? 0);
-          const ket = String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim();
-          const formattedProduct = prod.startsWith("[") || !kode ? prod : `[${kode}] ${prod}`;
+          const selisih = (hasS || hasF) ? (fisik - sistem) : Number(row.Selisih ?? row.selisih ?? 0);
           return {
             Tanggal: String(row.Tanggal || todayISO()),
             Gudang: String(row.Gudang || gudang).trim(),
             Kode_Item: kode || splitCodeAndName(prod).kode,
-            Product: formattedProduct,
+            Product: prod.startsWith("[") || !kode ? prod : `[${kode}] ${prod}`,
             Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
             Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
             Selisih: Number.isNaN(selisih) ? 0 : selisih,
             Status: "Done",
-            Keterangan: ket
+            Keterangan: String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim()
           };
         }).filter(r => r.Product || r.Kode_Item);
-
         document.getElementById("excelSummary").textContent = `${importedRows.length} baris siap diimport`;
         const wrap = document.getElementById("excelPreviewWrap");
-        const body = document.getElementById("excelPreviewBody");
         if (importedRows.length) {
           wrap.style.display = "block";
-          body.innerHTML = importedRows.slice(0, 30).map(r =>
+          document.getElementById("excelPreviewBody").innerHTML = importedRows.slice(0, 30).map(r =>
             `<tr><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
           ).join("");
         }
@@ -518,204 +445,118 @@
     }
 
     async function postToApi(payload) {
-      await fetch(apiUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
+      await fetch(apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
     }
 
     async function saveSelisihBatch() {
-      const msg = document.getElementById("sMsg");
-      const btn = document.getElementById("btnSaveSelisih");
-      const pin = document.getElementById("sPin").value.trim();
-      const gudang = document.getElementById("sGudang").value;
-      const ket = document.getElementById("sKet").value.trim();
-      resolveMasterLookup();
-      calcManualSelisih();
-
+      const msg = document.getElementById("sMsg"), btn = document.getElementById("btnSaveSelisih");
+      const pin = document.getElementById("sPin").value.trim(), gudang = document.getElementById("sGudang").value, ket = document.getElementById("sKet").value.trim();
+      resolveMasterLookup(); calcManualSelisih();
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-
       const rows = [...importedRows];
       if (resolvedItem.product || manualSelisih !== null) {
         rows.push({
-          Tanggal: todayISO(),
-          Gudang: gudang,
-          Kode_Item: resolvedItem.kode,
-          Product: resolvedItem.product || ket || gudang,
+          Tanggal: todayISO(), Gudang: gudang, Kode_Item: resolvedItem.kode,
+          Product: resolvedItem.product || document.getElementById("sLookup").value.trim(),
           Stok_Sistem: Number(document.getElementById("sSistem").value || 0),
           Stok_Fisik: Number(document.getElementById("sFisik").value || 0),
-          Selisih: manualSelisih ?? 0,
-          Status: "Done",
-          Keterangan: ket
+          Selisih: manualSelisih ?? 0, Status: "Done", Keterangan: ket
         });
       }
-
-      if (!rows.length) { msg.textContent = "Isi item/stok atau import Excel terlebih dahulu."; return; }
-
-      btn.disabled = true;
-      msg.textContent = `Menyimpan ${rows.length} baris ke LOG_SELISIH...`;
-
+      if (!rows.length) { msg.textContent = "Isi item/stok atau import Excel."; return; }
+      btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
-        await postToApi({ type: "batch_selisih", pin, Gudang: gudang, Keterangan: ket, rows });
-        msg.textContent = "Tersimpan. Memperbarui data...";
-        setTimeout(async () => {
-          await loadData();
-          btn.disabled = false;
-          closeModal("selisihModal");
-        }, 1600);
-      } catch (err) {
-        btn.disabled = false;
-        msg.textContent = "Gagal menyimpan: " + err.message;
-      }
+        await postToApi({ type: "batch_selisih", pin, Gudang: gudang, Tanggal: todayISO(), Keterangan: ket, rows });
+        msg.textContent = "Terkirim. Refresh data...";
+        setTimeout(() => { closeModal("selisihModal"); loadData(); }, 1000);
+      } catch (e) { msg.textContent = "Gagal: " + e.message; } finally { btn.disabled = false; }
     }
 
     async function saveTemuan() {
-      const msg = document.getElementById("tMsg");
-      const btn = document.getElementById("btnSaveTemuan");
-      const pin = document.getElementById("tPin").value.trim();
-      const gudang = document.getElementById("tGudang").value;
-      const kategori = document.getElementById("tKategori").value;
-      const kronologi = document.getElementById("tKronologi").value.trim();
-      const risk = document.getElementById("tRisk").value;
-      const status = document.getElementById("tStatus").value;
-      const pic = document.getElementById("tPic").value;
-      const ket = document.getElementById("tKet").value.trim();
-
+      const msg = document.getElementById("tMsg"), btn = document.getElementById("btnSaveTemuan"), pin = document.getElementById("tPin").value.trim();
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      if (!kronologi) { msg.textContent = "Kronologi wajib diisi."; return; }
-
-      btn.disabled = true;
-      msg.textContent = "Menyimpan temuan ke LOG_TEMUAN...";
-
+      btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
         await postToApi({
-          type: "temuan",
-          pin,
-          Tanggal: todayISO(),
-          Gudang: gudang,
-          Kategori: kategori,
-          Kronologi: kronologi,
-          Risk_Rating: risk,
-          Status: status,
-          PIC_IC: pic,
-          Keterangan: ket
+          type: "temuan", pin, Tanggal: todayISO(), Gudang: document.getElementById("tGudang").value,
+          Kategori: document.getElementById("tKategori").value, Kronologi: document.getElementById("tKronologi").value.trim(),
+          Risk_Rating: document.getElementById("tRisk").value, Status: document.getElementById("tStatus").value,
+          PIC_IC: document.getElementById("tPic").value, Keterangan: document.getElementById("tKet").value.trim()
         });
-        msg.textContent = "Tersimpan. Memperbarui data...";
-        setTimeout(async () => {
-          await loadData();
-          btn.disabled = false;
-          closeModal("temuanModal");
-        }, 1600);
-      } catch (err) {
-        btn.disabled = false;
-        msg.textContent = "Gagal menyimpan: " + err.message;
-      }
+        msg.textContent = "Terkirim. Refresh data...";
+        setTimeout(() => { closeModal("temuanModal"); loadData(); }, 1000);
+      } catch (e) { msg.textContent = "Gagal: " + e.message; } finally { btn.disabled = false; }
     }
 
     async function saveIaOdoo() {
-      const msg = document.getElementById("iMsg");
-      const btn = document.getElementById("btnSaveIa");
-      const pin = document.getElementById("iPin").value.trim();
-      const periode = document.getElementById("iPeriode").value;
-      const gudang = document.getElementById("iGudang").value;
-      const noPi = document.getElementById("iNoPi").value.trim();
-      const pic = document.getElementById("iPic").value;
-      const reason = document.getElementById("iReason").value.trim();
-
+      const msg = document.getElementById("iMsg"), btn = document.getElementById("btnSaveIa"), pin = document.getElementById("iPin").value.trim();
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      if (!noPi) { msg.textContent = "No PI wajib diisi."; return; }
-
-      btn.disabled = true;
-      msg.textContent = "Menyimpan IA Odoo ke IA_ODOO...";
-
+      btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
         await postToApi({
-          type: "ia_odoo",
-          pin,
-          Periode: periode,
-          Gudang: gudang,
-          No_PI: noPi,
-          PIC_IC: pic,
-          Reason_IA: reason,
-          Status: "Done"
+          type: "ia_odoo", pin, Periode: document.getElementById("iPeriode").value,
+          Gudang: document.getElementById("iGudang").value, No_PI: document.getElementById("iNoPi").value.trim(),
+          PIC_IC: document.getElementById("iPic").value, Reason_IA: document.getElementById("iReason").value.trim()
         });
-        msg.textContent = "Tersimpan. Memperbarui data...";
-        setTimeout(async () => {
-          await loadData();
-          btn.disabled = false;
-          closeModal("iaModal");
-        }, 1600);
-      } catch (err) {
-        btn.disabled = false;
-        msg.textContent = "Gagal menyimpan: " + err.message;
-      }
-    }
-
-    function updateKPIs() {
-      document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
-      document.getElementById("kpiSelisih").textContent = state.selisih.length.toLocaleString("id-ID");
-      const openCount = state.temuan.filter(r => !/(^|\s)(close|closed|selesai|done)(\s|$)/i.test(String(r.Status || ""))).length;
-      document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
-      const vals = state.totalOpname.map(r => parseFloat(String(r.Akurasi ?? "").replace(",", "."))).filter(n => !Number.isNaN(n));
-      document.getElementById("kpiIraText").textContent = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) + "%" : "—";
+        msg.textContent = "Terkirim. Refresh data...";
+        setTimeout(() => { closeModal("iaModal"); loadData(); }, 1000);
+      } catch (e) { msg.textContent = "Gagal: " + e.message; } finally { btn.disabled = false; }
     }
 
     function renderMasterTable() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const rows = q ? state.masterItem.filter(r => String(r.Item || "").toLowerCase().includes(q) || String(r.Unit || "").toLowerCase().includes(q)) : state.masterItem;
+      const rows = state.masterItem.filter(r => !q || String(r.Item || "").toLowerCase().includes(q) || String(r.Unit || "").toLowerCase().includes(q));
       document.getElementById("masterBody").innerHTML = rows.length
-        ? rows.slice(0, 200).map((r, i) => `<tr><td>${i+1}</td><td>${esc(r.Item)}</td><td>${esc(r.Unit)}</td></tr>`).join("")
-        : '<tr><td colspan="3" class="empty">Item tidak ditemukan</td></tr>';
+        ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.Item)}</td><td>${esc(r.Unit)}</td></tr>`).join("")
+        : `<tr><td colspan="3" class="empty">Tidak ada data</td></tr>`;
     }
 
     function renderLogs() {
-      const q = (document.getElementById("selisihSearch")?.value || "").trim().toLowerCase();
-      const fg = document.getElementById("selisihGudangFilter")?.value || "";
-
-      const filtered = state.selisih.filter(r => {
-        if (fg && String(r.Gudang || "") !== fg) return false;
-        if (q && !`${r.Product || ""} ${r.Keterangan || ""}`.toLowerCase().includes(q)) return false;
-        return true;
-      }).slice().reverse();
-
-      document.getElementById("selisihBody").innerHTML = filtered.length
-        ? filtered.map(r => {
-            const prodText = String(r.Product || "").startsWith("[") || !r.Kode_Item ? r.Product : `[${r.Kode_Item}] ${r.Product}`;
-            return `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(prodText)}</td><td>${esc(r.Stok_Sistem ?? "")}</td><td>${esc(r.Stok_Fisik ?? "")}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan || "")}</td></tr>`;
-          }).join("")
-        : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>';
+      const q = document.getElementById("selisihSearch").value.trim().toLowerCase();
+      const g = document.getElementById("selisihGudangFilter").value;
+      const sRows = state.selisih.filter(r => (!g || String(r.Gudang) === g) && (!q || String(r.Product || "").toLowerCase().includes(q) || String(r.Keterangan || "").toLowerCase().includes(q)));
+      document.getElementById("selisihBody").innerHTML = sRows.length
+        ? sRows.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : `<tr><td colspan="7" class="empty">Belum ada log selisih</td></tr>`;
 
       document.getElementById("temuanBody").innerHTML = state.temuan.length
-        ? state.temuan.slice().reverse().map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
-        : '<tr><td colspan="8" class="empty">Belum ada data</td></tr>';
+        ? state.temuan.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Belum ada temuan</td></tr>`;
 
       document.getElementById("iaBody").innerHTML = state.iaOdoo.length
-        ? state.iaOdoo.slice().reverse().map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status || "Done")}</td></tr>`).join("")
-        : '<tr><td colspan="6" class="empty">Belum ada data</td></tr>';
+        ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Belum ada data IA Odoo</td></tr>`;
+    }
+
+    function renderKpi() {
+      document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
+      const openCount = state.temuan.filter(r => ["open", "in progress"].includes(String(r.Status || "").toLowerCase())).length;
+      document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
+      document.getElementById("kpiSelisih").textContent = state.selisih.length.toLocaleString("id-ID");
+
+      const validAkurasi = state.totalOpname.map(r => Number(String(r.Akurasi ?? "").replace("%", "").replace(",", "."))).filter(n => !Number.isNaN(n) && n > 0);
+      if (validAkurasi.length) {
+        const avg = validAkurasi.reduce((a, b) => a + b, 0) / validAkurasi.length;
+        document.getElementById("kpiIraText").textContent = (avg <= 1 ? avg * 100 : avg).toFixed(1) + "%";
+      } else {
+        document.getElementById("kpiIraText").textContent = "0.0%";
+      }
     }
 
     async function loadData() {
-      const status = document.getElementById("statusLine");
-      status.textContent = "Memuat data...";
+      document.getElementById("statusLine").textContent = "Memuat data...";
       try {
-        const res = await fetch(apiUrl, { cache: "no-store" });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Gagal membaca API");
+        const res = await fetch(`${apiUrl}?_=${Date.now()}`, { cache: "no-store" });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Respon API tidak valid");
         state = {
-          selisih: data.selisih || [],
-          totalOpname: data.totalOpname || [],
-          temuan: data.temuan || [],
-          iaOdoo: data.iaOdoo || [],
-          masterItem: data.masterItem || []
+          selisih: json.selisih || [], totalOpname: json.totalOpname || [],
+          temuan: json.temuan || [], iaOdoo: json.iaOdoo || [], masterItem: json.masterItem || []
         };
-        updateKPIs();
-        renderMasterTable();
-        renderLogs();
-        status.textContent = "Terakhir diperbarui: " + new Date().toLocaleTimeString("id-ID");
+        renderKpi(); renderMasterTable(); renderLogs();
+        document.getElementById("statusLine").textContent = `Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
       } catch (err) {
-        status.textContent = "Gagal memuat data: " + err.message;
+        document.getElementById("statusLine").textContent = "Gagal memuat data: " + err.message;
       }
     }
 
