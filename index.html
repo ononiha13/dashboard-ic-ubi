@@ -494,44 +494,84 @@
       document.getElementById("iaModal").classList.add("open");
     }
 
+    function normalizeExcelRow_(row) {
+      const norm = {};
+      Object.keys(row || {}).forEach((k) => {
+        const key = String(k || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_|_$/g, "");
+        if (key) norm[key] = row[k];
+      });
+      return norm;
+    }
+
+    function pickExcel_(norm, keys) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (Object.prototype.hasOwnProperty.call(norm, k) && String(norm[k] ?? "").trim() !== "") {
+          return norm[k];
+        }
+      }
+      return "";
+    }
+
     function handleExcelImport(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (evt) => {
-        const wb = XLSX.read(evt.target.result, { type: "array" });
-        const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-        const periode = document.getElementById("sPeriode").value;
-        const gudang = document.getElementById("sGudang").value;
-        const ketDefault = document.getElementById("sKet").value.trim();
-        importedRows = json.map(row => {
-          const kode = String(row.Kode_Item || row.kode_item || row.Kode || row.kode || "").trim();
-          const prod = String(row.Product || row.product || row.Item || row.Nama_Barang || "").trim();
-          const hasS = row.Stok_Sistem !== undefined || row.Sistem !== undefined || row.sistem !== undefined;
-          const hasF = row.Stok_Fisik !== undefined || row.Fisik !== undefined || row.fisik !== undefined;
-          const sistem = Number(row.Stok_Sistem ?? row.Sistem ?? row.sistem ?? 0);
-          const fisik = Number(row.Stok_Fisik ?? row.Fisik ?? row.fisik ?? 0);
-          const selisih = (hasS || hasF) ? (fisik - sistem) : Number(row.Selisih ?? row.selisih ?? 0);
-          return {
-            Periode: String(row.Periode || row.periode || periode).trim(),
-            Tanggal: String(row.Tanggal || todayISO()),
-            Gudang: String(row.Gudang || gudang).trim(),
-            Kode_Item: kode || splitCodeAndName(prod).kode,
-            Product: prod.startsWith("[") || !kode ? prod : `[${kode}] ${prod}`,
-            Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
-            Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
-            Selisih: Number.isNaN(selisih) ? 0 : selisih,
-            Status: "Done",
-            Keterangan: String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim()
-          };
-        }).filter(r => r.Product || r.Kode_Item);
-        document.getElementById("excelSummary").textContent = `${importedRows.length} baris siap diimport`;
-        const wrap = document.getElementById("excelPreviewWrap");
-        if (importedRows.length) {
-          wrap.style.display = "block";
-          document.getElementById("excelPreviewBody").innerHTML = importedRows.slice(0, 30).map(r =>
-            `<tr><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
-          ).join("");
+        try {
+          const wb = XLSX.read(evt.target.result, { type: "array" });
+          const sheetName = wb.SheetNames[0];
+          const json = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+          const periodeDefault = document.getElementById("sPeriode").value;
+          const gudangDefault = document.getElementById("sGudang").value;
+          const ketDefault = document.getElementById("sKet").value.trim();
+
+          importedRows = json.map((rawRow) => {
+            const row = normalizeExcelRow_(rawRow);
+            const kode = String(pickExcel_(row, ["kode_item", "kode", "sku"]) || "").trim();
+            const prodRaw = String(pickExcel_(row, ["product", "produk", "item", "nama_barang", "nama_produk"]) || "").trim();
+            const hasS = pickExcel_(row, ["stok_sistem", "sistem"]) !== "";
+            const hasF = pickExcel_(row, ["stok_fisik", "fisik"]) !== "";
+            const sistem = Number(String(pickExcel_(row, ["stok_sistem", "sistem"]) || 0).replace(",", "."));
+            const fisik = Number(String(pickExcel_(row, ["stok_fisik", "fisik"]) || 0).replace(",", "."));
+            const selRaw = pickExcel_(row, ["selisih"]);
+            const selisih = (hasS || hasF)
+              ? (fisik - sistem)
+              : Number(String(selRaw || 0).replace(",", "."));
+
+            const split = splitCodeAndName(prodRaw);
+            const finalKode = kode || split.kode;
+            const finalProd = prodRaw.startsWith("[") || !finalKode ? prodRaw : `[${finalKode}] ${prodRaw}`;
+
+            return {
+              Periode: String(pickExcel_(row, ["periode", "period", "bulan"]) || periodeDefault).trim(),
+              Tanggal: String(pickExcel_(row, ["tanggal", "date"]) || todayISO()).trim(),
+              Gudang: String(pickExcel_(row, ["gudang", "warehouse"]) || gudangDefault).trim(),
+              Kode_Item: finalKode,
+              Product: finalProd,
+              Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
+              Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
+              Selisih: Number.isNaN(selisih) ? 0 : selisih,
+              Status: "Done",
+              Keterangan: String(pickExcel_(row, ["keterangan", "reason", "catatan"]) || ketDefault).trim()
+            };
+          }).filter((r) => r.Product || r.Kode_Item);
+
+          document.getElementById("excelSummary").textContent = `${importedRows.length} baris siap diimport`;
+          const wrap = document.getElementById("excelPreviewWrap");
+          if (importedRows.length) {
+            wrap.style.display = "block";
+            document.getElementById("excelPreviewBody").innerHTML = importedRows.slice(0, 30).map((r) =>
+              `<tr><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
+            ).join("");
+          } else {
+            wrap.style.display = "none";
+          }
+        } catch (err) {
+          document.getElementById("excelSummary").textContent = "Gagal baca file: " + (err && err.message ? err.message : err);
         }
       };
       reader.readAsArrayBuffer(file);
