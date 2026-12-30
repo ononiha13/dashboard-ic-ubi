@@ -3,335 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Inventory Control – PT Universal Bahtera Indo</title>
+  <title>Dashboard — Inventory Control | PT. Universal Bahtera</title>
   <style>
     :root {
       --bg: #0f172a;
-      --card: #1e293b;
-      --panel: #0b1220;
+      --surface: #1e293b;
+      --surface-hover: #273549;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #ef4444;
-      --positive: #22c55e;
-      --btn: #334155;
+      --accent-hover: #dc2626;
+      --teal: #14b8a6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 24px;
+      line-height: 1.5;
+      min-height: 100vh;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; }
 
-    /* Top bar + hamburger */
-    .top {
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    .topbar {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
-    .title-group { display: flex; align-items: flex-start; gap: 12px; }
-    .burger {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .menu-btn {
       width: 42px;
       height: 42px;
       border-radius: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--card);
       color: var(--text);
       font-size: 20px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
     }
-    h1 { margin: 0 0 4px; font-size: 24px; }
-    .sub { color: var(--muted); font-size: 14px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 16px;
+    .menu-btn:hover { background: var(--surface-hover); }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--btn);
+      letter-spacing: 0.14em;
+      color: var(--teal);
+      margin-top: 2px;
     }
-    button.primary { background: var(--accent); }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-hover); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
 
-    /* Drawer & backdrop */
-    .backdrop {
+    /* Drawer Menu */
+    .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.65);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s ease;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
       z-index: 40;
     }
-    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-backdrop.open { display: block; }
     .drawer {
       position: fixed;
       top: 0;
       left: 0;
-      width: 280px;
-      max-width: 85vw;
-      height: 100vh;
-      background: var(--panel);
+      bottom: 0;
+      width: 260px;
+      background: #0b1220;
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       transform: translateX(-100%);
-      transition: transform .22s ease;
+      transition: transform 0.2s ease;
       z-index: 50;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 6px 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 6px;
+    .drawer-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 12px;
     }
-    .drawer-title { font-weight: 700; font-size: 15px; }
-    .close-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      font-size: 13px;
-    }
-    .nav-btn {
+    .nav-item {
+      display: block;
       width: 100%;
       text-align: left;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text);
       padding: 11px 12px;
       border-radius: 8px;
-      font-weight: 600;
+      background: transparent;
+      border: none;
+      color: var(--text);
       font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 4px;
     }
-    .nav-btn:hover { background: rgba(148, 163, 184, 0.12); }
-    .nav-btn.active {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fecaca;
+    .nav-item:hover { background: var(--surface); }
+    .nav-item.active {
+      background: var(--surface);
+      border-left: 3px solid var(--teal);
+      font-weight: 600;
     }
-    .drawer-foot {
-      margin-top: auto;
-      padding: 12px 8px 0;
-      border-top: 1px solid var(--border);
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: border-color 0.15s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { border-color: #475569; }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .kpi-sub {
       font-size: 12px;
       color: var(--muted);
     }
-
-    /* Views */
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-    .card.clickable { cursor: pointer; transition: border-color .15s ease; }
-    .card.clickable:hover { border-color: var(--accent); }
-    .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-    .val { font-size: 28px; font-weight: 700; margin-top: 8px; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-    .controls {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    input, select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    input { flex: 1; min-width: 240px; }
-    .auditor-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .auditor-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .auditor-title { font-weight: 700; font-size: 16px; }
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-    .chip {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 12px;
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 600;
+      margin-top: 4px;
     }
-    .chip.active {
-      border-color: var(--accent);
-      background: rgba(239, 68, 68, 0.18);
-      color: #fecaca;
+    .badge-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .badge-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .badge-muted { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+    /* Donut Chart Card */
+    .chart-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
-    .empty-gate {
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 28px 18px;
-      text-align: center;
-      color: var(--muted);
+    .donut-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+    .donut-wrap svg {
+      width: 92px;
+      height: 92px;
+      transform: rotate(-90deg);
+    }
+    .donut-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Search & Table */
+    .search-box {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #111827;
+      color: var(--text);
       font-size: 14px;
+      margin-bottom: 16px;
+      outline: none;
     }
+    .search-box:focus { border-color: var(--teal); }
     .table-wrap {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; }
-    th, td {
-      padding: 12px 14px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, .14);
-      font-size: 14px;
-      vertical-align: top;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
     }
-    th { color: var(--muted); font-weight: 600; }
-    .minus { color: #f87171; font-weight: 600; }
-    .plus { color: var(--positive); font-weight: 600; }
-    .status { margin-top: 12px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 800px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px;
+    }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .actions, .menu-btn, .drawer, .drawer-backdrop { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div id="backdrop" class="backdrop"></div>
+  <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-title">Navigasi</div>
+    <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
+    <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname & Selisih</button>
+    <button class="nav-item" data-view="temuan" onclick="switchView('temuan')">Temuan Audit</button>
+    <button class="nav-item" data-view="ia" onclick="switchView('ia')">Monitoring IA Odoo</button>
+  </nav>
 
-  <aside id="drawer" class="drawer" aria-label="Menu Navigasi">
-    <div class="drawer-head">
-      <span class="drawer-title">Menu IC</span>
-      <button id="btnCloseDrawer" class="close-btn" type="button">Tutup</button>
-    </div>
-    <button class="nav-btn active" data-view="overview" type="button">Dashboard Utama</button>
-    <button class="nav-btn" data-view="rekap" type="button">Log Opname &amp; Selisih</button>
-    <button class="nav-btn" data-view="temuan" type="button">Temuan Audit</button>
-    <button class="nav-btn" data-view="gudang" type="button">Ringkasan Per Gudang</button>
-    <button class="nav-btn" data-view="odoo" type="button">Monitoring IA Odoo</button>
-    <div class="drawer-foot">
-      PT Universal Bahtera Indo<br />
-      Sumber: Master ICS 2027
-    </div>
-  </aside>
-
-  <div class="wrap">
-    <div class="top">
-      <div class="title-group">
-        <button id="btnBurger" class="burger" type="button" aria-label="Buka Menu">☰</button>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <button class="menu-btn" onclick="toggleDrawer(true)" title="Menu">☰</button>
         <div>
-          <h1 id="pageTitle">Inventory Control Report — PT Universal Bahtera Indo</h1>
-          <div id="pageSub" class="sub">Dashboard Utama • Ringkasan &amp; Katalog Item Master ICS 2027</div>
+          <h1 class="brand-title">Inventory Control | PT. Universal Bahtera</h1>
+          <div class="brand-sub">DETECT.VERIFY.CONTROL</div>
         </div>
       </div>
       <div class="actions">
-        <button id="btnApi" type="button" style="display:none;">Ganti URL API</button>
-        <button id="btnRefresh" class="primary" type="button">Refresh Data</button>
+        <button class="btn" id="btnApi" onclick="changeApiUrl()">Ganti URL API</button>
+        <button class="btn btn-primary" onclick="loadData()">Refresh Data</button>
       </div>
-    </div>
+    </header>
 
-    <!-- VIEW 0: DASHBOARD UTAMA (DEFAULT LANDING) -->
-    <section id="view-overview" class="view active">
-      <div class="grid">
+    <!-- VIEW: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="kpi-grid">
         <div class="card">
-          <div class="label">Total Master Item</div>
-          <div id="oItems" class="val">0</div>
-          <div class="hint">Sumber: MASTER ITEM</div>
+          <div class="kpi-label">Total Item</div>
+          <div class="kpi-value" id="kpiTotalItem">-</div>
+          <div class="kpi-sub">Sumber: MASTER ITEM</div>
         </div>
-        <div class="card clickable" onclick="switchView('rekap')">
-          <div class="label">Catatan Selisih</div>
-          <div id="oSelisih" class="val">0</div>
-          <div class="hint">Klik untuk buka Log Opname</div>
-        </div>
+
         <div class="card clickable" onclick="switchView('temuan')">
-          <div class="label">Temuan Audit</div>
-          <div id="oTemuan" class="val">0</div>
-          <div class="hint">Klik untuk buka Dashboard Auditor</div>
+          <div class="kpi-label">Temuan Open / In Progress</div>
+          <div class="kpi-value" id="kpiTemuanOpen">-</div>
+          <div class="kpi-sub">Status belum Close • Klik untuk detail</div>
         </div>
-        <div class="card clickable" onclick="switchView('odoo')">
-          <div class="label">Monitoring IA Odoo</div>
-          <div id="oOdoo" class="val">0</div>
-          <div class="hint">Klik untuk buka IA_ODOO</div>
+
+        <div class="card">
+          <div class="kpi-label">IRA (Standar Indikator Akurasi)</div>
+          <div class="kpi-value" id="kpiIraText">-</div>
+          <div id="kpiIraBadge" class="badge badge-muted">Menunggu data</div>
+        </div>
+
+        <div class="card chart-card">
+          <div>
+            <div class="kpi-label">Persentase IRA</div>
+            <div class="kpi-sub" id="kpiIraDesc">Target World-Class ≥ 98%</div>
+          </div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#334155" stroke-width="10" />
+              <circle id="iraRing" cx="50" cy="50" r="40" fill="none" stroke="#14b8a6" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+            </svg>
+            <div class="donut-text" id="iraRingText">0%</div>
+          </div>
         </div>
       </div>
 
-      <div class="controls">
-        <input id="masterSearch" type="text" placeholder="Cari nama item atau satuan di PT Universal Bahtera Indo..." />
-      </div>
+      <input type="text" id="searchInput" class="search-box"
+        placeholder="Cari nama item atau satuan di PT. Universal Bahtera..."
+        oninput="renderMasterTable()" />
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th style="width:60px;">No</th>
+              <th style="width: 70px;">No</th>
               <th>Item / Produk</th>
-              <th style="width:140px;">Satuan (Unit)</th>
+              <th style="width: 140px;">Satuan (Unit)</th>
             </tr>
           </thead>
           <tbody id="masterBody">
-            <tr><td colspan="3">Memuat daftar item...</td></tr>
+            <tr><td colspan="3" class="empty">Memuat data...</td></tr>
           </tbody>
         </table>
       </div>
+      <div class="status-line" id="statusLine">Siap</div>
     </section>
 
-    <!-- VIEW 1: LOG OPNAME & SELISIH -->
-    <section id="view-rekap" class="view">
-      <div class="grid">
-        <div class="card"><div class="label">Total Baris Catatan</div><div id="kTotal" class="val">0</div></div>
-        <div class="card"><div class="label">Total Selisih (Net)</div><div id="kNet" class="val">0</div></div>
-        <div class="card"><div class="label">Item Minus (Kurang)</div><div id="kMinus" class="val">0</div></div>
-        <div class="card"><div class="label">Item Plus (Lebih)</div><div id="kPlus" class="val">0</div></div>
-      </div>
-
-      <div class="controls">
-        <input id="searchInput" type="text" placeholder="Cari Kode Item, Product, atau Status..." />
-        <select id="warehouseSelect">
-          <option value="">Semua Gudang</option>
-        </select>
-      </div>
-
+    <!-- VIEW: LOG SELISIH -->
+    <section id="view-selisih" class="view">
       <div class="table-wrap">
         <table>
           <thead>
@@ -344,91 +382,33 @@
               <th>Kode Item</th>
             </tr>
           </thead>
-          <tbody id="tbody">
-            <tr><td colspan="6">Memuat data...</td></tr>
-          </tbody>
+          <tbody id="selisihBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- VIEW 2: TEMUAN AUDIT (DASHBOARD AUDITOR) -->
+    <!-- VIEW: TEMUAN -->
     <section id="view-temuan" class="view">
-      <div class="auditor-box">
-        <div class="auditor-head">
-          <div>
-            <div class="auditor-title">Dashboard Auditor — Pilih Gudang</div>
-            <div class="sub">Pilih gudang terlebih dahulu untuk menampilkan temuan audit spesifik gudang tersebut.</div>
-          </div>
-          <select id="auditorWarehouseSelect">
-            <option value="">-- Pilih Gudang --</option>
-            <option value="__ALL__">Semua Gudang (Gabungan)</option>
-          </select>
-        </div>
-        <div id="auditorChips" class="chip-row"></div>
-      </div>
-
-      <div id="auditorGate" class="empty-gate">
-        Silakan pilih gudang pada dropdown atau tombol di atas untuk membuka daftar temuan audit.
-      </div>
-
-      <div id="auditorContent" style="display:none;">
-        <div class="grid">
-          <div class="card"><div class="label">Temuan Gudang</div><div id="aTotal" class="val">0</div></div>
-          <div class="card"><div class="label">Risk High / Critical</div><div id="aRisk" class="val">0</div></div>
-          <div class="card"><div class="label">Open / Proses</div><div id="aOpen" class="val">0</div></div>
-          <div class="card"><div class="label">Closed / Selesai</div><div id="aClosed" class="val">0</div></div>
-        </div>
-
-        <div class="controls">
-          <input id="temuanSearch" type="text" placeholder="Cari kategori, PIC, status, atau kronologi temuan..." />
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Gudang</th>
-                <th>Kategori</th>
-                <th>Risk</th>
-                <th>Status</th>
-                <th>PIC IC</th>
-                <th>Detail / Kronologi</th>
-              </tr>
-            </thead>
-            <tbody id="temuanBody">
-              <tr><td colspan="7">Memuat data temuan...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: RINGKASAN PER GUDANG -->
-    <section id="view-gudang" class="view">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Tanggal</th>
               <th>Gudang</th>
-              <th>Jumlah Baris</th>
-              <th>Minus</th>
-              <th>Plus</th>
-              <th>Selisih Net</th>
+              <th>Kategori</th>
+              <th>Risk Rating</th>
+              <th>Status</th>
+              <th>PIC IC</th>
+              <th>Keterangan</th>
             </tr>
           </thead>
-          <tbody id="gudangBody">
-            <tr><td colspan="5">Memuat ringkasan gudang...</td></tr>
-          </tbody>
+          <tbody id="temuanBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- VIEW 4: MONITORING IA ODOO -->
-    <section id="view-odoo" class="view">
-      <div class="controls">
-        <input id="odooSearch" type="text" placeholder="Cari No PI, Gudang, PIC IC, Reason IA, atau Status..." />
-      </div>
+    <!-- VIEW: IA ODOO -->
+    <section id="view-ia" class="view">
       <div class="table-wrap">
         <table>
           <thead>
@@ -441,412 +421,169 @@
               <th>Status</th>
             </tr>
           </thead>
-          <tbody id="odooBody">
-            <tr><td colspan="6">Memuat data IA Odoo...</td></tr>
-          </tbody>
+          <tbody id="iaBody"></tbody>
         </table>
       </div>
     </section>
-
-    <div id="statusText" class="status">Menyiapkan dashboard...</div>
   </div>
 
   <script>
-    const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
-    const STORAGE_KEY = "ic_ubi_api_url";
+    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
+    const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
+    let apiUrl = localStorage.getItem("ic_api_url") || DEFAULT_API;
+    let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
 
-    const params = new URLSearchParams(window.location.search);
-    const isAdmin = params.get("admin") === "1";
-
-    const drawer = document.getElementById("drawer");
-    const backdrop = document.getElementById("backdrop");
-    const btnBurger = document.getElementById("btnBurger");
-    const btnCloseDrawer = document.getElementById("btnCloseDrawer");
-    const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
-    const views = {
-      overview: document.getElementById("view-overview"),
-      rekap: document.getElementById("view-rekap"),
-      temuan: document.getElementById("view-temuan"),
-      gudang: document.getElementById("view-gudang"),
-      odoo: document.getElementById("view-odoo")
-    };
-    const pageSub = document.getElementById("pageSub");
-
-    const btnApi = document.getElementById("btnApi");
-    const btnRefresh = document.getElementById("btnRefresh");
-    const masterSearch = document.getElementById("masterSearch");
-    const searchInput = document.getElementById("searchInput");
-    const warehouseSelect = document.getElementById("warehouseSelect");
-
-    const auditorWarehouseSelect = document.getElementById("auditorWarehouseSelect");
-    const auditorChips = document.getElementById("auditorChips");
-    const auditorGate = document.getElementById("auditorGate");
-    const auditorContent = document.getElementById("auditorContent");
-    const temuanSearch = document.getElementById("temuanSearch");
-    const odooSearch = document.getElementById("odooSearch");
-
-    const masterBody = document.getElementById("masterBody");
-    const tbody = document.getElementById("tbody");
-    const temuanBody = document.getElementById("temuanBody");
-    const gudangBody = document.getElementById("gudangBody");
-    const odooBody = document.getElementById("odooBody");
-    const statusText = document.getElementById("statusText");
-
-    if (isAdmin) {
-      btnApi.style.display = "inline-block";
+    if (!isAdmin) {
+      document.getElementById("btnApi").style.display = "none";
     }
 
-    function openDrawer() {
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
-    }
-    function closeDrawer() {
-      drawer.classList.remove("open");
-      backdrop.classList.remove("open");
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("backdrop").classList.toggle("open", open);
     }
 
-    btnBurger.addEventListener("click", openDrawer);
-    btnCloseDrawer.addEventListener("click", closeDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-
-    const subLabels = {
-      overview: "Dashboard Utama • Ringkasan & Katalog Item Master ICS 2027",
-      rekap: "Log Opname & Selisih • Sumber: LOG_SELISIH via Apps Script",
-      temuan: "Dashboard Auditor • Pilih gudang untuk melihat LOG_TEMUAN",
-      gudang: "Ringkasan Per Gudang • Klik nama gudang untuk langsung memfilter di Log Opname & Selisih",
-      odoo: "Monitoring IA Odoo • Sumber: IA_ODOO via Apps Script"
-    };
-
-    window.switchView = function(viewName) {
-      Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === viewName));
-      navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
-      pageSub.textContent = subLabels[viewName] || subLabels.overview;
-      closeDrawer();
-    };
-
-    navButtons.forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
-
-    let allRows = [];
-    let temuanRows = [];
-    let iaOdooRows = [];
-    let masterRows = [];
-
-    function getApiUrl() {
-      return localStorage.getItem(STORAGE_KEY) || DEFAULT_URL;
-    }
-
-    function formatDate(val) {
-      if (!val) return "";
-      const d = new Date(val);
-      if (Number.isNaN(d.getTime())) return String(val);
-      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-    }
-
-    function renderOverview() {
-      document.getElementById("oItems").textContent = masterRows.length;
-      document.getElementById("oSelisih").textContent = allRows.length;
-      document.getElementById("oTemuan").textContent = temuanRows.length;
-      document.getElementById("oOdoo").textContent = iaOdooRows.length;
-
-      const q = masterSearch.value.trim().toLowerCase();
-      const filtered = masterRows.filter(r => {
-        const item = String(r.Item ?? r.item ?? "");
-        const unit = String(r.Unit ?? r.unit ?? "");
-        return !q || item.toLowerCase().includes(q) || unit.toLowerCase().includes(q);
+    function switchView(view) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === view);
       });
+      toggleDrawer(false);
+    }
 
-      if (!filtered.length) {
-        masterBody.innerHTML = '<tr><td colspan="3">Belum ada data item di MASTER ITEM (atau tidak cocok dengan pencarian).</td></tr>';
+    function changeApiUrl() {
+      const next = prompt("Masukkan URL Apps Script (/exec):", apiUrl);
+      if (next && next.trim().startsWith("http")) {
+        apiUrl = next.trim();
+        localStorage.setItem("ic_api_url", apiUrl);
+        loadData();
+      }
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function parsePercent(v) {
+      if (v === "" || v === null || v === undefined) return null;
+      if (typeof v === "number") return v <= 1 && v > 0 ? v * 100 : v;
+      const num = parseFloat(String(v).replace(",", ".").replace(/[^0-9.-]/g, ""));
+      if (Number.isNaN(num)) return null;
+      return num <= 1 && num > 0 && !String(v).includes("%") ? num * 100 : num;
+    }
+
+    function getIraTier(pct) {
+      if (pct >= 98) return { label: "World-Class", cls: "badge-green", color: "#22c55e" };
+      if (pct >= 90) return { label: "Acceptable", cls: "badge-amber", color: "#14b8a6" };
+      if (pct >= 80) return { label: "Substandard", cls: "badge-amber", color: "#f59e0b" };
+      return { label: "Critical", cls: "badge-red", color: "#ef4444" };
+    }
+
+    function updateKPIs() {
+      // Total Item
+      document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
+
+      // Temuan Open / Belum Close / In Progress
+      const openCount = state.temuan.filter(r => {
+        const st = String(r.Status || "").toLowerCase().trim();
+        if (!st) return true;
+        return !/(^|\s)(close|closed|selesai|done)(\s|$)/.test(st);
+      }).length;
+      document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
+
+      // IRA Calculation
+      const validIra = state.totalOpname
+        .map(r => parsePercent(r.Akurasi))
+        .filter(n => n !== null && n >= 0 && n <= 100);
+
+      let ira = 0;
+      const ring = document.getElementById("iraRing");
+      const badge = document.getElementById("kpiIraBadge");
+      const circumference = 251.2;
+
+      if (validIra.length > 0) {
+        ira = validIra.reduce((a, b) => a + b, 0) / validIra.length;
+        const tier = getIraTier(ira);
+        document.getElementById("kpiIraText").textContent = ira.toFixed(1) + "%";
+        document.getElementById("iraRingText").textContent = Math.round(ira) + "%";
+        badge.textContent = tier.label;
+        badge.className = "badge " + tier.cls;
+        ring.style.stroke = tier.color;
+        ring.style.strokeDashoffset = String(circumference * (1 - ira / 100));
+      } else {
+        document.getElementById("kpiIraText").textContent = "—";
+        document.getElementById("iraRingText").textContent = "0%";
+        badge.textContent = "Belum ada data IRA";
+        badge.className = "badge badge-muted";
+        ring.style.stroke = "#475569";
+        ring.style.strokeDashoffset = String(circumference);
+      }
+    }
+
+    function renderMasterTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const rows = q
+        ? state.masterItem.filter(r =>
+            String(r.Item || "").toLowerCase().includes(q) ||
+            String(r.Unit || "").toLowerCase().includes(q)
+          )
+        : state.masterItem;
+
+      const body = document.getElementById("masterBody");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="3" class="empty">Item tidak ditemukan</td></tr>';
         return;
       }
-
-      const shown = filtered.slice(0, 100);
-      masterBody.innerHTML = shown.map((r, i) => `
+      body.innerHTML = rows.slice(0, 200).map((r, i) => `
         <tr>
           <td>${i + 1}</td>
-          <td>${r.Item ?? r.item ?? ""}</td>
-          <td>${r.Unit ?? r.unit ?? ""}</td>
+          <td>${esc(r.Item)}</td>
+          <td>${esc(r.Unit)}</td>
         </tr>
       `).join("");
     }
 
-    function renderRekap() {
-      const q = searchInput.value.trim().toLowerCase();
-      const wh = warehouseSelect.value;
+    function renderLogs() {
+      const sBody = document.getElementById("selisihBody");
+      sBody.innerHTML = state.selisih.length
+        ? state.selisih.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Kode_Item)}</td></tr>`).join("")
+        : '<tr><td colspan="6" class="empty">Belum ada data selisih</td></tr>';
 
-      const filtered = allRows.filter(r => {
-        const gudang = String(r.Gudang ?? r.gudang ?? "");
-        const product = String(r.Product ?? r.Nama_Barang ?? r.product ?? "");
-        const kode = String(r.Kode_Item ?? r.kode_item ?? "");
-        const status = String(r.Status ?? r.status ?? "");
-        const matchWh = !wh || gudang === wh;
-        const matchQ = !q ||
-          product.toLowerCase().includes(q) ||
-          kode.toLowerCase().includes(q) ||
-          status.toLowerCase().includes(q) ||
-          gudang.toLowerCase().includes(q);
-        return matchWh && matchQ;
-      });
+      const tBody = document.getElementById("temuanBody");
+      tBody.innerHTML = state.temuan.length
+        ? state.temuan.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : '<tr><td colspan="7" class="empty">Belum ada data temuan</td></tr>';
 
-      let net = 0, minus = 0, plus = 0;
-      filtered.forEach(r => {
-        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
-        net += n;
-        if (n < 0) minus++;
-        if (n > 0) plus++;
-      });
-
-      document.getElementById("kTotal").textContent = filtered.length;
-      document.getElementById("kNet").textContent = net;
-      document.getElementById("kMinus").textContent = minus;
-      document.getElementById("kPlus").textContent = plus;
-
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="6">Tidak ada data yang cocok.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(r => {
-        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
-        const cls = n < 0 ? "minus" : (n > 0 ? "plus" : "");
-        return `
-          <tr>
-            <td>${formatDate(r.Tanggal ?? r.tanggal ?? "")}</td>
-            <td>${r.Gudang ?? r.gudang ?? ""}</td>
-            <td>${r.Product ?? r.Nama_Barang ?? r.product ?? ""}</td>
-            <td class="${cls}">${n}</td>
-            <td>${r.Status ?? r.status ?? ""}</td>
-            <td>${r.Kode_Item ?? r.kode_item ?? ""}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderAuditorChips(warehouses) {
-      const selected = auditorWarehouseSelect.value;
-      auditorChips.innerHTML = warehouses.map(w => {
-        const active = selected === w ? "active" : "";
-        const safe = w.replace(/'/g, "\\'");
-        return `<button type="button" class="chip ${active}" onclick="selectAuditorWarehouse('${safe}')">${w}</button>`;
-      }).join("");
-    }
-
-    window.selectAuditorWarehouse = function(wh) {
-      auditorWarehouseSelect.value = wh;
-      renderTemuan();
-    };
-
-    function renderTemuan() {
-      const selectedWh = auditorWarehouseSelect.value;
-      const warehouses = Array.from(new Set(
-        temuanRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim()).filter(Boolean)
-      )).sort();
-      renderAuditorChips(warehouses);
-
-      if (!selectedWh) {
-        auditorGate.style.display = "block";
-        auditorContent.style.display = "none";
-        return;
-      }
-
-      auditorGate.style.display = "none";
-      auditorContent.style.display = "block";
-
-      const q = temuanSearch.value.trim().toLowerCase();
-      const rows = temuanRows.filter(r => {
-        const gudang = String(r.Gudang ?? r.gudang ?? "").trim();
-        const kategori = String(r.Kategori ?? r.kategori ?? "");
-        const pic = String(r.PIC_IC ?? r.pic ?? "");
-        const status = String(r.Status ?? r.status ?? "");
-        const ket = String(r.Keterangan ?? r.Detail ?? r.keterangan ?? "");
-        const matchWh = selectedWh === "__ALL__" || gudang === selectedWh;
-        const matchQ = !q ||
-          gudang.toLowerCase().includes(q) ||
-          kategori.toLowerCase().includes(q) ||
-          pic.toLowerCase().includes(q) ||
-          status.toLowerCase().includes(q) ||
-          ket.toLowerCase().includes(q);
-        return matchWh && matchQ;
-      });
-
-      let risk = 0, openCount = 0, closedCount = 0;
-      rows.forEach(r => {
-        const rk = String(r.Risk_Rating ?? "").toLowerCase();
-        const st = String(r.Status ?? "").toLowerCase();
-        if (rk.includes("high") || rk.includes("critical")) risk++;
-        if (st.includes("closed") || st.includes("selesai") || st.includes("done")) closedCount++;
-        else openCount++;
-      });
-
-      document.getElementById("aTotal").textContent = rows.length;
-      document.getElementById("aRisk").textContent = risk;
-      document.getElementById("aOpen").textContent = openCount;
-      document.getElementById("aClosed").textContent = closedCount;
-
-      if (!rows.length) {
-        temuanBody.innerHTML = '<tr><td colspan="7">Tidak ada temuan audit untuk filter ini.</td></tr>';
-        return;
-      }
-
-      temuanBody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${formatDate(r.Tanggal ?? r.tanggal ?? "")}</td>
-          <td>${r.Gudang ?? r.gudang ?? ""}</td>
-          <td>${r.Kategori ?? ""}</td>
-          <td>${r.Risk_Rating ?? ""}</td>
-          <td>${r.Status ?? ""}</td>
-          <td>${r.PIC_IC ?? ""}</td>
-          <td>${r.Keterangan ?? ""}</td>
-        </tr>
-      `).join("");
-    }
-
-    function renderGudang() {
-      const map = new Map();
-      allRows.forEach(r => {
-        const wh = String(r.Gudang ?? r.gudang ?? "Tanpa Gudang").trim() || "Tanpa Gudang";
-        const n = Number(r.Selisih ?? r.selisih ?? 0) || 0;
-        if (!map.has(wh)) map.set(wh, { wh, count: 0, minus: 0, plus: 0, net: 0 });
-        const item = map.get(wh);
-        item.count++;
-        item.net += n;
-        if (n < 0) item.minus++;
-        if (n > 0) item.plus++;
-      });
-
-      const list = Array.from(map.values()).sort((a, b) => a.wh.localeCompare(b.wh));
-      if (!list.length) {
-        gudangBody.innerHTML = '<tr><td colspan="5">Belum ada data gudang.</td></tr>';
-        return;
-      }
-
-      gudangBody.innerHTML = list.map(item => `
-        <tr>
-          <td><button type="button" class="nav-btn" style="display:inline-block;width:auto;padding:4px 8px;" onclick="filterByGudang('${item.wh.replace(/'/g, "\\'")}')">${item.wh}</button></td>
-          <td>${item.count}</td>
-          <td class="minus">${item.minus}</td>
-          <td class="plus">${item.plus}</td>
-          <td>${item.net}</td>
-        </tr>
-      `).join("");
-    }
-
-    function renderIaOdoo() {
-      const q = odooSearch.value.trim().toLowerCase();
-      const rows = iaOdooRows.filter(r => {
-        const periode = String(r.Periode ?? "");
-        const gudang = String(r.Gudang ?? "");
-        const noPi = String(r.No_PI ?? "");
-        const pic = String(r.PIC_IC ?? "");
-        const reason = String(r.Reason_IA ?? "");
-        const status = String(r.Status ?? "");
-        return !q ||
-          periode.toLowerCase().includes(q) ||
-          gudang.toLowerCase().includes(q) ||
-          noPi.toLowerCase().includes(q) ||
-          pic.toLowerCase().includes(q) ||
-          reason.toLowerCase().includes(q) ||
-          status.toLowerCase().includes(q);
-      });
-
-      if (!rows.length) {
-        odooBody.innerHTML = '<tr><td colspan="6">Belum ada data IA Odoo.</td></tr>';
-        return;
-      }
-
-      odooBody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${r.Periode ?? ""}</td>
-          <td>${r.Gudang ?? ""}</td>
-          <td>${r.No_PI ?? ""}</td>
-          <td>${r.PIC_IC ?? ""}</td>
-          <td>${r.Reason_IA ?? ""}</td>
-          <td>${r.Status ?? ""}</td>
-        </tr>
-      `).join("");
-    }
-
-    window.filterByGudang = function(wh) {
-      warehouseSelect.value = wh;
-      renderRekap();
-      switchView("rekap");
-    };
-
-    function populateWarehouses() {
-      const current = warehouseSelect.value;
-      const set = new Set([
-        ...allRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim()),
-        ...temuanRows.map(r => String(r.Gudang ?? r.gudang ?? "").trim())
-      ].filter(Boolean));
-      const sorted = Array.from(set).sort();
-
-      warehouseSelect.innerHTML = '<option value="">Semua Gudang</option>' +
-        sorted.map(w => `<option value="${w}">${w}</option>`).join("");
-      warehouseSelect.value = current;
-
-      const currentAud = auditorWarehouseSelect.value;
-      auditorWarehouseSelect.innerHTML =
-        '<option value="">-- Pilih Gudang --</option>' +
-        '<option value="__ALL__">Semua Gudang (Gabungan)</option>' +
-        sorted.map(w => `<option value="${w}">${w}</option>`).join("");
-      auditorWarehouseSelect.value = currentAud;
+      const iBody = document.getElementById("iaBody");
+      iBody.innerHTML = state.iaOdoo.length
+        ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
+        : '<tr><td colspan="6" class="empty">Belum ada data IA Odoo</td></tr>';
     }
 
     async function loadData() {
-      const url = getApiUrl();
-      statusText.textContent = "Memuat data...";
+      const status = document.getElementById("statusLine");
+      status.textContent = "Memuat data dari server...";
       try {
-        const res = await fetch(url, { cache: "no-store" });
-        const json = await res.json();
-
-        if (Array.isArray(json)) {
-          allRows = json;
-          temuanRows = [];
-          iaOdooRows = [];
-          masterRows = [];
-        } else {
-          allRows = json.selisih || json.data || json.rows || [];
-          temuanRows = json.temuan || [];
-          iaOdooRows = json.iaOdoo || [];
-          masterRows = json.masterItem || [];
-        }
-
-        populateWarehouses();
-        renderOverview();
-        renderRekap();
-        renderTemuan();
-        renderGudang();
-        renderIaOdoo();
-
-        const now = new Date();
-        statusText.textContent = `Terakhir diperbarui: ${now.toTimeString().slice(0, 8)}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Gagal membaca API");
+        state = {
+          selisih: data.selisih || [],
+          totalOpname: data.totalOpname || [],
+          temuan: data.temuan || [],
+          iaOdoo: data.iaOdoo || [],
+          masterItem: data.masterItem || []
+        };
+        updateKPIs();
+        renderMasterTable();
+        renderLogs();
+        status.textContent = "Terakhir diperbarui: " + new Date().toLocaleTimeString("id-ID");
       } catch (err) {
-        masterBody.innerHTML = '<tr><td colspan="3">Gagal memuat data dari API.</td></tr>';
-        tbody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
-        temuanBody.innerHTML = '<tr><td colspan="7">Gagal memuat data dari API.</td></tr>';
-        gudangBody.innerHTML = '<tr><td colspan="5">Gagal memuat data dari API.</td></tr>';
-        odooBody.innerHTML = '<tr><td colspan="6">Gagal memuat data dari API.</td></tr>';
-        statusText.textContent = "Gagal memuat data.";
+        status.textContent = "Gagal memuat data: " + err.message;
       }
     }
-
-    btnApi.addEventListener("click", () => {
-      const next = prompt("Masukkan URL Web App Apps Script (/exec):", getApiUrl());
-      if (next && next.trim()) {
-        localStorage.setItem(STORAGE_KEY, next.trim());
-        loadData();
-      }
-    });
-
-    btnRefresh.addEventListener("click", loadData);
-    masterSearch.addEventListener("input", renderOverview);
-    searchInput.addEventListener("input", renderRekap);
-    warehouseSelect.addEventListener("change", renderRekap);
-    auditorWarehouseSelect.addEventListener("change", renderTemuan);
-    temuanSearch.addEventListener("input", renderTemuan);
-    odooSearch.addEventListener("input", renderIaOdoo);
 
     loadData();
   </script>
