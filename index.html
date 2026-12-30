@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — Inventory Control | PT. Universal Bahtera</title>
+  <title>Inventory Control | PT. Universal Bahtera Indo</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -12,7 +12,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .menu-btn { width: 42px; height: 42px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 20px; cursor: pointer; }
@@ -36,6 +36,7 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
     .kpi-value { font-size: 32px; font-weight: 700; }
+    .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
@@ -56,8 +57,8 @@
     .modal-label { font-size: 12px; color: var(--muted); display: block; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
-    @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .kpi-grid, .toolbar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .kpi-grid, .toolbar, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -74,8 +75,8 @@
       <div class="brand">
         <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
         <div>
-          <h1 class="brand-title">Inventory Control | PT. Universal Bahtera</h1>
-          <div class="brand-sub">DETECT.VERIFY.CONTROL</div>
+          <h1 class="brand-title">Inventory Control | PT. Universal Bahtera Indo</h1>
+          <div class="brand-sub">DETECT.VERIFY.CONTROL - Audit</div>
         </div>
       </div>
       <div class="actions">
@@ -100,10 +101,32 @@
     </section>
 
     <section id="view-selisih" class="view">
+      <div class="toolbar">
+        <input type="text" id="selisihSearch" class="search-box" style="margin:0;" placeholder="Cari produk atau keterangan..." oninput="renderLogs()" />
+        <select id="selisihGudangFilter" class="field" style="margin:0;" onchange="renderLogs()">
+          <option value="">Semua Gudang</option>
+          <option value="PROD/Ecer 01">PROD/Ecer 01</option>
+          <option value="SPBB/Stock">SPBB/Stock</option>
+          <option value="SPBB/Retur 02">SPBB/Retur 02</option>
+          <option value="FG/Retur 03">FG/Retur 03</option>
+          <option value="FG/Ecer 04">FG/Ecer 04</option>
+          <option value="FG/Titip 05">FG/Titip 05</option>
+          <option value="FG/Retur Pending 06">FG/Retur Pending 06</option>
+          <option value="FG/Retur Service 08">FG/Retur Service 08</option>
+          <option value="FG/DUS 09">FG/DUS 09</option>
+          <option value="MKTPC/Stock">MKTPC/Stock</option>
+        </select>
+        <select id="selisihStatusFilter" class="field" style="margin:0;" onchange="renderLogs()">
+          <option value="">Semua Status</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Close">Close</option>
+        </select>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Tanggal</th><th>Gudang</th><th>Product</th><th>Selisih</th><th>Status</th><th>Kode Item</th><th>Keterangan</th></tr>
+            <tr><th>Tanggal</th><th>Gudang</th><th>Product</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Keterangan</th></tr>
           </thead>
           <tbody id="selisihBody"></tbody>
         </table>
@@ -113,7 +136,7 @@
     <section id="view-temuan" class="view">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
+          <thead><tr><th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
           <tbody id="temuanBody"></tbody>
         </table>
       </div>
@@ -147,13 +170,11 @@
         <option value="MKTPC/Stock">MKTPC/Stock</option>
       </select>
 
-      <label class="modal-label">Kode Item atau Nama Barang (Master Item)</label>
-      <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode (mis. 3000.00014) atau nama barang..." oninput="resolveMasterLookup()" />
+      <label class="modal-label">Kode Item atau Nama Barang (MASTER_ITEM)</label>
+      <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode atau nama barang..." oninput="resolveMasterLookup()" />
       <datalist id="masterLookupList"></datalist>
 
-      <div class="preview-box" id="sLookupPreview">
-        Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>
-      </div>
+      <div class="preview-box" id="sLookupPreview">Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b></div>
 
       <div class="grid-2">
         <div>
@@ -166,9 +187,7 @@
         </div>
       </div>
 
-      <div class="preview-box" id="sSelisihPreview">
-        Selisih (Fisik - Sistem): <b>-</b>
-      </div>
+      <div class="preview-box" id="sSelisihPreview">Selisih (Fisik - Sistem): <b>-</b></div>
 
       <label class="modal-label">Keterangan / Reason</label>
       <input id="sKet" class="field" placeholder="Tulis alasan selisih / no BA / no DO..." />
@@ -182,7 +201,7 @@
 
       <div class="table-wrap" id="excelPreviewWrap" style="display:none;max-height:170px;margin-bottom:12px;">
         <table>
-          <thead><tr><th>Kode Item</th><th>Product</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Keterangan</th></tr></thead>
+          <thead><tr><th>Product</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Keterangan</th></tr></thead>
           <tbody id="excelPreviewBody"></tbody>
         </table>
       </div>
@@ -235,6 +254,13 @@
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function formatDate(v) {
+      if (!v) return "";
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return String(v);
+      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
     function splitCodeAndName(raw) {
       const str = String(raw || "").trim();
       const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
@@ -269,12 +295,9 @@
         document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
         return;
       }
-      const sistem = Number(sistemRaw || 0);
-      const fisik = Number(fisikRaw || 0);
-      manualSelisih = fisik - sistem;
+      manualSelisih = Number(fisikRaw || 0) - Number(sistemRaw || 0);
       const sign = manualSelisih > 0 ? "+" : "";
-      document.getElementById("sSelisihPreview").innerHTML =
-        `Selisih (Fisik - Sistem): <b>${sign}${manualSelisih}</b>`;
+      document.getElementById("sSelisihPreview").innerHTML = `Selisih (Fisik - Sistem): <b>${sign}${manualSelisih}</b>`;
     }
 
     function openSelisihModal() {
@@ -313,15 +336,14 @@
           const hasFisik = row.Stok_Fisik !== undefined || row.Fisik !== undefined || row.fisik !== undefined;
           const sistem = Number(row.Stok_Sistem ?? row.Sistem ?? row.sistem ?? 0);
           const fisik = Number(row.Stok_Fisik ?? row.Fisik ?? row.fisik ?? 0);
-          const selisih = (hasSistem || hasFisik)
-            ? ((Number.isNaN(fisik) ? 0 : fisik) - (Number.isNaN(sistem) ? 0 : sistem))
-            : Number(row.Selisih ?? row.selisih ?? 0);
+          const selisih = (hasSistem || hasFisik) ? (fisik - sistem) : Number(row.Selisih ?? row.selisih ?? 0);
           const ket = String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim();
+          const formattedProduct = prod.startsWith("[") || !kode ? prod : `[${kode}] ${prod}`;
           return {
             Tanggal: String(row.Tanggal || new Date().toISOString().slice(0, 10)),
             Gudang: String(row.Gudang || gudang).trim(),
             Kode_Item: kode || splitCodeAndName(prod).kode,
-            Product: prod,
+            Product: formattedProduct,
             Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
             Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
             Selisih: Number.isNaN(selisih) ? 0 : selisih,
@@ -336,7 +358,7 @@
         if (importedRows.length) {
           wrap.style.display = "block";
           body.innerHTML = importedRows.slice(0, 30).map(r =>
-            `<tr><td>${esc(r.Kode_Item)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
+            `<tr><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
           ).join("");
         }
       };
@@ -371,7 +393,7 @@
       if (!rows.length) { msg.textContent = "Isi stok / pilih item atau import Excel terlebih dahulu."; return; }
 
       btn.disabled = true;
-      msg.textContent = `Menyimpan ${rows.length} baris ke Google Sheets...`;
+      msg.textContent = `Menyimpan ${rows.length} baris ke DB_DASHBOARD_IC_2027...`;
 
       try {
         await fetch(apiUrl, {
@@ -410,16 +432,30 @@
     }
 
     function renderLogs() {
-      document.getElementById("selisihBody").innerHTML = state.selisih.length
-        ? state.selisih.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Kode_Item)}</td><td>${esc(r.Keterangan || "")}</td></tr>`).join("")
-        : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>';
+      const q = (document.getElementById("selisihSearch")?.value || "").trim().toLowerCase();
+      const fg = document.getElementById("selisihGudangFilter")?.value || "";
+      const st = document.getElementById("selisihStatusFilter")?.value || "";
+
+      const filtered = state.selisih.filter(r => {
+        if (fg && String(r.Gudang || "") !== fg) return false;
+        if (st && String(r.Status || "") !== st) return false;
+        if (q && !`${r.Product || ""} ${r.Keterangan || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice().reverse();
+
+      document.getElementById("selisihBody").innerHTML = filtered.length
+        ? filtered.map(r => {
+            const prodText = String(r.Product || "").startsWith("[") || !r.Kode_Item ? r.Product : `[${r.Kode_Item}] ${r.Product}`;
+            return `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(prodText)}</td><td>${esc(r.Stok_Sistem ?? "")}</td><td>${esc(r.Stok_Fisik ?? "")}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Keterangan || "")}</td></tr>`;
+          }).join("")
+        : '<tr><td colspan="8" class="empty">Belum ada data</td></tr>';
 
       document.getElementById("temuanBody").innerHTML = state.temuan.length
-        ? state.temuan.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
-        : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>';
+        ? state.temuan.slice().reverse().map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : '<tr><td colspan="8" class="empty">Belum ada data</td></tr>';
 
       document.getElementById("iaBody").innerHTML = state.iaOdoo.length
-        ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
+        ? state.iaOdoo.slice().reverse().map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
         : '<tr><td colspan="6" class="empty">Belum ada data</td></tr>';
     }
 
