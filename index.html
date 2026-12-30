@@ -44,10 +44,17 @@
     .chart-box { position: relative; height: 210px; }
 
     .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pic-checks { display: flex; flex-wrap: wrap; gap: 10px; background: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; }
+    .pic-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .badge-done { background: rgba(34,197,94,.18); color: #4ade80; }
+    .badge-val { background: rgba(56,189,248,.18); color: #38bdf8; }
+    .badge-opname { background: rgba(234,179,8,.18); color: #facc15; }
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -65,13 +72,14 @@
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
     @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-4, .chart-grid-3 { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .toolbar-jadwal, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <nav class="drawer" id="drawer">
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
+    <button class="nav-item" data-view="jadwal" onclick="switchView('jadwal')">Jadwal</button>
     <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname &amp; Selisih</button>
     <button class="nav-item" data-view="temuan" onclick="switchView('temuan')">Temuan Audit</button>
     <button class="nav-item" data-view="ia" onclick="switchView('ia')">Monitoring IA Odoo</button>
@@ -87,6 +95,7 @@
         </div>
       </div>
       <div class="actions">
+        <button class="btn btn-teal" id="btnInputJadwal" style="display:none;" onclick="openJadwalModal()">Input Jadwal</button>
         <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
         <button class="btn btn-teal" id="btnInputTemuan" style="display:none;" onclick="openTemuanModal()">Input Temuan</button>
         <button class="btn btn-teal" id="btnInputIa" style="display:none;" onclick="openIaModal()">Input IA</button>
@@ -122,6 +131,31 @@
         <table><thead><tr><th>No</th><th>Item / Produk</th><th>Satuan</th></tr></thead><tbody id="masterBody"></tbody></table>
       </div>
       <div class="status-line" id="statusLine">Siap</div>
+    </section>
+
+    <section id="view-jadwal" class="view">
+      <div class="toolbar-jadwal">
+        <input type="text" id="jadwalSearch" class="search-box" style="margin:0;" placeholder="Cari PIC, rentang tanggal, atau keterangan..." oninput="renderJadwal()" />
+        <select id="jadwalPeriodeFilter" class="field" style="margin:0;" onchange="renderJadwal()"></select>
+        <select id="jadwalGudangFilter" class="field" style="margin:0;" onchange="renderJadwal()"></select>
+        <select id="jadwalStatusFilter" class="field" style="margin:0;" onchange="renderJadwal()">
+          <option value="">Semua Status</option>
+          <option value="Stock Opname">Stock Opname</option>
+          <option value="Validasi Admin">Validasi Admin</option>
+          <option value="Done Opname">Done Opname</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th><th>Rentang Jadwal</th><th>Gudang</th><th>PIC IC</th>
+              <th>Mulai Opname</th><th>Kirim Excel</th><th>Status Gudang</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="jadwalBody"></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="view-selisih" class="view">
@@ -162,6 +196,57 @@
         </table>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL JADWAL OPNAME -->
+  <div class="modal-backdrop" id="jadwalModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Input Jadwal Opname</h3>
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Periode (Bulan)</label>
+          <select id="jPeriode" class="field"></select>
+        </div>
+        <div>
+          <label class="modal-label">Gudang</label>
+          <select id="jGudang" class="field"></select>
+        </div>
+      </div>
+      <label class="modal-label">Rentang Tanggal Jadwal (Target / Deadline)</label>
+      <input id="jRentang" class="field" placeholder="Contoh: 05 Januari - 15 Januari" />
+      <label class="modal-label">PIC IC (bisa pilih lebih dari satu)</label>
+      <div class="pic-checks" id="jPicChecks">
+        <label class="pic-check"><input type="checkbox" value="Pontianus" /> Pontianus</label>
+        <label class="pic-check"><input type="checkbox" value="Ade Kurniawan" /> Ade Kurniawan</label>
+        <label class="pic-check"><input type="checkbox" value="Tjoeng Stevanus" /> Tjoeng Stevanus</label>
+        <label class="pic-check"><input type="checkbox" value="Galang" /> Galang</label>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Tanggal Mulai Opname (Realisasi)</label>
+          <input id="jMulai" type="date" class="field" />
+        </div>
+        <div>
+          <label class="modal-label">Tanggal Kirim Excel (ke Admin Stok)</label>
+          <input id="jKirim" type="date" class="field" />
+        </div>
+      </div>
+      <label class="modal-label">Status Gudang</label>
+      <select id="jStatus" class="field">
+        <option value="Stock Opname">Stock Opname</option>
+        <option value="Validasi Admin">Validasi Admin</option>
+        <option value="Done Opname">Done Opname</option>
+      </select>
+      <label class="modal-label">Keterangan (opsional)</label>
+      <input id="jKet" class="field" placeholder="Contoh: Mulai mundur 1 hari karena antre dokumen..." />
+      <label class="modal-label">PIN Tim IC</label>
+      <input id="jPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+      <div class="modal-msg" id="jMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('jadwalModal')">Batal</button>
+        <button class="btn btn-primary" id="btnSaveJadwal" onclick="saveJadwal()">Save</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL LOG OPNAME & SELISIH -->
@@ -261,6 +346,7 @@
       <select id="tPic" class="field">
         <option value="Pontianus">Pontianus</option>
         <option value="Ade Kurniawan">Ade Kurniawan</option>
+        <option value="Tjoeng Stevanus">Tjoeng Stevanus</option>
         <option value="Galang">Galang</option>
       </select>
       <label class="modal-label">Keterangan</label>
@@ -304,6 +390,7 @@
           <select id="iPic" class="field">
             <option value="Pontianus">Pontianus</option>
             <option value="Ade Kurniawan">Ade Kurniawan</option>
+            <option value="Tjoeng Stevanus">Tjoeng Stevanus</option>
             <option value="Galang">Galang</option>
           </select>
         </div>
@@ -343,7 +430,7 @@
     } catch (_) {}
     let apiUrl = DEFAULT_API;
 
-    let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
+    let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [] };
     let importedRows = [];
     let resolvedItem = { kode: "", product: "" };
     let manualSelisih = null;
@@ -353,8 +440,10 @@
 
     function initGudangSelects() {
       const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      document.getElementById("jadwalGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("temuanGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
+      document.getElementById("jGudang").innerHTML = opts;
       document.getElementById("sGudang").innerHTML = opts;
       document.getElementById("tGudang").innerHTML = opts;
       document.getElementById("iGudang").innerHTML = opts;
@@ -395,14 +484,14 @@
     function initPeriodeSelects() {
       const opts = BULAN_LIST.map(b => `<option value="${b.label}">${b.label}</option>`).join("");
       const defaultBulan = BULAN_LIST[new Date().getMonth()].label;
-      ["sPeriode", "tPeriode"].forEach(id => {
+      ["jPeriode", "sPeriode", "tPeriode"].forEach(id => {
         const el = document.getElementById(id);
         el.innerHTML = opts;
         el.value = defaultBulan;
       });
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
-      ["selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
+      ["jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = filterOpts;
@@ -419,6 +508,7 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + view).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.getElementById("btnInputJadwal").style.display = view === "jadwal" ? "inline-block" : "none";
       document.getElementById("btnInputSelisih").style.display = view === "selisih" ? "inline-block" : "none";
       document.getElementById("btnInputTemuan").style.display = view === "temuan" ? "inline-block" : "none";
       document.getElementById("btnInputIa").style.display = view === "ia" ? "inline-block" : "none";
@@ -444,6 +534,19 @@
       const str = String(raw || "").trim();
       const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
       return m ? { kode: m[1].trim(), product: m[2].trim() } : { kode: "", product: str };
+    }
+
+    function openJadwalModal() {
+      document.getElementById("jPeriode").value = BULAN_LIST[new Date().getMonth()].label;
+      document.getElementById("jRentang").value = "";
+      document.querySelectorAll('#jPicChecks input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+      document.getElementById("jMulai").value = todayISO();
+      document.getElementById("jKirim").value = "";
+      document.getElementById("jStatus").value = "Stock Opname";
+      document.getElementById("jKet").value = "";
+      document.getElementById("jPin").value = "";
+      document.getElementById("jMsg").textContent = "";
+      document.getElementById("jadwalModal").classList.add("open");
     }
 
     function resolveMasterLookup() {
@@ -546,6 +649,32 @@
 
     async function postToApi(payload) { await fetch(apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); }
 
+    async function saveJadwal() {
+      const msg = document.getElementById("jMsg"), btn = document.getElementById("btnSaveJadwal");
+      const pin = document.getElementById("jPin").value.trim();
+      const pics = Array.from(document.querySelectorAll('#jPicChecks input[type="checkbox"]:checked')).map(cb => cb.value);
+      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
+      if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC IC."; return; }
+      btn.disabled = true; msg.textContent = "Menyimpan...";
+      try {
+        await postToApi({
+          type: "jadwal",
+          pin,
+          Periode: document.getElementById("jPeriode").value,
+          Rentang_Jadwal: document.getElementById("jRentang").value.trim(),
+          Gudang: document.getElementById("jGudang").value,
+          PIC_IC: pics.join(", "),
+          Tanggal_Mulai_Aktual: document.getElementById("jMulai").value,
+          Tanggal_Kirim_Excel: document.getElementById("jKirim").value,
+          Status_Gudang: document.getElementById("jStatus").value,
+          Keterangan: document.getElementById("jKet").value.trim()
+        });
+        msg.textContent = "Terkirim. Refresh data...";
+        setTimeout(() => { closeModal("jadwalModal"); loadData(); }, 1000);
+      } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); }
+      finally { btn.disabled = false; }
+    }
+
     async function saveSelisihBatch() {
       const msg = document.getElementById("sMsg"), btn = document.getElementById("btnSaveSelisih"), pin = document.getElementById("sPin").value.trim(), periode = document.getElementById("sPeriode").value, gudang = document.getElementById("sGudang").value, ket = document.getElementById("sKet").value.trim();
       resolveMasterLookup(); calcManualSelisih();
@@ -574,6 +703,38 @@
       btn.disabled = true; msg.textContent = "Menyimpan...";
       try { await postToApi({ type: "ia_odoo", pin, Periode: document.getElementById("iPeriode").value, Gudang: document.getElementById("iGudang").value, No_PI: document.getElementById("iNoPi").value.trim(), PIC_IC: document.getElementById("iPic").value, Reason_IA: document.getElementById("iReason").value.trim() }); msg.textContent = "Terkirim. Refresh data..."; setTimeout(() => { closeModal("iaModal"); loadData(); }, 1000); }
       catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
+    }
+
+    function statusBadge(st) {
+      const s = String(st || "").trim();
+      if (s === "Done Opname") return `<span class="badge badge-done">${esc(s)}</span>`;
+      if (s === "Validasi Admin") return `<span class="badge badge-val">${esc(s)}</span>`;
+      return `<span class="badge badge-opname">${esc(s || "Stock Opname")}</span>`;
+    }
+
+    function renderJadwal() {
+      const q = document.getElementById("jadwalSearch").value.trim().toLowerCase();
+      const p = document.getElementById("jadwalPeriodeFilter").value;
+      const g = document.getElementById("jadwalGudangFilter").value;
+      const st = document.getElementById("jadwalStatusFilter").value;
+      const rows = (state.jadwal || []).filter(r =>
+        (!p || getRowMonthKey(r) === p) &&
+        (!g || String(r.Gudang) === g) &&
+        (!st || String(r.Status_Gudang) === st) &&
+        (!q || [r.PIC_IC, r.Rentang_Jadwal, r.Keterangan, r.Gudang].some(v => String(v || "").toLowerCase().includes(q)))
+      );
+      document.getElementById("jadwalBody").innerHTML = rows.length
+        ? rows.map(r => `<tr>
+            <td>${esc(formatRowPeriode(r))}</td>
+            <td>${esc(r.Rentang_Jadwal)}</td>
+            <td>${esc(r.Gudang)}</td>
+            <td>${esc(r.PIC_IC)}</td>
+            <td>${esc(formatDate(r.Tanggal_Mulai_Aktual))}</td>
+            <td>${esc(formatDate(r.Tanggal_Kirim_Excel))}</td>
+            <td>${statusBadge(r.Status_Gudang)}</td>
+            <td>${esc(r.Keterangan)}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Belum ada jadwal opname</td></tr>`;
     }
 
     function renderMasterTable() {
@@ -675,9 +836,10 @@
       }
 
       const dot = document.getElementById("ragDot"), lbl = document.getElementById("ragLabel");
-      if (openCount >= 5 || (validAkurasi.length && iraVal < 85)) { dot.style.background = "#ef4444"; lbl.textContent = "RED"; }
-      else if (openCount > 0 || (validAkurasi.length && iraVal < 98)) { dot.style.background = "#eab308"; lbl.textContent = "AMBER"; }
-      else { dot.style.background = "#22c55e"; lbl.textContent = "GREEN"; }
+      if (!validAkurasi.length || iraVal < 80) { dot.style.background = "#ef4444"; lbl.textContent = "CRITICAL"; }
+      else if (iraVal < 90) { dot.style.background = "#f97316"; lbl.textContent = "WARNING"; }
+      else if (iraVal < 98 || openCount > 0) { dot.style.background = "#eab308"; lbl.textContent = "AMBER"; }
+      else { dot.style.background = "#22c55e"; lbl.textContent = "OPTIMAL"; }
     }
 
     async function loadData() {
@@ -686,8 +848,15 @@
         const res = await fetch(`${apiUrl}?_=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || "Respon API tidak valid");
-        state = { selisih: json.selisih || [], totalOpname: json.totalOpname || [], temuan: json.temuan || [], iaOdoo: json.iaOdoo || [], masterItem: json.masterItem || [] };
-        initPeriodeSelects(); renderKpi(); renderCharts(); renderMasterTable(); renderLogs();
+        state = {
+          selisih: json.selisih || [],
+          totalOpname: json.totalOpname || [],
+          temuan: json.temuan || [],
+          iaOdoo: json.iaOdoo || [],
+          masterItem: json.masterItem || [],
+          jadwal: json.jadwal || []
+        };
+        initPeriodeSelects(); renderKpi(); renderCharts(); renderJadwal(); renderMasterTable(); renderLogs();
         const src = json.spreadsheetName ? `${json.spreadsheetName} | ` : "";
         document.getElementById("statusLine").textContent = `${src}Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
       } catch (err) { document.getElementById("statusLine").textContent = "Gagal memuat data: " + err.message; }
