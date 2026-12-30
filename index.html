@@ -106,20 +106,24 @@
         <select id="selisihGudangFilter" class="field" style="margin:0;" onchange="renderLogs()">
           <option value="">Semua Gudang</option>
           <option value="PROD/Ecer 01">PROD/Ecer 01</option>
-          <option value="SPBB/Stock">SPBB/Stock</option>
           <option value="SPBB/Retur 02">SPBB/Retur 02</option>
           <option value="FG/Retur 03">FG/Retur 03</option>
           <option value="FG/Ecer 04">FG/Ecer 04</option>
           <option value="FG/Titip 05">FG/Titip 05</option>
           <option value="FG/Retur Pending 06">FG/Retur Pending 06</option>
+          <option value="SPPBB/Stock ( Sparepart )">SPPBB/Stock ( Sparepart )</option>
+          <option value="SPBB/Stock ( Bahan Baku + Gilingan )">SPBB/Stock ( Bahan Baku + Gilingan )</option>
+          <option value="SPBB/ Stock ( DUS )">SPBB/ Stock ( DUS )</option>
+          <option value="SEMI/Stock">SEMI/Stock</option>
+          <option value="GA/Pabrik">GA/Pabrik</option>
+          <option value="GA/Office">GA/Office</option>
           <option value="FG/Retur Service 08">FG/Retur Service 08</option>
           <option value="FG/DUS 09">FG/DUS 09</option>
           <option value="MKTPC/Stock">MKTPC/Stock</option>
         </select>
         <select id="selisihStatusFilter" class="field" style="margin:0;" onchange="renderLogs()">
-          <option value="">Done>
-          <option value="Open">
-          
+          <option value="">Semua Status</option>
+          <option value="Done">Done</option>
         </select>
       </div>
       <div class="table-wrap">
@@ -158,12 +162,17 @@
       <label class="modal-label">Gudang</label>
       <select id="sGudang" class="field">
         <option value="PROD/Ecer 01">PROD/Ecer 01</option>
-        <option value="SPBB/Stock">SPBB/Stock</option>
         <option value="SPBB/Retur 02">SPBB/Retur 02</option>
         <option value="FG/Retur 03">FG/Retur 03</option>
         <option value="FG/Ecer 04">FG/Ecer 04</option>
         <option value="FG/Titip 05">FG/Titip 05</option>
         <option value="FG/Retur Pending 06">FG/Retur Pending 06</option>
+        <option value="SPPBB/Stock ( Sparepart )">SPPBB/Stock ( Sparepart )</option>
+        <option value="SPBB/Stock ( Bahan Baku + Gilingan )">SPBB/Stock ( Bahan Baku + Gilingan )</option>
+        <option value="SPBB/ Stock ( DUS )">SPBB/ Stock ( DUS )</option>
+        <option value="SEMI/Stock">SEMI/Stock</option>
+        <option value="GA/Pabrik">GA/Pabrik</option>
+        <option value="GA/Office">GA/Office</option>
         <option value="FG/Retur Service 08">FG/Retur Service 08</option>
         <option value="FG/DUS 09">FG/DUS 09</option>
         <option value="MKTPC/Stock">MKTPC/Stock</option>
@@ -346,7 +355,7 @@
             Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
             Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
             Selisih: Number.isNaN(selisih) ? 0 : selisih,
-            Status: String(row.Status || "Done").trim(),
+            Status: "Done",
             Keterangan: ket
           };
         }).filter(r => r.Product || r.Kode_Item);
@@ -437,7 +446,7 @@
 
       const filtered = state.selisih.filter(r => {
         if (fg && String(r.Gudang || "") !== fg) return false;
-        if (st && String(r.Status || "") !== st) return false;
+        if (st && String(r.Status || "").trim() !== st) return false;
         if (q && !`${r.Product || ""} ${r.Keterangan || ""}`.toLowerCase().includes(q)) return false;
         return true;
       }).slice().reverse();
@@ -445,7 +454,7 @@
       document.getElementById("selisihBody").innerHTML = filtered.length
         ? filtered.map(r => {
             const prodText = String(r.Product || "").startsWith("[") || !r.Kode_Item ? r.Product : `[${r.Kode_Item}] ${r.Product}`;
-            return `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(prodText)}</td><td>${esc(r.Stok_Sistem ?? "")}</td><td>${esc(r.Stok_Fisik ?? "")}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Keterangan || "")}</td></tr>`;
+            return `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(prodText)}</td><td>${esc(r.Stok_Sistem ?? "")}</td><td>${esc(r.Stok_Fisik ?? "")}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status || "Done")}</td><td>${esc(r.Keterangan || "")}</td></tr>`;
           }).join("")
         : '<tr><td colspan="8" class="empty">Belum ada data</td></tr>';
 
