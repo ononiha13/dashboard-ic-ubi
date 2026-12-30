@@ -39,6 +39,7 @@
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -51,11 +52,12 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 660px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .modal-label { font-size: 12px; color: var(--muted); display: block; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
     @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -146,15 +148,27 @@
       </select>
 
       <label class="modal-label">Kode Item atau Nama Barang (Master Item)</label>
-      <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode (mis. 3000.00114) atau nama barang..." oninput="resolveMasterLookup()" />
+      <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode (mis. 3000.00014) atau nama barang..." oninput="resolveMasterLookup()" />
       <datalist id="masterLookupList"></datalist>
 
       <div class="preview-box" id="sLookupPreview">
         Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>
       </div>
 
-      <label class="modal-label">Selisih (Fisik - Sistem)</label>
-      <input id="sSelisih" type="number" step="any" class="field" placeholder="Contoh: -99 atau 81 (kosongkan jika hanya import Excel)" />
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Stok Sistem</label>
+          <input id="sSistem" type="number" step="any" class="field" placeholder="Contoh: 100" oninput="calcManualSelisih()" />
+        </div>
+        <div>
+          <label class="modal-label">Stok Fisik</label>
+          <input id="sFisik" type="number" step="any" class="field" placeholder="Contoh: 85" oninput="calcManualSelisih()" />
+        </div>
+      </div>
+
+      <div class="preview-box" id="sSelisihPreview">
+        Selisih (Fisik - Sistem): <b>-</b>
+      </div>
 
       <label class="modal-label">Keterangan / Reason</label>
       <input id="sKet" class="field" placeholder="Tulis alasan selisih / no BA / no DO..." />
@@ -168,7 +182,7 @@
 
       <div class="table-wrap" id="excelPreviewWrap" style="display:none;max-height:170px;margin-bottom:12px;">
         <table>
-          <thead><tr><th>Kode Item</th><th>Product</th><th>Selisih</th><th>Keterangan</th></tr></thead>
+          <thead><tr><th>Kode Item</th><th>Product</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Keterangan</th></tr></thead>
           <tbody id="excelPreviewBody"></tbody>
         </table>
       </div>
@@ -191,6 +205,7 @@
     let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
     let importedRows = [];
     let resolvedItem = { kode: "", product: "" };
+    let manualSelisih = null;
 
     if (!isAdmin) document.getElementById("btnApi").style.display = "none";
 
@@ -246,8 +261,28 @@
         `Kode Item: <b>${esc(resolvedItem.kode || "-")}</b> &nbsp;|&nbsp; Nama Produk: <b>${esc(resolvedItem.product || "-")}</b>`;
     }
 
+    function calcManualSelisih() {
+      const sistemRaw = document.getElementById("sSistem").value;
+      const fisikRaw = document.getElementById("sFisik").value;
+      if (sistemRaw === "" && fisikRaw === "") {
+        manualSelisih = null;
+        document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
+        return;
+      }
+      const sistem = Number(sistemRaw || 0);
+      const fisik = Number(fisikRaw || 0);
+      manualSelisih = fisik - sistem;
+      const sign = manualSelisih > 0 ? "+" : "";
+      document.getElementById("sSelisihPreview").innerHTML =
+        `Selisih (Fisik - Sistem): <b>${sign}${manualSelisih}</b>`;
+    }
+
     function openSelisihModal() {
       importedRows = [];
+      manualSelisih = null;
+      document.getElementById("sSistem").value = "";
+      document.getElementById("sFisik").value = "";
+      document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
       document.getElementById("excelPreviewWrap").style.display = "none";
       document.getElementById("excelSummary").textContent = "Belum ada file diimport";
       document.getElementById("masterLookupList").innerHTML =
@@ -274,13 +309,21 @@
         importedRows = json.map(row => {
           const kode = String(row.Kode_Item || row.kode_item || row.Kode || row.kode || "").trim();
           const prod = String(row.Product || row.product || row.Item || row.Nama_Barang || "").trim();
-          const selisih = Number(row.Selisih ?? row.selisih ?? 0);
+          const hasSistem = row.Stok_Sistem !== undefined || row.Sistem !== undefined || row.sistem !== undefined;
+          const hasFisik = row.Stok_Fisik !== undefined || row.Fisik !== undefined || row.fisik !== undefined;
+          const sistem = Number(row.Stok_Sistem ?? row.Sistem ?? row.sistem ?? 0);
+          const fisik = Number(row.Stok_Fisik ?? row.Fisik ?? row.fisik ?? 0);
+          const selisih = (hasSistem || hasFisik)
+            ? ((Number.isNaN(fisik) ? 0 : fisik) - (Number.isNaN(sistem) ? 0 : sistem))
+            : Number(row.Selisih ?? row.selisih ?? 0);
           const ket = String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim();
           return {
             Tanggal: String(row.Tanggal || new Date().toISOString().slice(0, 10)),
             Gudang: String(row.Gudang || gudang).trim(),
             Kode_Item: kode || splitCodeAndName(prod).kode,
             Product: prod,
+            Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem,
+            Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
             Selisih: Number.isNaN(selisih) ? 0 : selisih,
             Status: String(row.Status || "Open").trim(),
             Keterangan: ket
@@ -293,7 +336,7 @@
         if (importedRows.length) {
           wrap.style.display = "block";
           body.innerHTML = importedRows.slice(0, 30).map(r =>
-            `<tr><td>${esc(r.Kode_Item)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
+            `<tr><td>${esc(r.Kode_Item)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
           ).join("");
         }
       };
@@ -306,24 +349,26 @@
       const pin = document.getElementById("sPin").value.trim();
       const gudang = document.getElementById("sGudang").value;
       const ket = document.getElementById("sKet").value.trim();
-      const selisihVal = document.getElementById("sSelisih").value;
+      calcManualSelisih();
 
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
 
       const rows = [...importedRows];
-      if (resolvedItem.product || selisihVal !== "") {
+      if (resolvedItem.product || manualSelisih !== null) {
         rows.push({
           Tanggal: new Date().toISOString().slice(0, 10),
           Gudang: gudang,
           Kode_Item: resolvedItem.kode,
           Product: resolvedItem.product,
-          Selisih: Number(selisihVal || 0),
+          Stok_Sistem: Number(document.getElementById("sSistem").value || 0),
+          Stok_Fisik: Number(document.getElementById("sFisik").value || 0),
+          Selisih: manualSelisih ?? 0,
           Status: "Open",
           Keterangan: ket
         });
       }
 
-      if (!rows.length) { msg.textContent = "Pilih item atau import Excel terlebih dahulu."; return; }
+      if (!rows.length) { msg.textContent = "Isi stok / pilih item atau import Excel terlebih dahulu."; return; }
 
       btn.disabled = true;
       msg.textContent = `Menyimpan ${rows.length} baris ke Google Sheets...`;
