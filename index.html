@@ -403,7 +403,8 @@
     }
 
     function resolveMasterLookup() {
-      const q = document.getElementById("sLookup").value.trim().toLowerCase();
+      const rawInput = document.getElementById("sLookup").value.trim();
+      const q = rawInput.toLowerCase();
       if (!q) {
         resolvedItem = { kode: "", product: "" };
         document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
@@ -414,8 +415,8 @@
         const parsed = splitCodeAndName(found.Item);
         resolvedItem = { kode: parsed.kode, product: found.Item };
       } else {
-        const parsed = splitCodeAndName(q);
-        resolvedItem = { kode: parsed.kode, product: document.getElementById("sLookup").value.trim() };
+        const parsed = splitCodeAndName(rawInput);
+        resolvedItem = { kode: parsed.kode, product: rawInput };
       }
       document.getElementById("sLookupPreview").innerHTML =
         `Kode Item: <b>${esc(resolvedItem.kode || "-")}</b> &nbsp;|&nbsp; Nama Produk: <b>${esc(resolvedItem.product || "-")}</b>`;
@@ -437,6 +438,9 @@
     function openSelisihModal() {
       importedRows = [];
       manualSelisih = null;
+      resolvedItem = { kode: "", product: "" };
+      document.getElementById("sLookup").value = "";
+      document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
       document.getElementById("sSistem").value = "";
       document.getElementById("sFisik").value = "";
       document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
@@ -528,6 +532,7 @@
       const pin = document.getElementById("sPin").value.trim();
       const gudang = document.getElementById("sGudang").value;
       const ket = document.getElementById("sKet").value.trim();
+      resolveMasterLookup();
       calcManualSelisih();
 
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
@@ -538,7 +543,7 @@
           Tanggal: todayISO(),
           Gudang: gudang,
           Kode_Item: resolvedItem.kode,
-          Product: resolvedItem.product,
+          Product: resolvedItem.product || ket || gudang,
           Stok_Sistem: Number(document.getElementById("sSistem").value || 0),
           Stok_Fisik: Number(document.getElementById("sFisik").value || 0),
           Selisih: manualSelisih ?? 0,
@@ -547,7 +552,7 @@
         });
       }
 
-      if (!rows.length) { msg.textContent = "Isi stok / pilih item atau import Excel terlebih dahulu."; return; }
+      if (!rows.length) { msg.textContent = "Isi item/stok atau import Excel terlebih dahulu."; return; }
 
       btn.disabled = true;
       msg.textContent = `Menyimpan ${rows.length} baris ke LOG_SELISIH...`;
