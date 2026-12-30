@@ -285,7 +285,7 @@
   </div>
 
   <script>
-    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
+    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyJcvnwBtLa3TfoZcJsBDvrAq0gNTGQx7AndkSLwNaVFH17-VkXywVdej7M-mljMMMO/exec";
     const GUDANG_LIST = [
       "PROD/Ecer 01", "SPBB/Retur 02", "FG/Retur 03", "FG/Ecer 04", "FG/Titip 05",
       "FG/Retur Pending 06", "SPPBB/Stock ( Sparepart )", "SPBB/Stock ( Bahan Baku + Gilingan )",
@@ -293,7 +293,11 @@
       "FG/DUS 09", "MKTPC/Stock"
     ];
     const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
-    localStorage.removeItem("ic_api_url");
+    try {
+      Object.keys(localStorage).forEach(k => {
+        if (/api|url|endpoint|script/i.test(k)) localStorage.removeItem(k);
+      });
+    } catch (_) {}
     let apiUrl = DEFAULT_API;
 
     let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
