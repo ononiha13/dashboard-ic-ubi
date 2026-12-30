@@ -136,22 +136,22 @@
 
     <section id="view-jadwal" class="view">
       <div class="toolbar-jadwal">
-        <input type="text" id="jadwalSearch" class="search-box" style="margin:0;" placeholder="Cari PIC, rentang tanggal, atau keterangan..." oninput="renderJadwal()" />
+        <input type="text" id="jadwalSearch" class="search-box" style="margin:0;" placeholder="Cari tanggal deadline, PIC, atau ket..." oninput="renderJadwal()" />
         <select id="jadwalPeriodeFilter" class="field" style="margin:0;" onchange="renderJadwal()"></select>
         <select id="jadwalGudangFilter" class="field" style="margin:0;" onchange="renderJadwal()"></select>
         <select id="jadwalStatusFilter" class="field" style="margin:0;" onchange="renderJadwal()">
           <option value="">Semua Status</option>
           <option value="Stock Opname">Stock Opname</option>
-          <option value="Validasi Admin">Validasi Admin</option>
-          <option value="Done Opname">Done Opname</option>
+          <option value="Validasi">Validasi</option>
+          <option value="Done">Done</option>
         </select>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Periode</th><th>Tgl Jadwal</th><th>Gudang</th><th>PIC</th>
-              <th>Tgl Opname Realisasi</th><th>Tgl Kirim Excel</th><th>Status</th><th>Ket</th><th>Aksi</th>
+              <th>Tanggal</th><th>Gudang</th><th>PIC</th>
+              <th>Realisasi Mulai</th><th>Kirim Excel</th><th>Status</th><th>Ket</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="jadwalBody"></tbody>
@@ -214,32 +214,32 @@
           <select id="jGudang" class="field"></select>
         </div>
       </div>
-      <label class="modal-label">Rentang Tanggal Jadwal (Target / Deadline)</label>
-      <input id="jRentang" class="field" placeholder="Contoh: 2-14 JAN 2027" />
-      <label class="modal-label">PIC IC (bisa pilih lebih dari satu)</label>
+      <label class="modal-label">Tanggal (Deadline / Rentang Opname)</label>
+      <input id="jRentang" class="field" placeholder="Contoh: 2 - 14 Januari 2027" />
+      <label class="modal-label">PIC</label>
       <div class="pic-checks" id="jPicChecks">
-        <label class="pic-check"><input type="checkbox" value="Pontianus" /> Pontianus</label>
+        <label class="pic-check"><input type="checkbox" value="Pontianus Sihura" /> Pontianus Sihura</label>
         <label class="pic-check"><input type="checkbox" value="Ade Kurniawan" /> Ade Kurniawan</label>
-        <label class="pic-check"><input type="checkbox" value="Gilang" /> Gilang</label>
+        <label class="pic-check"><input type="checkbox" value="Galang Bima Ramdhan" /> Galang Bima Ramdhan</label>
       </div>
       <div class="grid-2">
         <div>
-          <label class="modal-label">Tgl Opname Realisasi (isi saat mulai opname)</label>
+          <label class="modal-label">Realisasi Mulai (isi saat mulai opname)</label>
           <input id="jMulai" type="date" class="field" />
         </div>
         <div>
-          <label class="modal-label">Tgl Kirim Excel (isi saat kirim ke admin)</label>
+          <label class="modal-label">Kirim Excel (isi saat kirim ke admin)</label>
           <input id="jKirim" type="date" class="field" />
         </div>
       </div>
       <label class="modal-label">Status Gudang</label>
       <select id="jStatus" class="field">
         <option value="Stock Opname">Stock Opname</option>
-        <option value="Validasi Admin">Validasi Admin</option>
-        <option value="Done Opname">Done Opname</option>
+        <option value="Validasi">Validasi</option>
+        <option value="Done">Done</option>
       </select>
-      <label class="modal-label">Keterangan (opsional)</label>
-      <input id="jKet" class="field" placeholder="Contoh: Mulai mundur 1 hari karena antre dokumen..." />
+      <label class="modal-label">Ket (opsional)</label>
+      <input id="jKet" class="field" placeholder="Catatan tambahan bila diperlukan..." />
       <label class="modal-label">PIN Tim IC</label>
       <input id="jPin" type="password" class="field" placeholder="Masukkan PIN tim" />
       <div class="modal-msg" id="jMsg"></div>
@@ -345,9 +345,9 @@
       </div>
       <label class="modal-label">PIC</label>
       <select id="tPic" class="field">
-        <option value="Pontianus">Pontianus</option>
+        <option value="Pontianus Sihura">Pontianus Sihura</option>
         <option value="Ade Kurniawan">Ade Kurniawan</option>
-        <option value="Gilang">Gilang</option>
+        <option value="Galang Bima Ramdhan">Galang Bima Ramdhan</option>
       </select>
       <label class="modal-label">Keterangan</label>
       <input id="tKet" class="field" placeholder="Tulis detail keterangan..." />
@@ -388,9 +388,9 @@
         <div>
           <label class="modal-label">PIC</label>
           <select id="iPic" class="field">
-            <option value="Pontianus">Pontianus</option>
+            <option value="Pontianus Sihura">Pontianus Sihura</option>
             <option value="Ade Kurniawan">Ade Kurniawan</option>
-            <option value="Gilang">Gilang</option>
+            <option value="Galang Bima Ramdhan">Galang Bima Ramdhan</option>
           </select>
         </div>
       </div>
@@ -689,7 +689,7 @@
       const isEdit = rowIndexRaw !== "";
       const pics = Array.from(document.querySelectorAll('#jPicChecks input[type="checkbox"]:checked')).map(cb => cb.value);
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC IC (Pontianus, Ade Kurniawan, atau Gilang)."; return; }
+      if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC."; return; }
       btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
         await postToApi({
@@ -743,8 +743,8 @@
 
     function statusBadge(st) {
       const s = String(st || "").trim();
-      if (s === "Done Opname") return `<span class="badge badge-done">${esc(s)}</span>`;
-      if (s === "Validasi Admin") return `<span class="badge badge-val">${esc(s)}</span>`;
+      if (s === "Done") return `<span class="badge badge-done">${esc(s)}</span>`;
+      if (s === "Validasi") return `<span class="badge badge-val">${esc(s)}</span>`;
       return `<span class="badge badge-opname">${esc(s || "Stock Opname")}</span>`;
     }
 
@@ -763,7 +763,6 @@
         );
       document.getElementById("jadwalBody").innerHTML = rows.length
         ? rows.map(({ r, idx }) => `<tr>
-            <td>${esc(formatRowPeriode(r))}</td>
             <td>${esc(r.Rentang_Jadwal || "-")}</td>
             <td>${esc(r.Gudang)}</td>
             <td>${esc(r.PIC_IC || "-")}</td>
@@ -773,7 +772,7 @@
             <td>${esc(r.Keterangan || "-")}</td>
             <td><button class="btn btn-sm" onclick="openJadwalModal(${idx})">Update</button></td>
           </tr>`).join("")
-        : `<tr><td colspan="9" class="empty">Belum ada jadwal opname</td></tr>`;
+        : `<tr><td colspan="8" class="empty">Belum ada jadwal opname</td></tr>`;
     }
 
     function renderMasterTable() {
