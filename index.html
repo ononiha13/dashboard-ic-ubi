@@ -111,7 +111,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Tanggal</th><th>Gudang</th><th>Product</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Keterangan</th></tr>
+            <tr><th>Periode</th><th>Gudang</th><th>Product</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Keterangan</th></tr>
           </thead>
           <tbody id="selisihBody"></tbody>
         </table>
@@ -141,8 +141,16 @@
   <div class="modal-backdrop" id="selisihModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Log Opname &amp; Selisih</h3>
-      <label class="modal-label">Gudang</label>
-      <select id="sGudang" class="field"></select>
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Periode (Bulan)</label>
+          <select id="sPeriode" class="field"></select>
+        </div>
+        <div>
+          <label class="modal-label">Gudang</label>
+          <select id="sGudang" class="field"></select>
+        </div>
+      </div>
       <label class="modal-label">Kode Item atau Nama Barang (MASTER_ITEM)</label>
       <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode atau nama barang..." oninput="resolveMasterLookup()" />
       <datalist id="masterLookupList"></datalist>
@@ -293,6 +301,20 @@
       "SPBB/ Stock ( DUS )", "SEMI/Stock", "GA/Pabrik", "GA/Office", "FG/Retur Service 08",
       "FG/DUS 09", "MKTPC/Stock"
     ];
+    const BULAN_LIST = [
+      { value: "01", label: "Januari" },
+      { value: "02", label: "Februari" },
+      { value: "03", label: "Maret" },
+      { value: "04", label: "April" },
+      { value: "05", label: "Mei" },
+      { value: "06", label: "Juni" },
+      { value: "07", label: "Juli" },
+      { value: "08", label: "Agustus" },
+      { value: "09", label: "September" },
+      { value: "10", label: "Oktober" },
+      { value: "11", label: "November" },
+      { value: "12", label: "Desember" }
+    ];
     const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
     try {
       Object.keys(localStorage).forEach(k => {
@@ -329,30 +351,36 @@
       return Number.isNaN(d.getTime()) ? null : d;
     }
 
-    function getPeriodeKey(v) {
-      const d = parseDateObj(v);
-      if (!d) return "";
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      return `${y}-${m}`;
+    function bulanLabelToKey(label) {
+      const norm = String(label || "").trim().toLowerCase();
+      const found = BULAN_LIST.find(b => b.label.toLowerCase() === norm || b.value === norm);
+      return found ? found.value : "";
     }
 
-    function formatPeriodeLabel(key) {
-      const [y, m] = String(key || "").split("-");
-      const d = new Date(Number(y), Number(m) - 1, 1);
-      if (Number.isNaN(d.getTime())) return key;
-      return d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    function getRowMonthKey(row) {
+      const fromPeriode = bulanLabelToKey(row && row.Periode);
+      if (fromPeriode) return fromPeriode;
+      const d = parseDateObj(row && row.Tanggal);
+      return d ? String(d.getMonth() + 1).padStart(2, "0") : "";
     }
 
-    function initPeriodeFilter() {
-      const sel = document.getElementById("selisihPeriodeFilter");
-      const prev = sel.value;
-      const keys = Array.from(new Set(
-        state.selisih.map(r => getPeriodeKey(r.Tanggal)).filter(Boolean)
-      )).sort().reverse();
-      sel.innerHTML = `<option value="">Semua Periode</option>` +
-        keys.map(k => `<option value="${esc(k)}">${esc(formatPeriodeLabel(k))}</option>`).join("");
-      if (prev && keys.includes(prev)) sel.value = prev;
+    function formatRowPeriode(row) {
+      const key = getRowMonthKey(row);
+      const found = BULAN_LIST.find(b => b.value === key);
+      return found ? found.label : (row && row.Periode ? String(row.Periode) : formatDate(row && row.Tanggal));
+    }
+
+    function initPeriodeSelects() {
+      const opts = BULAN_LIST.map(b => `<option value="${b.label}">${b.label}</option>`).join("");
+      const sPeriode = document.getElementById("sPeriode");
+      sPeriode.innerHTML = opts;
+      sPeriode.value = BULAN_LIST[new Date().getMonth()].label;
+
+      const filterSel = document.getElementById("selisihPeriodeFilter");
+      const prev = filterSel.value;
+      filterSel.innerHTML = `<option value="">Semua Periode (Jan - Des)</option>` +
+        BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
+      if (prev && BULAN_LIST.some(b => b.value === prev)) filterSel.value = prev;
     }
 
     function toggleDrawer(open) {
@@ -421,6 +449,7 @@
 
     function openSelisihModal() {
       importedRows = []; manualSelisih = null; resolvedItem = { kode: "", product: "" };
+      document.getElementById("sPeriode").value = BULAN_LIST[new Date().getMonth()].label;
       document.getElementById("sLookup").value = "";
       document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
       document.getElementById("sSistem").value = ""; document.getElementById("sFisik").value = "";
@@ -453,6 +482,7 @@
       reader.onload = (evt) => {
         const wb = XLSX.read(evt.target.result, { type: "array" });
         const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        const periode = document.getElementById("sPeriode").value;
         const gudang = document.getElementById("sGudang").value;
         const ketDefault = document.getElementById("sKet").value.trim();
         importedRows = json.map(row => {
@@ -464,6 +494,7 @@
           const fisik = Number(row.Stok_Fisik ?? row.Fisik ?? row.fisik ?? 0);
           const selisih = (hasS || hasF) ? (fisik - sistem) : Number(row.Selisih ?? row.selisih ?? 0);
           return {
+            Periode: String(row.Periode || row.periode || periode).trim(),
             Tanggal: String(row.Tanggal || todayISO()),
             Gudang: String(row.Gudang || gudang).trim(),
             Kode_Item: kode || splitCodeAndName(prod).kode,
@@ -493,13 +524,13 @@
 
     async function saveSelisihBatch() {
       const msg = document.getElementById("sMsg"), btn = document.getElementById("btnSaveSelisih");
-      const pin = document.getElementById("sPin").value.trim(), gudang = document.getElementById("sGudang").value, ket = document.getElementById("sKet").value.trim();
+      const pin = document.getElementById("sPin").value.trim(), periode = document.getElementById("sPeriode").value, gudang = document.getElementById("sGudang").value, ket = document.getElementById("sKet").value.trim();
       resolveMasterLookup(); calcManualSelisih();
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
       const rows = [...importedRows];
       if (resolvedItem.product || manualSelisih !== null) {
         rows.push({
-          Tanggal: todayISO(), Gudang: gudang, Kode_Item: resolvedItem.kode,
+          Periode: periode, Tanggal: todayISO(), Gudang: gudang, Kode_Item: resolvedItem.kode,
           Product: resolvedItem.product || document.getElementById("sLookup").value.trim(),
           Stok_Sistem: Number(document.getElementById("sSistem").value || 0),
           Stok_Fisik: Number(document.getElementById("sFisik").value || 0),
@@ -509,7 +540,7 @@
       if (!rows.length) { msg.textContent = "Isi item/stok atau import Excel."; return; }
       btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
-        await postToApi({ type: "batch_selisih", pin, Gudang: gudang, Tanggal: todayISO(), Keterangan: ket, rows });
+        await postToApi({ type: "batch_selisih", pin, Periode: periode, Gudang: gudang, Tanggal: todayISO(), Keterangan: ket, rows });
         msg.textContent = "Terkirim. Refresh data...";
         setTimeout(() => { closeModal("selisihModal"); loadData(); }, 1000);
       } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
@@ -559,12 +590,12 @@
       const p = document.getElementById("selisihPeriodeFilter").value;
       const g = document.getElementById("selisihGudangFilter").value;
       const sRows = state.selisih.filter(r =>
-        (!p || getPeriodeKey(r.Tanggal) === p) &&
+        (!p || getRowMonthKey(r) === p) &&
         (!g || String(r.Gudang) === g) &&
         (!q || String(r.Product || "").toLowerCase().includes(q) || String(r.Keterangan || "").toLowerCase().includes(q))
       );
       document.getElementById("selisihBody").innerHTML = sRows.length
-        ? sRows.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        ? sRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">Belum ada log selisih</td></tr>`;
 
       document.getElementById("temuanBody").innerHTML = state.temuan.length
@@ -603,7 +634,7 @@
           selisih: json.selisih || [], totalOpname: json.totalOpname || [],
           temuan: json.temuan || [], iaOdoo: json.iaOdoo || [], masterItem: json.masterItem || []
         };
-        initPeriodeFilter();
+        initPeriodeSelects();
         renderKpi(); renderMasterTable(); renderLogs();
         const src = json.spreadsheetName ? `${json.spreadsheetName} | ` : "";
         document.getElementById("statusLine").textContent = `${src}Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
@@ -613,7 +644,7 @@
     }
 
     initGudangSelects();
-    initPeriodeFilter();
+    initPeriodeSelects();
     loadData();
   </script>
 </body>
