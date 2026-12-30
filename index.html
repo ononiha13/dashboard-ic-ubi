@@ -126,7 +126,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
+          <thead><tr><th>Periode</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
           <tbody id="temuanBody"></tbody>
         </table>
       </div>
@@ -199,20 +199,21 @@
   <div class="modal-backdrop" id="temuanModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Temuan Audit</h3>
-      <div class="preview-box" id="tTanggalPreview">Tanggal Otomatis: <b>-</b></div>
       <div class="grid-2">
+        <div>
+          <label class="modal-label">Periode (Bulan)</label>
+          <select id="tPeriode" class="field"></select>
+        </div>
         <div>
           <label class="modal-label">Gudang</label>
           <select id="tGudang" class="field"></select>
         </div>
-        <div>
-          <label class="modal-label">Kategori</label>
-          <select id="tKategori" class="field">
-            <option value="Fraud">Fraud</option>
-            <option value="NO">NO</option>
-          </select>
-        </div>
       </div>
+      <label class="modal-label">Kategori</label>
+      <select id="tKategori" class="field">
+        <option value="Fraud">Fraud</option>
+        <option value="NO">NO</option>
+      </select>
       <label class="modal-label">Kronologi</label>
       <textarea id="tKronologi" class="field" rows="3" placeholder="Jelaskan detail kejadiannya bagaimana..."></textarea>
       <div class="grid-2">
@@ -378,9 +379,15 @@
 
     function initPeriodeSelects() {
       const opts = BULAN_LIST.map(b => `<option value="${b.label}">${b.label}</option>`).join("");
+      const defaultBulan = BULAN_LIST[new Date().getMonth()].label;
+
       const sPeriode = document.getElementById("sPeriode");
       sPeriode.innerHTML = opts;
-      sPeriode.value = BULAN_LIST[new Date().getMonth()].label;
+      sPeriode.value = defaultBulan;
+
+      const tPeriode = document.getElementById("tPeriode");
+      tPeriode.innerHTML = opts;
+      tPeriode.value = defaultBulan;
 
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
@@ -475,8 +482,7 @@
     }
 
     function openTemuanModal() {
-      const t = todayISO();
-      document.getElementById("tTanggalPreview").innerHTML = `Tanggal Otomatis: <b>${esc(formatDate(t))}</b> (${esc(t)})`;
+      document.getElementById("tPeriode").value = BULAN_LIST[new Date().getMonth()].label;
       document.getElementById("tKronologi").value = ""; document.getElementById("tKet").value = "";
       document.getElementById("tPin").value = ""; document.getElementById("tMsg").textContent = "";
       document.getElementById("temuanModal").classList.add("open");
@@ -565,10 +571,16 @@
       btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
         await postToApi({
-          type: "temuan", pin, Tanggal: todayISO(), Gudang: document.getElementById("tGudang").value,
-          Kategori: document.getElementById("tKategori").value, Kronologi: document.getElementById("tKronologi").value.trim(),
-          Risk_Rating: document.getElementById("tRisk").value, Status: document.getElementById("tStatus").value,
-          PIC_IC: document.getElementById("tPic").value, Keterangan: document.getElementById("tKet").value.trim()
+          type: "temuan", pin,
+          Periode: document.getElementById("tPeriode").value,
+          Tanggal: todayISO(),
+          Gudang: document.getElementById("tGudang").value,
+          Kategori: document.getElementById("tKategori").value,
+          Kronologi: document.getElementById("tKronologi").value.trim(),
+          Risk_Rating: document.getElementById("tRisk").value,
+          Status: document.getElementById("tStatus").value,
+          PIC_IC: document.getElementById("tPic").value,
+          Keterangan: document.getElementById("tKet").value.trim()
         });
         msg.textContent = "Terkirim. Refresh data...";
         setTimeout(() => { closeModal("temuanModal"); loadData(); }, 1000);
@@ -620,7 +632,7 @@
         (!tq || [r.Kronologi, r.PIC_IC, r.Keterangan, r.Kategori, r.Status].some(v => String(v || "").toLowerCase().includes(tq)))
       );
       document.getElementById("temuanBody").innerHTML = tRows.length
-        ? tRows.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        ? tRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="8" class="empty">Belum ada temuan</td></tr>`;
 
       document.getElementById("iaBody").innerHTML = state.iaOdoo.length
