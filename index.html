@@ -36,7 +36,7 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
     .kpi-value { font-size: 32px; font-weight: 700; }
-    .toolbar { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
@@ -105,6 +105,7 @@
     <section id="view-selisih" class="view">
       <div class="toolbar">
         <input type="text" id="selisihSearch" class="search-box" style="margin:0;" placeholder="Cari produk atau keterangan..." oninput="renderLogs()" />
+        <select id="selisihPeriodeFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
         <select id="selisihGudangFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
       </div>
       <div class="table-wrap">
@@ -315,6 +316,45 @@
       document.getElementById("iGudang").innerHTML = opts;
     }
 
+    function parseDateObj(v) {
+      if (!v) return null;
+      if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
+      const s = String(v).trim();
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        const d = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      const d = new Date(s);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function getPeriodeKey(v) {
+      const d = parseDateObj(v);
+      if (!d) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function formatPeriodeLabel(key) {
+      const [y, m] = String(key || "").split("-");
+      const d = new Date(Number(y), Number(m) - 1, 1);
+      if (Number.isNaN(d.getTime())) return key;
+      return d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    }
+
+    function initPeriodeFilter() {
+      const sel = document.getElementById("selisihPeriodeFilter");
+      const prev = sel.value;
+      const keys = Array.from(new Set(
+        state.selisih.map(r => getPeriodeKey(r.Tanggal)).filter(Boolean)
+      )).sort().reverse();
+      sel.innerHTML = `<option value="">Semua Periode</option>` +
+        keys.map(k => `<option value="${esc(k)}">${esc(formatPeriodeLabel(k))}</option>`).join("");
+      if (prev && keys.includes(prev)) sel.value = prev;
+    }
+
     function toggleDrawer(open) {
       document.getElementById("drawer").classList.toggle("open", open);
       document.getElementById("backdrop").classList.toggle("open", open);
@@ -345,9 +385,8 @@
     }
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function formatDate(v) {
-      if (!v) return "";
-      const d = new Date(v);
-      return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      const d = parseDateObj(v);
+      return d ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : String(v ?? "");
     }
     function splitCodeAndName(raw) {
       const str = String(raw || "").trim();
@@ -517,8 +556,13 @@
 
     function renderLogs() {
       const q = document.getElementById("selisihSearch").value.trim().toLowerCase();
+      const p = document.getElementById("selisihPeriodeFilter").value;
       const g = document.getElementById("selisihGudangFilter").value;
-      const sRows = state.selisih.filter(r => (!g || String(r.Gudang) === g) && (!q || String(r.Product || "").toLowerCase().includes(q) || String(r.Keterangan || "").toLowerCase().includes(q)));
+      const sRows = state.selisih.filter(r =>
+        (!p || getPeriodeKey(r.Tanggal) === p) &&
+        (!g || String(r.Gudang) === g) &&
+        (!q || String(r.Product || "").toLowerCase().includes(q) || String(r.Keterangan || "").toLowerCase().includes(q))
+      );
       document.getElementById("selisihBody").innerHTML = sRows.length
         ? sRows.map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">Belum ada log selisih</td></tr>`;
@@ -559,6 +603,7 @@
           selisih: json.selisih || [], totalOpname: json.totalOpname || [],
           temuan: json.temuan || [], iaOdoo: json.iaOdoo || [], masterItem: json.masterItem || []
         };
+        initPeriodeFilter();
         renderKpi(); renderMasterTable(); renderLogs();
         const src = json.spreadsheetName ? `${json.spreadsheetName} | ` : "";
         document.getElementById("statusLine").textContent = `${src}Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
@@ -568,6 +613,7 @@
     }
 
     initGudangSelects();
+    initPeriodeFilter();
     loadData();
   </script>
 </body>
