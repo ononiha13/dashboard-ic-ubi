@@ -36,7 +36,7 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
     .kpi-value { font-size: 32px; font-weight: 700; }
-    .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .toolbar { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
@@ -81,6 +81,8 @@
       </div>
       <div class="actions">
         <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
+        <button class="btn btn-teal" id="btnInputTemuan" style="display:none;" onclick="openTemuanModal()">Input Temuan</button>
+        <button class="btn btn-teal" id="btnInputIa" style="display:none;" onclick="openIaModal()">Input IA</button>
         <button class="btn" id="btnApi" onclick="changeApiUrl()">Ganti URL API</button>
         <button class="btn btn-primary" onclick="loadData()">Refresh Data</button>
       </div>
@@ -103,33 +105,12 @@
     <section id="view-selisih" class="view">
       <div class="toolbar">
         <input type="text" id="selisihSearch" class="search-box" style="margin:0;" placeholder="Cari produk atau keterangan..." oninput="renderLogs()" />
-        <select id="selisihGudangFilter" class="field" style="margin:0;" onchange="renderLogs()">
-          <option value="">Semua Gudang</option>
-          <option value="PROD/Ecer 01">PROD/Ecer 01</option>
-          <option value="SPBB/Retur 02">SPBB/Retur 02</option>
-          <option value="FG/Retur 03">FG/Retur 03</option>
-          <option value="FG/Ecer 04">FG/Ecer 04</option>
-          <option value="FG/Titip 05">FG/Titip 05</option>
-          <option value="FG/Retur Pending 06">FG/Retur Pending 06</option>
-          <option value="SPPBB/Stock ( Sparepart )">SPPBB/Stock ( Sparepart )</option>
-          <option value="SPBB/Stock ( Bahan Baku + Gilingan )">SPBB/Stock ( Bahan Baku + Gilingan )</option>
-          <option value="SPBB/ Stock ( DUS )">SPBB/ Stock ( DUS )</option>
-          <option value="SEMI/Stock">SEMI/Stock</option>
-          <option value="GA/Pabrik">GA/Pabrik</option>
-          <option value="GA/Office">GA/Office</option>
-          <option value="FG/Retur Service 08">FG/Retur Service 08</option>
-          <option value="FG/DUS 09">FG/DUS 09</option>
-          <option value="MKTPC/Stock">MKTPC/Stock</option>
-        </select>
-        <select id="selisihStatusFilter" class="field" style="margin:0;" onchange="renderLogs()">
-          <option value="">Semua Status</option>
-          <option value="Done">Done</option>
-        </select>
+        <select id="selisihGudangFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Tanggal</th><th>Gudang</th><th>Product</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Keterangan</th></tr>
+            <tr><th>Tanggal</th><th>Gudang</th><th>Product</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Keterangan</th></tr>
           </thead>
           <tbody id="selisihBody"></tbody>
         </table>
@@ -155,28 +136,13 @@
     </section>
   </div>
 
+  <!-- MODAL LOG OPNAME & SELISIH -->
   <div class="modal-backdrop" id="selisihModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Log Opname &amp; Selisih</h3>
 
       <label class="modal-label">Gudang</label>
-      <select id="sGudang" class="field">
-        <option value="PROD/Ecer 01">PROD/Ecer 01</option>
-        <option value="SPBB/Retur 02">SPBB/Retur 02</option>
-        <option value="FG/Retur 03">FG/Retur 03</option>
-        <option value="FG/Ecer 04">FG/Ecer 04</option>
-        <option value="FG/Titip 05">FG/Titip 05</option>
-        <option value="FG/Retur Pending 06">FG/Retur Pending 06</option>
-        <option value="SPPBB/Stock ( Sparepart )">SPPBB/Stock ( Sparepart )</option>
-        <option value="SPBB/Stock ( Bahan Baku + Gilingan )">SPBB/Stock ( Bahan Baku + Gilingan )</option>
-        <option value="SPBB/ Stock ( DUS )">SPBB/ Stock ( DUS )</option>
-        <option value="SEMI/Stock">SEMI/Stock</option>
-        <option value="GA/Pabrik">GA/Pabrik</option>
-        <option value="GA/Office">GA/Office</option>
-        <option value="FG/Retur Service 08">FG/Retur Service 08</option>
-        <option value="FG/DUS 09">FG/DUS 09</option>
-        <option value="MKTPC/Stock">MKTPC/Stock</option>
-      </select>
+      <select id="sGudang" class="field"></select>
 
       <label class="modal-label">Kode Item atau Nama Barang (MASTER_ITEM)</label>
       <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode atau nama barang..." oninput="resolveMasterLookup()" />
@@ -219,14 +185,156 @@
 
       <div class="modal-msg" id="sMsg"></div>
       <div class="modal-actions">
-        <button class="btn" onclick="closeSelisihModal()">Batal</button>
+        <button class="btn" onclick="closeModal('selisihModal')">Batal</button>
         <button class="btn btn-primary" id="btnSaveSelisih" onclick="saveSelisihBatch()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TEMUAN AUDIT -->
+  <div class="modal-backdrop" id="temuanModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Input Temuan Audit</h3>
+
+      <div class="preview-box" id="tTanggalPreview">Tanggal Otomatis: <b>-</b></div>
+
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Gudang</label>
+          <select id="tGudang" class="field"></select>
+        </div>
+        <div>
+          <label class="modal-label">Kategori</label>
+          <select id="tKategori" class="field">
+            <option value="Fraud">Fraud</option>
+            <option value="NO">NO</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="modal-label">Kronologi</label>
+      <textarea id="tKronologi" class="field" rows="3" placeholder="Jelaskan detail kejadiannya bagaimana..."></textarea>
+
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Risk</label>
+          <select id="tRisk" class="field">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </div>
+        <div>
+          <label class="modal-label">Status</label>
+          <select id="tStatus" class="field">
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="modal-label">PIC</label>
+      <select id="tPic" class="field">
+        <option value="Pontianus">Pontianus</option>
+        <option value="Ade Kurniawan">Ade Kurniawan</option>
+        <option value="Galang">Galang</option>
+      </select>
+
+      <label class="modal-label">Keterangan</label>
+      <input id="tKet" class="field" placeholder="Tulis detail keterangan..." />
+
+      <label class="modal-label">PIN Tim IC</label>
+      <input id="tPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+
+      <div class="modal-msg" id="tMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('temuanModal')">Batal</button>
+        <button class="btn btn-primary" id="btnSaveTemuan" onclick="saveTemuan()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MONITORING IA ODOO -->
+  <div class="modal-backdrop" id="iaModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Input Monitoring IA Odoo</h3>
+
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Periode (Bulan)</label>
+          <select id="iPeriode" class="field">
+            <option value="Januari">Januari</option>
+            <option value="Februari">Februari</option>
+            <option value="Maret">Maret</option>
+            <option value="April">April</option>
+            <option value="Mei">Mei</option>
+            <option value="Juni">Juni</option>
+            <option value="Juli">Juli</option>
+            <option value="Agustus">Agustus</option>
+            <option value="September">September</option>
+            <option value="Oktober">Oktober</option>
+            <option value="November">November</option>
+            <option value="Desember">Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="modal-label">Gudang</label>
+          <select id="iGudang" class="field"></select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">No PI</label>
+          <input id="iNoPi" class="field" placeholder="Contoh: PI/26-12-001" />
+        </div>
+        <div>
+          <label class="modal-label">PIC</label>
+          <select id="iPic" class="field">
+            <option value="Pontianus">Pontianus</option>
+            <option value="Ade Kurniawan">Ade Kurniawan</option>
+            <option value="Galang">Galang</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="modal-label">Reason</label>
+      <input id="iReason" class="field" placeholder="Tulis alasan / reason IA..." />
+
+      <div class="preview-box">Status: <b>Done</b> (otomatis)</div>
+
+      <label class="modal-label">PIN Tim IC</label>
+      <input id="iPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+
+      <div class="modal-msg" id="iMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('iaModal')">Batal</button>
+        <button class="btn btn-primary" id="btnSaveIa" onclick="saveIaOdoo()">Save</button>
       </div>
     </div>
   </div>
 
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
+    const GUDANG_LIST = [
+      "PROD/Ecer 01",
+      "SPBB/Retur 02",
+      "FG/Retur 03",
+      "FG/Ecer 04",
+      "FG/Titip 05",
+      "FG/Retur Pending 06",
+      "SPPBB/Stock ( Sparepart )",
+      "SPBB/Stock ( Bahan Baku + Gilingan )",
+      "SPBB/ Stock ( DUS )",
+      "SEMI/Stock",
+      "GA/Pabrik",
+      "GA/Office",
+      "FG/Retur Service 08",
+      "FG/DUS 09",
+      "MKTPC/Stock"
+    ];
     const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
     let apiUrl = localStorage.getItem("ic_api_url") || DEFAULT_API;
     let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
@@ -235,6 +343,14 @@
     let manualSelisih = null;
 
     if (!isAdmin) document.getElementById("btnApi").style.display = "none";
+
+    function initGudangSelects() {
+      const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
+      document.getElementById("sGudang").innerHTML = opts;
+      document.getElementById("tGudang").innerHTML = opts;
+      document.getElementById("iGudang").innerHTML = opts;
+    }
 
     function toggleDrawer(open) {
       document.getElementById("drawer").classList.toggle("open", open);
@@ -246,7 +362,13 @@
       document.getElementById("view-" + view).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
       document.getElementById("btnInputSelisih").style.display = view === "selisih" ? "inline-block" : "none";
+      document.getElementById("btnInputTemuan").style.display = view === "temuan" ? "inline-block" : "none";
+      document.getElementById("btnInputIa").style.display = view === "ia" ? "inline-block" : "none";
       toggleDrawer(false);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
     }
 
     function changeApiUrl() {
@@ -260,6 +382,10 @@
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
     }
 
     function formatDate(v) {
@@ -322,8 +448,22 @@
       document.getElementById("selisihModal").classList.add("open");
     }
 
-    function closeSelisihModal() {
-      document.getElementById("selisihModal").classList.remove("open");
+    function openTemuanModal() {
+      const t = todayISO();
+      document.getElementById("tTanggalPreview").innerHTML = `Tanggal Otomatis: <b>${esc(formatDate(t))}</b> (${esc(t)})`;
+      document.getElementById("tKronologi").value = "";
+      document.getElementById("tKet").value = "";
+      document.getElementById("tPin").value = "";
+      document.getElementById("tMsg").textContent = "";
+      document.getElementById("temuanModal").classList.add("open");
+    }
+
+    function openIaModal() {
+      document.getElementById("iNoPi").value = "";
+      document.getElementById("iReason").value = "";
+      document.getElementById("iPin").value = "";
+      document.getElementById("iMsg").textContent = "";
+      document.getElementById("iaModal").classList.add("open");
     }
 
     function handleExcelImport(e) {
@@ -348,7 +488,7 @@
           const ket = String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim();
           const formattedProduct = prod.startsWith("[") || !kode ? prod : `[${kode}] ${prod}`;
           return {
-            Tanggal: String(row.Tanggal || new Date().toISOString().slice(0, 10)),
+            Tanggal: String(row.Tanggal || todayISO()),
             Gudang: String(row.Gudang || gudang).trim(),
             Kode_Item: kode || splitCodeAndName(prod).kode,
             Product: formattedProduct,
@@ -373,6 +513,15 @@
       reader.readAsArrayBuffer(file);
     }
 
+    async function postToApi(payload) {
+      await fetch(apiUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    }
+
     async function saveSelisihBatch() {
       const msg = document.getElementById("sMsg");
       const btn = document.getElementById("btnSaveSelisih");
@@ -386,7 +535,7 @@
       const rows = [...importedRows];
       if (resolvedItem.product || manualSelisih !== null) {
         rows.push({
-          Tanggal: new Date().toISOString().slice(0, 10),
+          Tanggal: todayISO(),
           Gudang: gudang,
           Kode_Item: resolvedItem.kode,
           Product: resolvedItem.product,
@@ -401,20 +550,97 @@
       if (!rows.length) { msg.textContent = "Isi stok / pilih item atau import Excel terlebih dahulu."; return; }
 
       btn.disabled = true;
-      msg.textContent = `Menyimpan ${rows.length} baris ke DB_DASHBOARD_IC_2027...`;
+      msg.textContent = `Menyimpan ${rows.length} baris ke LOG_SELISIH...`;
 
       try {
-        await fetch(apiUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ type: "batch_selisih", pin, Gudang: gudang, Keterangan: ket, rows })
+        await postToApi({ type: "batch_selisih", pin, Gudang: gudang, Keterangan: ket, rows });
+        msg.textContent = "Tersimpan. Memperbarui data...";
+        setTimeout(async () => {
+          await loadData();
+          btn.disabled = false;
+          closeModal("selisihModal");
+        }, 1600);
+      } catch (err) {
+        btn.disabled = false;
+        msg.textContent = "Gagal menyimpan: " + err.message;
+      }
+    }
+
+    async function saveTemuan() {
+      const msg = document.getElementById("tMsg");
+      const btn = document.getElementById("btnSaveTemuan");
+      const pin = document.getElementById("tPin").value.trim();
+      const gudang = document.getElementById("tGudang").value;
+      const kategori = document.getElementById("tKategori").value;
+      const kronologi = document.getElementById("tKronologi").value.trim();
+      const risk = document.getElementById("tRisk").value;
+      const status = document.getElementById("tStatus").value;
+      const pic = document.getElementById("tPic").value;
+      const ket = document.getElementById("tKet").value.trim();
+
+      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
+      if (!kronologi) { msg.textContent = "Kronologi wajib diisi."; return; }
+
+      btn.disabled = true;
+      msg.textContent = "Menyimpan temuan ke LOG_TEMUAN...";
+
+      try {
+        await postToApi({
+          type: "temuan",
+          pin,
+          Tanggal: todayISO(),
+          Gudang: gudang,
+          Kategori: kategori,
+          Kronologi: kronologi,
+          Risk_Rating: risk,
+          Status: status,
+          PIC_IC: pic,
+          Keterangan: ket
         });
         msg.textContent = "Tersimpan. Memperbarui data...";
         setTimeout(async () => {
           await loadData();
           btn.disabled = false;
-          closeSelisihModal();
+          closeModal("temuanModal");
+        }, 1600);
+      } catch (err) {
+        btn.disabled = false;
+        msg.textContent = "Gagal menyimpan: " + err.message;
+      }
+    }
+
+    async function saveIaOdoo() {
+      const msg = document.getElementById("iMsg");
+      const btn = document.getElementById("btnSaveIa");
+      const pin = document.getElementById("iPin").value.trim();
+      const periode = document.getElementById("iPeriode").value;
+      const gudang = document.getElementById("iGudang").value;
+      const noPi = document.getElementById("iNoPi").value.trim();
+      const pic = document.getElementById("iPic").value;
+      const reason = document.getElementById("iReason").value.trim();
+
+      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
+      if (!noPi) { msg.textContent = "No PI wajib diisi."; return; }
+
+      btn.disabled = true;
+      msg.textContent = "Menyimpan IA Odoo ke IA_ODOO...";
+
+      try {
+        await postToApi({
+          type: "ia_odoo",
+          pin,
+          Periode: periode,
+          Gudang: gudang,
+          No_PI: noPi,
+          PIC_IC: pic,
+          Reason_IA: reason,
+          Status: "Done"
+        });
+        msg.textContent = "Tersimpan. Memperbarui data...";
+        setTimeout(async () => {
+          await loadData();
+          btn.disabled = false;
+          closeModal("iaModal");
         }, 1600);
       } catch (err) {
         btn.disabled = false;
@@ -442,11 +668,9 @@
     function renderLogs() {
       const q = (document.getElementById("selisihSearch")?.value || "").trim().toLowerCase();
       const fg = document.getElementById("selisihGudangFilter")?.value || "";
-      const st = document.getElementById("selisihStatusFilter")?.value || "";
 
       const filtered = state.selisih.filter(r => {
         if (fg && String(r.Gudang || "") !== fg) return false;
-        if (st && String(r.Status || "").trim() !== st) return false;
         if (q && !`${r.Product || ""} ${r.Keterangan || ""}`.toLowerCase().includes(q)) return false;
         return true;
       }).slice().reverse();
@@ -454,16 +678,16 @@
       document.getElementById("selisihBody").innerHTML = filtered.length
         ? filtered.map(r => {
             const prodText = String(r.Product || "").startsWith("[") || !r.Kode_Item ? r.Product : `[${r.Kode_Item}] ${r.Product}`;
-            return `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(prodText)}</td><td>${esc(r.Stok_Sistem ?? "")}</td><td>${esc(r.Stok_Fisik ?? "")}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status || "Done")}</td><td>${esc(r.Keterangan || "")}</td></tr>`;
+            return `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(prodText)}</td><td>${esc(r.Stok_Sistem ?? "")}</td><td>${esc(r.Stok_Fisik ?? "")}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan || "")}</td></tr>`;
           }).join("")
-        : '<tr><td colspan="8" class="empty">Belum ada data</td></tr>';
+        : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>';
 
       document.getElementById("temuanBody").innerHTML = state.temuan.length
         ? state.temuan.slice().reverse().map(r => `<tr><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : '<tr><td colspan="8" class="empty">Belum ada data</td></tr>';
 
       document.getElementById("iaBody").innerHTML = state.iaOdoo.length
-        ? state.iaOdoo.slice().reverse().map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
+        ? state.iaOdoo.slice().reverse().map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status || "Done")}</td></tr>`).join("")
         : '<tr><td colspan="6" class="empty">Belum ada data</td></tr>';
     }
 
@@ -490,6 +714,7 @@
       }
     }
 
+    initGudangSelects();
     loadData();
   </script>
 </body>
