@@ -4,254 +4,63 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — Inventory Control | PT. Universal Bahtera</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --accent-hover: #dc2626;
-      --teal: #14b8a6;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #0f172a; --surface: #1e293b; --surface-hover: #273549; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #ef4444; --accent-hover: #dc2626; --teal: #14b8a6;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px 24px 48px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
     .brand { display: flex; align-items: center; gap: 14px; }
-    .menu-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 20px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .menu-btn:hover { background: var(--surface-hover); }
-    .brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-    .brand-sub {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: var(--teal);
-      margin-top: 2px;
-    }
+    .menu-btn { width: 42px; height: 42px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 20px; cursor: pointer; }
+    .brand-title { font-size: 20px; font-weight: 700; }
+    .brand-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--teal); margin-top: 2px; }
     .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .btn {
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-    }
+    .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
     .btn:hover { background: var(--surface-hover); }
     .btn-primary { background: var(--accent); border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-teal { background: var(--teal); border-color: var(--teal); color: #06201d; }
 
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      display: none;
-      z-index: 40;
-    }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 40; }
     .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 260px;
-      background: #0b1220;
-      border-right: 1px solid var(--border);
-      padding: 20px 14px;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-      z-index: 50;
-    }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: #0b1220; border-right: 1px solid var(--border); padding: 20px 14px; transform: translateX(-100%); transition: transform .2s ease; z-index: 50; }
     .drawer.open { transform: translateX(0); }
-    .drawer-title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      padding: 0 10px 12px;
-    }
-    .nav-item {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 11px 12px;
-      border-radius: 8px;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 14px;
-      cursor: pointer;
-      margin-bottom: 4px;
-    }
-    .nav-item:hover { background: var(--surface); }
-    .nav-item.active {
-      background: var(--surface);
-      border-left: 3px solid var(--teal);
-      font-weight: 600;
-    }
+    .nav-item { display: block; width: 100%; text-align: left; padding: 11px 12px; border-radius: 8px; background: transparent; border: none; color: var(--text); font-size: 14px; cursor: pointer; margin-bottom: 4px; }
+    .nav-item.active { background: var(--surface); border-left: 3px solid var(--teal); font-weight: 600; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .card.clickable { cursor: pointer; }
-    .card.clickable:hover { border-color: #475569; }
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .kpi-value { font-size: 32px; font-weight: 700; line-height: 1.1; margin-bottom: 8px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      margin-top: 4px;
-    }
-    .badge-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-    .badge-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
-    .badge-muted { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
-
-    .chart-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-    .donut-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
-    .donut-wrap svg { width: 92px; height: 92px; transform: rotate(-90deg); }
-    .donut-text {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .search-box, .field {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #111827;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .kpi-value { font-size: 32px; font-weight: 700; }
+    .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
-    .search-box:focus, .field:focus { border-color: var(--teal); }
-
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background: rgba(15, 23, 42, 0.45);
-    }
-    tr:last-child td { border-bottom: none; }
-    .empty { text-align: center; color: var(--muted); padding: 28px; }
-    .status-line { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; background: rgba(15,23,42,.45); }
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
     .view { display: none; }
     .view.active { display: block; }
+    .preview-box { background: #111827; border: 1px dashed #475569; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; }
+    .status-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
+    .modal { width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .modal-label { font-size: 12px; color: var(--muted); display: block; }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
-
     @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
-    @media print { .actions, .menu-btn, .drawer, .drawer-backdrop, .modal-backdrop { display: none !important; } }
   </style>
 </head>
 <body>
   <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <nav class="drawer" id="drawer">
-    <div class="drawer-title">Navigasi</div>
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
     <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname &amp; Selisih</button>
     <button class="nav-item" data-view="temuan" onclick="switchView('temuan')">Temuan Audit</button>
@@ -261,14 +70,14 @@
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <button class="menu-btn" onclick="toggleDrawer(true)" title="Menu">☰</button>
+        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
         <div>
           <h1 class="brand-title">Inventory Control | PT. Universal Bahtera</h1>
           <div class="brand-sub">DETECT.VERIFY.CONTROL</div>
         </div>
       </div>
       <div class="actions">
-        <button class="btn btn-teal" onclick="openInputModal()">Input Data</button>
+        <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
         <button class="btn" id="btnApi" onclick="changeApiUrl()">Ganti URL API</button>
         <button class="btn btn-primary" onclick="loadData()">Refresh Data</button>
       </div>
@@ -276,57 +85,14 @@
 
     <section id="view-dashboard" class="view active">
       <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label">Total Item</div>
-          <div class="kpi-value" id="kpiTotalItem">-</div>
-          <div class="kpi-sub">Sumber: MASTER ITEM</div>
-        </div>
-
-        <div class="card clickable" onclick="switchView('temuan')">
-          <div class="kpi-label">Temuan Open / In Progress</div>
-          <div class="kpi-value" id="kpiTemuanOpen">-</div>
-          <div class="kpi-sub">Status belum Close • Klik untuk detail</div>
-        </div>
-
-        <div class="card">
-          <div class="kpi-label">IRA (Standar Indikator Akurasi)</div>
-          <div class="kpi-value" id="kpiIraText">-</div>
-          <div id="kpiIraBadge" class="badge badge-muted">Menunggu data</div>
-        </div>
-
-        <div class="card chart-card">
-          <div>
-            <div class="kpi-label">Persentase IRA</div>
-            <div class="kpi-sub">Target World-Class ≥ 98%</div>
-          </div>
-          <div class="donut-wrap">
-            <svg viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="40" fill="none" stroke="#334155" stroke-width="10" />
-              <circle id="iraRing" cx="50" cy="50" r="40" fill="none" stroke="#14b8a6" stroke-width="10"
-                stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
-            </svg>
-            <div class="donut-text" id="iraRingText">0%</div>
-          </div>
-        </div>
+        <div class="card"><div class="kpi-label">Total Item</div><div class="kpi-value" id="kpiTotalItem">-</div></div>
+        <div class="card"><div class="kpi-label">Temuan Open / In Progress</div><div class="kpi-value" id="kpiTemuanOpen">-</div></div>
+        <div class="card"><div class="kpi-label">IRA</div><div class="kpi-value" id="kpiIraText">-</div></div>
+        <div class="card"><div class="kpi-label">Log Selisih</div><div class="kpi-value" id="kpiSelisih">-</div></div>
       </div>
-
-      <input type="text" id="searchInput" class="search-box"
-        placeholder="Cari nama item atau satuan di PT. Universal Bahtera..."
-        oninput="renderMasterTable()" />
-
+      <input type="text" id="searchInput" class="search-box" placeholder="Cari nama item atau satuan..." oninput="renderMasterTable()" />
       <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 70px;">No</th>
-              <th>Item / Produk</th>
-              <th style="width: 140px;">Satuan (Unit)</th>
-            </tr>
-          </thead>
-          <tbody id="masterBody">
-            <tr><td colspan="3" class="empty">Memuat data...</td></tr>
-          </tbody>
-        </table>
+        <table><thead><tr><th>No</th><th>Item / Produk</th><th>Satuan</th></tr></thead><tbody id="masterBody"></tbody></table>
       </div>
       <div class="status-line" id="statusLine">Siap</div>
     </section>
@@ -335,9 +101,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Tanggal</th><th>Gudang</th><th>Product</th><th>Selisih</th><th>Status</th><th>Kode Item</th>
-            </tr>
+            <tr><th>Tanggal</th><th>Gudang</th><th>Product</th><th>Selisih</th><th>Status</th><th>Kode Item</th><th>Keterangan</th></tr>
           </thead>
           <tbody id="selisihBody"></tbody>
         </table>
@@ -347,11 +111,7 @@
     <section id="view-temuan" class="view">
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Risk Rating</th><th>Status</th><th>PIC IC</th><th>Keterangan</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
           <tbody id="temuanBody"></tbody>
         </table>
       </div>
@@ -360,30 +120,19 @@
     <section id="view-ia" class="view">
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Periode</th><th>Gudang</th><th>No PI</th><th>PIC IC</th><th>Reason IA</th><th>Status</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Periode</th><th>Gudang</th><th>No PI</th><th>PIC</th><th>Reason</th><th>Status</th></tr></thead>
           <tbody id="iaBody"></tbody>
         </table>
       </div>
     </section>
   </div>
 
-  <!-- MODAL INPUT LAPANGAN -->
-  <div class="modal-backdrop" id="inputModal">
+  <div class="modal-backdrop" id="selisihModal">
     <div class="modal">
-      <h3 style="margin-bottom: 12px;">Input Lapangan IC</h3>
-
-      <label class="modal-label">Jenis Input</label>
-      <select id="inType" class="field" onchange="toggleInputFields()">
-        <option value="selisih">Selisih / Item Hasil Opname (LOG_SELISIH)</option>
-        <option value="temuan">Temuan Audit (LOG_TEMUAN)</option>
-      </select>
+      <h3 style="margin-bottom:12px;">Input Log Opname &amp; Selisih</h3>
 
       <label class="modal-label">Gudang</label>
-      <select id="inGudang" class="field">
+      <select id="sGudang" class="field">
         <option value="PROD/Ecer 01">PROD/Ecer 01</option>
         <option value="SPBB/Stock">SPBB/Stock</option>
         <option value="SPBB/Retur 02">SPBB/Retur 02</option>
@@ -396,51 +145,41 @@
         <option value="MKTPC/Stock">MKTPC/Stock</option>
       </select>
 
-      <div id="fieldsSelisih">
-        <label class="modal-label">Item / Produk (Master Item)</label>
-        <input id="inProduct" list="masterItemList" class="field" placeholder="Ketik/pilih item master..." />
-        <datalist id="masterItemList"></datalist>
+      <label class="modal-label">Kode Item atau Nama Barang (Master Item)</label>
+      <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode (mis. 3000.00114) atau nama barang..." oninput="resolveMasterLookup()" />
+      <datalist id="masterLookupList"></datalist>
 
-        <label class="modal-label">Kode Item (opsional)</label>
-        <input id="inKode" class="field" placeholder="Contoh: 2100.00959" />
-
-        <label class="modal-label">Selisih (Fisik - Sistem / minus atau plus)</label>
-        <input id="inSelisih" type="number" step="any" class="field" placeholder="Contoh: -99 atau 81" />
+      <div class="preview-box" id="sLookupPreview">
+        Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>
       </div>
 
-      <div id="fieldsTemuan" style="display: none;">
-        <label class="modal-label">Kategori</label>
-        <input id="inKategori" class="field" placeholder="Contoh: Grouping, Salah Import, Selisih" />
+      <label class="modal-label">Selisih (Fisik - Sistem)</label>
+      <input id="sSelisih" type="number" step="any" class="field" placeholder="Contoh: -99 atau 81 (kosongkan jika hanya import Excel)" />
 
-        <label class="modal-label">Risk Rating</label>
-        <select id="inRisk" class="field">
-          <option value="Low">Low</option>
-          <option value="Medium" selected>Medium</option>
-          <option value="High">High</option>
-          <option value="Critical">Critical</option>
-        </select>
+      <label class="modal-label">Keterangan / Reason</label>
+      <input id="sKet" class="field" placeholder="Tulis alasan selisih / no BA / no DO..." />
 
-        <label class="modal-label">PIC IC</label>
-        <input id="inPic" class="field" placeholder="Nama PIC IC" />
-
-        <label class="modal-label">Keterangan</label>
-        <input id="inKet" class="field" placeholder="Detail temuan / No BA / No DO" />
+      <label class="modal-label">Import Excel (.xlsx / .xls / .csv)</label>
+      <div style="display:flex;gap:10px;align-items:center;margin:6px 0 12px;flex-wrap:wrap;">
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImport(event)" />
+        <button type="button" class="btn" onclick="document.getElementById('excelFileInput').click()">Import Excel</button>
+        <span id="excelSummary" style="font-size:12px;color:#94a3b8;">Belum ada file diimport</span>
       </div>
 
-      <label class="modal-label">Status</label>
-      <select id="inStatus" class="field">
-        <option value="Open">Open</option>
-        <option value="In Progress">In Progress</option>
-        <option value="Close">Close</option>
-      </select>
+      <div class="table-wrap" id="excelPreviewWrap" style="display:none;max-height:170px;margin-bottom:12px;">
+        <table>
+          <thead><tr><th>Kode Item</th><th>Product</th><th>Selisih</th><th>Keterangan</th></tr></thead>
+          <tbody id="excelPreviewBody"></tbody>
+        </table>
+      </div>
 
       <label class="modal-label">PIN Tim IC</label>
-      <input id="inPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+      <input id="sPin" type="password" class="field" placeholder="Masukkan PIN tim" />
 
-      <div class="modal-msg" id="inputMsg"></div>
+      <div class="modal-msg" id="sMsg"></div>
       <div class="modal-actions">
-        <button class="btn" onclick="closeInputModal()">Batal</button>
-        <button class="btn btn-primary" id="btnSaveInput" onclick="saveInputModal()">Simpan ke Sheets</button>
+        <button class="btn" onclick="closeSelisihModal()">Batal</button>
+        <button class="btn btn-primary" id="btnSaveSelisih" onclick="saveSelisihBatch()">Save</button>
       </div>
     </div>
   </div>
@@ -450,6 +189,8 @@
     const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
     let apiUrl = localStorage.getItem("ic_api_url") || DEFAULT_API;
     let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
+    let importedRows = [];
+    let resolvedItem = { kode: "", product: "" };
 
     if (!isAdmin) document.getElementById("btnApi").style.display = "none";
 
@@ -462,6 +203,7 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + view).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.getElementById("btnInputSelisih").style.display = view === "selisih" ? "inline-block" : "none";
       toggleDrawer(false);
     }
 
@@ -475,174 +217,170 @@
     }
 
     function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => (
-        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
-      ));
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
-    function parsePercent(v) {
-      if (v === "" || v === null || v === undefined) return null;
-      if (typeof v === "number") return v <= 1 && v > 0 ? v * 100 : v;
-      const num = parseFloat(String(v).replace(",", ".").replace(/[^0-9.-]/g, ""));
-      if (Number.isNaN(num)) return null;
-      return num <= 1 && num > 0 && !String(v).includes("%") ? num * 100 : num;
+    function splitCodeAndName(raw) {
+      const str = String(raw || "").trim();
+      const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
+      if (m) return { kode: m[1].trim(), product: m[2].trim() };
+      return { kode: "", product: str };
     }
 
-    function getIraTier(pct) {
-      if (pct >= 98) return { label: "World-Class", cls: "badge-green", color: "#22c55e" };
-      if (pct >= 90) return { label: "Acceptable", cls: "badge-amber", color: "#14b8a6" };
-      if (pct >= 80) return { label: "Substandard", cls: "badge-amber", color: "#f59e0b" };
-      return { label: "Critical", cls: "badge-red", color: "#ef4444" };
-    }
-
-    function updateKPIs() {
-      document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
-
-      const openCount = state.temuan.filter(r => {
-        const st = String(r.Status || "").toLowerCase().trim();
-        if (!st) return true;
-        return !/(^|\s)(close|closed|selesai|done)(\s|$)/.test(st);
-      }).length;
-      document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
-
-      const validIra = state.totalOpname
-        .map(r => parsePercent(r.Akurasi))
-        .filter(n => n !== null && n >= 0 && n <= 100);
-
-      const ring = document.getElementById("iraRing");
-      const badge = document.getElementById("kpiIraBadge");
-      const circumference = 251.2;
-
-      if (validIra.length > 0) {
-        const ira = validIra.reduce((a, b) => a + b, 0) / validIra.length;
-        const tier = getIraTier(ira);
-        document.getElementById("kpiIraText").textContent = ira.toFixed(1) + "%";
-        document.getElementById("iraRingText").textContent = Math.round(ira) + "%";
-        badge.textContent = tier.label;
-        badge.className = "badge " + tier.cls;
-        ring.style.stroke = tier.color;
-        ring.style.strokeDashoffset = String(circumference * (1 - ira / 100));
+    function resolveMasterLookup() {
+      const q = document.getElementById("sLookup").value.trim().toLowerCase();
+      if (!q) {
+        resolvedItem = { kode: "", product: "" };
+        document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
+        return;
+      }
+      const found = state.masterItem.find(r => String(r.Item || "").toLowerCase().includes(q));
+      if (found) {
+        const parsed = splitCodeAndName(found.Item);
+        resolvedItem = { kode: parsed.kode, product: found.Item };
       } else {
-        document.getElementById("kpiIraText").textContent = "—";
-        document.getElementById("iraRingText").textContent = "0%";
-        badge.textContent = "Belum ada data IRA";
-        badge.className = "badge badge-muted";
-        ring.style.stroke = "#475569";
-        ring.style.strokeDashoffset = String(circumference);
+        const parsed = splitCodeAndName(q);
+        resolvedItem = { kode: parsed.kode, product: document.getElementById("sLookup").value.trim() };
       }
+      document.getElementById("sLookupPreview").innerHTML =
+        `Kode Item: <b>${esc(resolvedItem.kode || "-")}</b> &nbsp;|&nbsp; Nama Produk: <b>${esc(resolvedItem.product || "-")}</b>`;
     }
 
-    function renderMasterTable() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const rows = q
-        ? state.masterItem.filter(r =>
-            String(r.Item || "").toLowerCase().includes(q) ||
-            String(r.Unit || "").toLowerCase().includes(q)
-          )
-        : state.masterItem;
-
-      const body = document.getElementById("masterBody");
-      if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="3" class="empty">Item tidak ditemukan</td></tr>';
-        return;
-      }
-      body.innerHTML = rows.slice(0, 200).map((r, i) => `
-        <tr><td>${i + 1}</td><td>${esc(r.Item)}</td><td>${esc(r.Unit)}</td></tr>
-      `).join("");
+    function openSelisihModal() {
+      importedRows = [];
+      document.getElementById("excelPreviewWrap").style.display = "none";
+      document.getElementById("excelSummary").textContent = "Belum ada file diimport";
+      document.getElementById("masterLookupList").innerHTML =
+        state.masterItem.slice(0, 2000).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
+      document.getElementById("sMsg").textContent = "";
+      document.getElementById("selisihModal").classList.add("open");
     }
 
-    function renderLogs() {
-      document.getElementById("selisihBody").innerHTML = state.selisih.length
-        ? state.selisih.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Kode_Item)}</td></tr>`).join("")
-        : '<tr><td colspan="6" class="empty">Belum ada data selisih</td></tr>';
-
-      document.getElementById("temuanBody").innerHTML = state.temuan.length
-        ? state.temuan.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
-        : '<tr><td colspan="7" class="empty">Belum ada data temuan</td></tr>';
-
-      document.getElementById("iaBody").innerHTML = state.iaOdoo.length
-        ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
-        : '<tr><td colspan="6" class="empty">Belum ada data IA Odoo</td></tr>';
+    function closeSelisihModal() {
+      document.getElementById("selisihModal").classList.remove("open");
     }
 
-    function populateMasterDatalist() {
-      const dl = document.getElementById("masterItemList");
-      dl.innerHTML = state.masterItem.slice(0, 1500).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
-    }
+    function handleExcelImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const wb = XLSX.read(evt.target.result, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(ws, { defval: "" });
+        const gudang = document.getElementById("sGudang").value;
+        const ketDefault = document.getElementById("sKet").value.trim();
 
-    function openInputModal() {
-      populateMasterDatalist();
-      document.getElementById("inputMsg").textContent = "";
-      document.getElementById("inputModal").classList.add("open");
-    }
+        importedRows = json.map(row => {
+          const kode = String(row.Kode_Item || row.kode_item || row.Kode || row.kode || "").trim();
+          const prod = String(row.Product || row.product || row.Item || row.Nama_Barang || "").trim();
+          const selisih = Number(row.Selisih ?? row.selisih ?? 0);
+          const ket = String(row.Keterangan || row.keterangan || row.Reason || ketDefault || "").trim();
+          return {
+            Tanggal: String(row.Tanggal || new Date().toISOString().slice(0, 10)),
+            Gudang: String(row.Gudang || gudang).trim(),
+            Kode_Item: kode || splitCodeAndName(prod).kode,
+            Product: prod,
+            Selisih: Number.isNaN(selisih) ? 0 : selisih,
+            Status: String(row.Status || "Open").trim(),
+            Keterangan: ket
+          };
+        }).filter(r => r.Product || r.Kode_Item);
 
-    function closeInputModal() {
-      document.getElementById("inputModal").classList.remove("open");
-    }
-
-    function toggleInputFields() {
-      const isSelisih = document.getElementById("inType").value === "selisih";
-      document.getElementById("fieldsSelisih").style.display = isSelisih ? "block" : "none";
-      document.getElementById("fieldsTemuan").style.display = isSelisih ? "none" : "block";
-    }
-
-    async function saveInputModal() {
-      const msg = document.getElementById("inputMsg");
-      const btn = document.getElementById("btnSaveInput");
-      const pin = document.getElementById("inPin").value.trim();
-      const type = document.getElementById("inType").value;
-
-      if (!pin) {
-        msg.textContent = "PIN tim wajib diisi.";
-        return;
-      }
-
-      const payload = {
-        type,
-        pin,
-        Tanggal: new Date().toISOString().slice(0, 10),
-        Gudang: document.getElementById("inGudang").value,
-        Status: document.getElementById("inStatus").value
+        document.getElementById("excelSummary").textContent = `${importedRows.length} baris siap diimport`;
+        const wrap = document.getElementById("excelPreviewWrap");
+        const body = document.getElementById("excelPreviewBody");
+        if (importedRows.length) {
+          wrap.style.display = "block";
+          body.innerHTML = importedRows.slice(0, 30).map(r =>
+            `<tr><td>${esc(r.Kode_Item)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
+          ).join("");
+        }
       };
+      reader.readAsArrayBuffer(file);
+    }
 
-      if (type === "selisih") {
-        payload.Product = document.getElementById("inProduct").value.trim();
-        payload.Kode_Item = document.getElementById("inKode").value.trim();
-        payload.Selisih = document.getElementById("inSelisih").value;
-        if (!payload.Product) { msg.textContent = "Item / Produk wajib diisi."; return; }
-      } else {
-        payload.Kategori = document.getElementById("inKategori").value.trim();
-        payload.Risk_Rating = document.getElementById("inRisk").value;
-        payload.PIC_IC = document.getElementById("inPic").value.trim();
-        payload.Keterangan = document.getElementById("inKet").value.trim();
-        if (!payload.Keterangan) { msg.textContent = "Keterangan temuan wajib diisi."; return; }
+    async function saveSelisihBatch() {
+      const msg = document.getElementById("sMsg");
+      const btn = document.getElementById("btnSaveSelisih");
+      const pin = document.getElementById("sPin").value.trim();
+      const gudang = document.getElementById("sGudang").value;
+      const ket = document.getElementById("sKet").value.trim();
+      const selisihVal = document.getElementById("sSelisih").value;
+
+      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
+
+      const rows = [...importedRows];
+      if (resolvedItem.product || selisihVal !== "") {
+        rows.push({
+          Tanggal: new Date().toISOString().slice(0, 10),
+          Gudang: gudang,
+          Kode_Item: resolvedItem.kode,
+          Product: resolvedItem.product,
+          Selisih: Number(selisihVal || 0),
+          Status: "Open",
+          Keterangan: ket
+        });
       }
+
+      if (!rows.length) { msg.textContent = "Pilih item atau import Excel terlebih dahulu."; return; }
 
       btn.disabled = true;
-      msg.textContent = "Mengirim ke Google Sheets...";
+      msg.textContent = `Menyimpan ${rows.length} baris ke Google Sheets...`;
 
       try {
         await fetch(apiUrl, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ type: "batch_selisih", pin, Gudang: gudang, Keterangan: ket, rows })
         });
-        msg.textContent = "Terkirim. Memperbarui data...";
+        msg.textContent = "Tersimpan. Memperbarui data...";
         setTimeout(async () => {
           await loadData();
           btn.disabled = false;
-          closeInputModal();
-        }, 1500);
+          closeSelisihModal();
+        }, 1600);
       } catch (err) {
         btn.disabled = false;
-        msg.textContent = "Gagal mengirim: " + err.message;
+        msg.textContent = "Gagal menyimpan: " + err.message;
       }
+    }
+
+    function updateKPIs() {
+      document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
+      document.getElementById("kpiSelisih").textContent = state.selisih.length.toLocaleString("id-ID");
+      const openCount = state.temuan.filter(r => !/(^|\s)(close|closed|selesai|done)(\s|$)/i.test(String(r.Status || ""))).length;
+      document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
+      const vals = state.totalOpname.map(r => parseFloat(String(r.Akurasi ?? "").replace(",", "."))).filter(n => !Number.isNaN(n));
+      document.getElementById("kpiIraText").textContent = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) + "%" : "—";
+    }
+
+    function renderMasterTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const rows = q ? state.masterItem.filter(r => String(r.Item || "").toLowerCase().includes(q) || String(r.Unit || "").toLowerCase().includes(q)) : state.masterItem;
+      document.getElementById("masterBody").innerHTML = rows.length
+        ? rows.slice(0, 200).map((r, i) => `<tr><td>${i+1}</td><td>${esc(r.Item)}</td><td>${esc(r.Unit)}</td></tr>`).join("")
+        : '<tr><td colspan="3" class="empty">Item tidak ditemukan</td></tr>';
+    }
+
+    function renderLogs() {
+      document.getElementById("selisihBody").innerHTML = state.selisih.length
+        ? state.selisih.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Kode_Item)}</td><td>${esc(r.Keterangan || "")}</td></tr>`).join("")
+        : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>';
+
+      document.getElementById("temuanBody").innerHTML = state.temuan.length
+        ? state.temuan.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>';
+
+      document.getElementById("iaBody").innerHTML = state.iaOdoo.length
+        ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
+        : '<tr><td colspan="6" class="empty">Belum ada data</td></tr>';
     }
 
     async function loadData() {
       const status = document.getElementById("statusLine");
-      status.textContent = "Memuat data dari server...";
+      status.textContent = "Memuat data...";
       try {
         const res = await fetch(apiUrl, { cache: "no-store" });
         const data = await res.json();
