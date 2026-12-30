@@ -35,7 +35,6 @@
       padding: 20px 24px 48px;
     }
 
-    /* Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -44,11 +43,7 @@
       flex-wrap: wrap;
       margin-bottom: 24px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .menu-btn {
       width: 42px;
       height: 42px;
@@ -63,11 +58,7 @@
       justify-content: center;
     }
     .menu-btn:hover { background: var(--surface-hover); }
-    .brand-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
+    .brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
     .brand-sub {
       font-size: 12px;
       font-weight: 600;
@@ -75,11 +66,7 @@
       color: var(--teal);
       margin-top: 2px;
     }
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn {
       padding: 9px 16px;
       border-radius: 8px;
@@ -91,13 +78,10 @@
       cursor: pointer;
     }
     .btn:hover { background: var(--surface-hover); }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #06201d; }
 
-    /* Drawer Menu */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -147,7 +131,6 @@
       font-weight: 600;
     }
 
-    /* KPI Row */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -159,7 +142,6 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
-      transition: border-color 0.15s ease;
     }
     .card.clickable { cursor: pointer; }
     .card.clickable:hover { border-color: #475569; }
@@ -171,16 +153,8 @@
       color: var(--muted);
       margin-bottom: 10px;
     }
-    .kpi-value {
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 8px;
-    }
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .kpi-value { font-size: 32px; font-weight: 700; line-height: 1.1; margin-bottom: 8px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -194,24 +168,9 @@
     .badge-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
     .badge-muted { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
 
-    /* Donut Chart Card */
-    .chart-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .donut-wrap {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      flex-shrink: 0;
-    }
-    .donut-wrap svg {
-      width: 92px;
-      height: 92px;
-      transform: rotate(-90deg);
-    }
+    .chart-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .donut-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+    .donut-wrap svg { width: 92px; height: 92px; transform: rotate(-90deg); }
     .donut-text {
       position: absolute;
       inset: 0;
@@ -222,35 +181,28 @@
       font-weight: 700;
     }
 
-    /* Search & Table */
-    .search-box {
+    .search-box, .field {
       width: 100%;
-      padding: 13px 16px;
+      padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #111827;
       color: var(--text);
       font-size: 14px;
-      margin-bottom: 16px;
       outline: none;
     }
-    .search-box:focus { border-color: var(--teal); }
+    .search-box { margin-bottom: 16px; }
+    .field { margin: 6px 0 12px; }
+    .search-box:focus, .field:focus { border-color: var(--teal); }
+
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-    th, td {
-      padding: 12px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
     th {
       color: var(--muted);
       font-weight: 600;
@@ -260,29 +212,40 @@
       background: rgba(15, 23, 42, 0.45);
     }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 28px;
-    }
-    .status-line {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 12px;
-    }
+    .empty { text-align: center; color: var(--muted); padding: 28px; }
+    .status-line { font-size: 12px; color: var(--muted); margin-top: 12px; }
     .view { display: none; }
     .view.active { display: block; }
 
-    @media (max-width: 980px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
     }
-    @media (max-width: 560px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
-    @media print {
-      .actions, .menu-btn, .drawer, .drawer-backdrop { display: none !important; }
-    }
+    .modal-label { font-size: 12px; color: var(--muted); display: block; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+    .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
+
+    @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    @media print { .actions, .menu-btn, .drawer, .drawer-backdrop, .modal-backdrop { display: none !important; } }
   </style>
 </head>
 <body>
@@ -290,7 +253,7 @@
   <nav class="drawer" id="drawer">
     <div class="drawer-title">Navigasi</div>
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
-    <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname & Selisih</button>
+    <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname &amp; Selisih</button>
     <button class="nav-item" data-view="temuan" onclick="switchView('temuan')">Temuan Audit</button>
     <button class="nav-item" data-view="ia" onclick="switchView('ia')">Monitoring IA Odoo</button>
   </nav>
@@ -305,12 +268,12 @@
         </div>
       </div>
       <div class="actions">
+        <button class="btn btn-teal" onclick="openInputModal()">Input Data</button>
         <button class="btn" id="btnApi" onclick="changeApiUrl()">Ganti URL API</button>
         <button class="btn btn-primary" onclick="loadData()">Refresh Data</button>
       </div>
     </header>
 
-    <!-- VIEW: DASHBOARD -->
     <section id="view-dashboard" class="view active">
       <div class="kpi-grid">
         <div class="card">
@@ -334,7 +297,7 @@
         <div class="card chart-card">
           <div>
             <div class="kpi-label">Persentase IRA</div>
-            <div class="kpi-sub" id="kpiIraDesc">Target World-Class ≥ 98%</div>
+            <div class="kpi-sub">Target World-Class ≥ 98%</div>
           </div>
           <div class="donut-wrap">
             <svg viewBox="0 0 100 100">
@@ -368,18 +331,12 @@
       <div class="status-line" id="statusLine">Siap</div>
     </section>
 
-    <!-- VIEW: LOG SELISIH -->
     <section id="view-selisih" class="view">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Tanggal</th>
-              <th>Gudang</th>
-              <th>Product</th>
-              <th>Selisih</th>
-              <th>Status</th>
-              <th>Kode Item</th>
+              <th>Tanggal</th><th>Gudang</th><th>Product</th><th>Selisih</th><th>Status</th><th>Kode Item</th>
             </tr>
           </thead>
           <tbody id="selisihBody"></tbody>
@@ -387,19 +344,12 @@
       </div>
     </section>
 
-    <!-- VIEW: TEMUAN -->
     <section id="view-temuan" class="view">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Tanggal</th>
-              <th>Gudang</th>
-              <th>Kategori</th>
-              <th>Risk Rating</th>
-              <th>Status</th>
-              <th>PIC IC</th>
-              <th>Keterangan</th>
+              <th>Tanggal</th><th>Gudang</th><th>Kategori</th><th>Risk Rating</th><th>Status</th><th>PIC IC</th><th>Keterangan</th>
             </tr>
           </thead>
           <tbody id="temuanBody"></tbody>
@@ -407,18 +357,12 @@
       </div>
     </section>
 
-    <!-- VIEW: IA ODOO -->
     <section id="view-ia" class="view">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Periode</th>
-              <th>Gudang</th>
-              <th>No PI</th>
-              <th>PIC IC</th>
-              <th>Reason IA</th>
-              <th>Status</th>
+              <th>Periode</th><th>Gudang</th><th>No PI</th><th>PIC IC</th><th>Reason IA</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="iaBody"></tbody>
@@ -427,15 +371,87 @@
     </section>
   </div>
 
+  <!-- MODAL INPUT LAPANGAN -->
+  <div class="modal-backdrop" id="inputModal">
+    <div class="modal">
+      <h3 style="margin-bottom: 12px;">Input Lapangan IC</h3>
+
+      <label class="modal-label">Jenis Input</label>
+      <select id="inType" class="field" onchange="toggleInputFields()">
+        <option value="selisih">Selisih / Item Hasil Opname (LOG_SELISIH)</option>
+        <option value="temuan">Temuan Audit (LOG_TEMUAN)</option>
+      </select>
+
+      <label class="modal-label">Gudang</label>
+      <select id="inGudang" class="field">
+        <option value="PROD/Ecer 01">PROD/Ecer 01</option>
+        <option value="SPBB/Stock">SPBB/Stock</option>
+        <option value="SPBB/Retur 02">SPBB/Retur 02</option>
+        <option value="FG/Retur 03">FG/Retur 03</option>
+        <option value="FG/Ecer 04">FG/Ecer 04</option>
+        <option value="FG/Titip 05">FG/Titip 05</option>
+        <option value="FG/Retur Pending 06">FG/Retur Pending 06</option>
+        <option value="FG/Retur Service 08">FG/Retur Service 08</option>
+        <option value="FG/DUS 09">FG/DUS 09</option>
+        <option value="MKTPC/Stock">MKTPC/Stock</option>
+      </select>
+
+      <div id="fieldsSelisih">
+        <label class="modal-label">Item / Produk (Master Item)</label>
+        <input id="inProduct" list="masterItemList" class="field" placeholder="Ketik/pilih item master..." />
+        <datalist id="masterItemList"></datalist>
+
+        <label class="modal-label">Kode Item (opsional)</label>
+        <input id="inKode" class="field" placeholder="Contoh: 2100.00959" />
+
+        <label class="modal-label">Selisih (Fisik - Sistem / minus atau plus)</label>
+        <input id="inSelisih" type="number" step="any" class="field" placeholder="Contoh: -99 atau 81" />
+      </div>
+
+      <div id="fieldsTemuan" style="display: none;">
+        <label class="modal-label">Kategori</label>
+        <input id="inKategori" class="field" placeholder="Contoh: Grouping, Salah Import, Selisih" />
+
+        <label class="modal-label">Risk Rating</label>
+        <select id="inRisk" class="field">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+
+        <label class="modal-label">PIC IC</label>
+        <input id="inPic" class="field" placeholder="Nama PIC IC" />
+
+        <label class="modal-label">Keterangan</label>
+        <input id="inKet" class="field" placeholder="Detail temuan / No BA / No DO" />
+      </div>
+
+      <label class="modal-label">Status</label>
+      <select id="inStatus" class="field">
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Close">Close</option>
+      </select>
+
+      <label class="modal-label">PIN Tim IC</label>
+      <input id="inPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+
+      <div class="modal-msg" id="inputMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeInputModal()">Batal</button>
+        <button class="btn btn-primary" id="btnSaveInput" onclick="saveInputModal()">Simpan ke Sheets</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwy6As8wIbwJTYzJyLejFH2CEjj09wtfKQEprZNPimmqKQC7qWf-vG9A4OuHu2MbcZH/exec";
     const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
     let apiUrl = localStorage.getItem("ic_api_url") || DEFAULT_API;
     let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [] };
 
-    if (!isAdmin) {
-      document.getElementById("btnApi").style.display = "none";
-    }
+    if (!isAdmin) document.getElementById("btnApi").style.display = "none";
 
     function toggleDrawer(open) {
       document.getElementById("drawer").classList.toggle("open", open);
@@ -445,9 +461,7 @@
     function switchView(view) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + view).classList.add("active");
-      document.querySelectorAll(".nav-item").forEach(b => {
-        b.classList.toggle("active", b.dataset.view === view);
-      });
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
       toggleDrawer(false);
     }
 
@@ -482,10 +496,8 @@
     }
 
     function updateKPIs() {
-      // Total Item
       document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
 
-      // Temuan Open / Belum Close / In Progress
       const openCount = state.temuan.filter(r => {
         const st = String(r.Status || "").toLowerCase().trim();
         if (!st) return true;
@@ -493,18 +505,16 @@
       }).length;
       document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
 
-      // IRA Calculation
       const validIra = state.totalOpname
         .map(r => parsePercent(r.Akurasi))
         .filter(n => n !== null && n >= 0 && n <= 100);
 
-      let ira = 0;
       const ring = document.getElementById("iraRing");
       const badge = document.getElementById("kpiIraBadge");
       const circumference = 251.2;
 
       if (validIra.length > 0) {
-        ira = validIra.reduce((a, b) => a + b, 0) / validIra.length;
+        const ira = validIra.reduce((a, b) => a + b, 0) / validIra.length;
         const tier = getIraTier(ira);
         document.getElementById("kpiIraText").textContent = ira.toFixed(1) + "%";
         document.getElementById("iraRingText").textContent = Math.round(ira) + "%";
@@ -537,29 +547,97 @@
         return;
       }
       body.innerHTML = rows.slice(0, 200).map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${esc(r.Item)}</td>
-          <td>${esc(r.Unit)}</td>
-        </tr>
+        <tr><td>${i + 1}</td><td>${esc(r.Item)}</td><td>${esc(r.Unit)}</td></tr>
       `).join("");
     }
 
     function renderLogs() {
-      const sBody = document.getElementById("selisihBody");
-      sBody.innerHTML = state.selisih.length
+      document.getElementById("selisihBody").innerHTML = state.selisih.length
         ? state.selisih.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Status)}</td><td>${esc(r.Kode_Item)}</td></tr>`).join("")
         : '<tr><td colspan="6" class="empty">Belum ada data selisih</td></tr>';
 
-      const tBody = document.getElementById("temuanBody");
-      tBody.innerHTML = state.temuan.length
+      document.getElementById("temuanBody").innerHTML = state.temuan.length
         ? state.temuan.map(r => `<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : '<tr><td colspan="7" class="empty">Belum ada data temuan</td></tr>';
 
-      const iBody = document.getElementById("iaBody");
-      iBody.innerHTML = state.iaOdoo.length
+      document.getElementById("iaBody").innerHTML = state.iaOdoo.length
         ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
         : '<tr><td colspan="6" class="empty">Belum ada data IA Odoo</td></tr>';
+    }
+
+    function populateMasterDatalist() {
+      const dl = document.getElementById("masterItemList");
+      dl.innerHTML = state.masterItem.slice(0, 1500).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
+    }
+
+    function openInputModal() {
+      populateMasterDatalist();
+      document.getElementById("inputMsg").textContent = "";
+      document.getElementById("inputModal").classList.add("open");
+    }
+
+    function closeInputModal() {
+      document.getElementById("inputModal").classList.remove("open");
+    }
+
+    function toggleInputFields() {
+      const isSelisih = document.getElementById("inType").value === "selisih";
+      document.getElementById("fieldsSelisih").style.display = isSelisih ? "block" : "none";
+      document.getElementById("fieldsTemuan").style.display = isSelisih ? "none" : "block";
+    }
+
+    async function saveInputModal() {
+      const msg = document.getElementById("inputMsg");
+      const btn = document.getElementById("btnSaveInput");
+      const pin = document.getElementById("inPin").value.trim();
+      const type = document.getElementById("inType").value;
+
+      if (!pin) {
+        msg.textContent = "PIN tim wajib diisi.";
+        return;
+      }
+
+      const payload = {
+        type,
+        pin,
+        Tanggal: new Date().toISOString().slice(0, 10),
+        Gudang: document.getElementById("inGudang").value,
+        Status: document.getElementById("inStatus").value
+      };
+
+      if (type === "selisih") {
+        payload.Product = document.getElementById("inProduct").value.trim();
+        payload.Kode_Item = document.getElementById("inKode").value.trim();
+        payload.Selisih = document.getElementById("inSelisih").value;
+        if (!payload.Product) { msg.textContent = "Item / Produk wajib diisi."; return; }
+      } else {
+        payload.Kategori = document.getElementById("inKategori").value.trim();
+        payload.Risk_Rating = document.getElementById("inRisk").value;
+        payload.PIC_IC = document.getElementById("inPic").value.trim();
+        payload.Keterangan = document.getElementById("inKet").value.trim();
+        if (!payload.Keterangan) { msg.textContent = "Keterangan temuan wajib diisi."; return; }
+      }
+
+      btn.disabled = true;
+      msg.textContent = "Mengirim ke Google Sheets...";
+
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        msg.textContent = "Terkirim. Memperbarui data...";
+        setTimeout(async () => {
+          await loadData();
+          btn.disabled = false;
+          closeInputModal();
+        }, 1500);
+      } catch (err) {
+        btn.disabled = false;
+        msg.textContent = "Gagal mengirim: " + err.message;
+      }
     }
 
     async function loadData() {
