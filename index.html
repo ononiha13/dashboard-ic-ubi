@@ -469,7 +469,7 @@
         await postToApi({ type: "batch_selisih", pin, Gudang: gudang, Tanggal: todayISO(), Keterangan: ket, rows });
         msg.textContent = "Terkirim. Refresh data...";
         setTimeout(() => { closeModal("selisihModal"); loadData(); }, 1000);
-      } catch (e) { msg.textContent = "Gagal: " + e.message; } finally { btn.disabled = false; }
+      } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
     }
 
     async function saveTemuan() {
@@ -485,7 +485,7 @@
         });
         msg.textContent = "Terkirim. Refresh data...";
         setTimeout(() => { closeModal("temuanModal"); loadData(); }, 1000);
-      } catch (e) { msg.textContent = "Gagal: " + e.message; } finally { btn.disabled = false; }
+      } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
     }
 
     async function saveIaOdoo() {
@@ -500,7 +500,7 @@
         });
         msg.textContent = "Terkirim. Refresh data...";
         setTimeout(() => { closeModal("iaModal"); loadData(); }, 1000);
-      } catch (e) { msg.textContent = "Gagal: " + e.message; } finally { btn.disabled = false; }
+      } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
     }
 
     function renderMasterTable() {
@@ -534,7 +534,9 @@
       document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
       document.getElementById("kpiSelisih").textContent = state.selisih.length.toLocaleString("id-ID");
 
-      const validAkurasi = state.totalOpname.map(r => Number(String(r.Akurasi ?? "").replace("%", "").replace(",", "."))).filter(n => !Number.isNaN(n) && n > 0);
+      const validAkurasi = state.totalOpname
+        .map(r => Number(String(r.Akurasi ?? "").replace("%", "").replace(",", ".").trim()))
+        .filter(n => !Number.isNaN(n) && n > 0);
       if (validAkurasi.length) {
         const avg = validAkurasi.reduce((a, b) => a + b, 0) / validAkurasi.length;
         document.getElementById("kpiIraText").textContent = (avg <= 1 ? avg * 100 : avg).toFixed(1) + "%";
