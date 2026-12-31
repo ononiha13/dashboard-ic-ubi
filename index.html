@@ -478,10 +478,11 @@
       }
       if (chip) {
         chip.style.display = "inline-flex";
-        if (nameEl) nameEl.textContent = user || "User";
+        const isAdminUser = role === "admin" || user.toLowerCase() === "admin";
+        if (nameEl) nameEl.textContent = isAdminUser ? "Admin" : (user || "User");
         if (roleEl) {
-          roleEl.textContent = role === "admin" ? "ADMIN" : "VIEWER";
-          roleEl.classList.toggle("admin", role === "admin");
+          roleEl.textContent = isAdminUser ? "Pontianus" : "VIEWER";
+          roleEl.classList.toggle("admin", isAdminUser);
         }
       }
       if (logoutBtn) logoutBtn.style.display = "inline-flex";
@@ -923,7 +924,7 @@
       const tp = document.getElementById("temuanPeriodeFilter").value;
       const tg = document.getElementById("temuanGudangFilter").value;
       const tq = (document.getElementById("temuanSearch").value || "").toLowerCase().trim();
-      const tRows = (state.temuan || []).filter(r => (!tp || getRowMonthKey(r) === tp) && (!tg || r.Gudang === tg) && (!tq || JSON.stringify(r).toLowerCase().includes(sq)));
+      const tRows = (state.temuan || []).filter(r => (!tp || getRowMonthKey(r) === tp) && (!tg || r.Gudang === tg) && (!tq || JSON.stringify(r).toLowerCase().includes(tq)));
       document.getElementById("temuanBody").innerHTML = tRows.length
         ? tRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="8" class="empty">Tidak ada data</td></tr>`;
