@@ -29,6 +29,12 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-teal { background: var(--teal); border-color: var(--teal); color: #06201d; }
 
+    .user-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(15,23,42,.7); border: 1px solid var(--border); font-size: 12.5px; color: var(--text); }
+    .user-role { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; background: rgba(20,184,166,.18); color: var(--teal); }
+    .user-role.admin { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .btn-logout { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; border: 1px solid rgba(239,68,68,.45); background: rgba(239,68,68,.12); color: #fecaca; cursor: pointer; transition: .15s ease; }
+    .btn-logout:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 40; }
     .drawer-backdrop.open { display: block; }
     .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: #0b1220; border-right: 1px solid var(--border); padding: 20px 14px; transform: translateX(-100%); transition: transform .2s ease; z-index: 50; }
@@ -88,7 +94,7 @@
   </nav>
 
   <div class="container">
-    <he<header class="topbar">
+    <header class="topbar">
       <div class="brand">
         <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
         <img src="./logo-ic.png.jpeg" alt="Logo IC UBI" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
@@ -102,8 +108,20 @@
         <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
         <button class="btn btn-teal" id="btnInputTemuan" style="display:none;" onclick="openTemuanModal()">Input Temuan</button>
         <button class="btn btn-teal" id="btnInputIa" style="display:none;" onclick="openIaModal()">Input IA</button>
-        <button class="btn" id="btnApi" onclick="changeApiUrl()">Ganti URL API</button>
+        <button class="btn" id="btnApi" style="display:none;" onclick="changeApiUrl()">Ganti URL API</button>
         <button class="btn btn-primary" onclick="loadData()">Refresh Data</button>
+        <div class="user-chip" id="userChip" style="display:none;">
+          <span id="userChipName">-</span>
+          <span class="user-role" id="userChipRole">VIEWER</span>
+        </div>
+        <button class="btn-logout" id="btnLogout" style="display:none;" onclick="icLogout()" title="Keluar dari sesi">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Logout</span>
+        </button>
       </div>
     </header>
 
@@ -203,7 +221,7 @@
     </section>
   </div>
 
-  <!-- MODAL INPUT JADWAL (HANYA PERIODE, TANGGAL, GUDANG, PIC) -->
+  <!-- MODAL INPUT JADWAL -->
   <div class="modal-backdrop" id="jadwalModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Jadwal Opname</h3>
@@ -392,6 +410,22 @@
     </div>
   </div>
 
+  <!-- MODAL LOGIN PORTAL IC -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal" style="max-width:420px;">
+      <h3 style="margin-bottom:6px;">Login Portal IC</h3>
+      <div class="modal-label" style="margin-bottom:14px;">Masuk menggunakan User ID &amp; Password tim.</div>
+      <label class="modal-label">User ID</label>
+      <input id="authUser" class="field" placeholder="Contoh: Admin" autocomplete="username" />
+      <label class="modal-label">Password</label>
+      <input id="authPass" type="password" class="field" placeholder="Masukkan password" autocomplete="current-password" />
+      <div class="modal-msg" id="authMsg" style="color:#fca5a5;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" style="width:100%;" id="btnLoginSubmit" onclick="submitIcLogin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyJcvnwBtLa3TfoZcJsBDvrAq0gNTGQx7AndkSLwNaVFH17-VkXywVdej7M-mljMMMO/exec";
     const GUDANG_LIST = [
@@ -406,7 +440,6 @@
       { value: "07", label: "Juli" }, { value: "08", label: "Agustus" }, { value: "09", label: "September" },
       { value: "10", label: "Oktober" }, { value: "11", label: "November" }, { value: "12", label: "Desember" }
     ];
-    const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
     try {
       Object.keys(localStorage).forEach(k => {
         if (/api|url|endpoint|script/i.test(k)) localStorage.removeItem(k);
@@ -420,13 +453,95 @@
     let manualSelisih = null;
     const charts = {};
 
-    const btnApiEl = document.getElementById("btnApi");
-if (!isAdmin && btnApiEl) btnApiEl.style.display = "none";
-document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a" && btnApiEl) {
-    btnApiEl.style.display = btnApiEl.style.display === "none" ? "inline-block" : "none";
-  }
-});
+    function getAuthRole() {
+      return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase();
+    }
+    function getAuthToken() {
+      return localStorage.getItem("IC_AUTH_TOKEN") || "";
+    }
+
+    function syncUserBadge() {
+      const chip = document.getElementById("userChip");
+      const nameEl = document.getElementById("userChipName");
+      const roleEl = document.getElementById("userChipRole");
+      const logoutBtn = document.getElementById("btnLogout");
+      const apiBtn = document.getElementById("btnApi");
+      const token = getAuthToken();
+      const user = localStorage.getItem("IC_AUTH_USER") || "";
+      const role = getAuthRole();
+
+      if (!token) {
+        if (chip) chip.style.display = "none";
+        if (logoutBtn) logoutBtn.style.display = "none";
+        if (apiBtn) apiBtn.style.display = "none";
+        return;
+      }
+      if (chip) {
+        chip.style.display = "inline-flex";
+        if (nameEl) nameEl.textContent = user || "User";
+        if (roleEl) {
+          roleEl.textContent = role === "admin" ? "ADMIN" : "VIEWER";
+          roleEl.classList.toggle("admin", role === "admin");
+        }
+      }
+      if (logoutBtn) logoutBtn.style.display = "inline-flex";
+      if (apiBtn) apiBtn.style.display = role === "admin" ? "inline-block" : "none";
+    }
+
+    function openAuthModal() {
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    window.icLogout = function () {
+      if (!confirm("Yakin mau logout dari Portal IC?")) return;
+      try {
+        ["IC_AUTH_TOKEN", "IC_AUTH_USER", "IC_AUTH_ROLE"].forEach(k => localStorage.removeItem(k));
+        sessionStorage.clear();
+      } catch (_) {}
+      location.reload();
+    };
+
+    async function submitIcLogin() {
+      const userId = document.getElementById("authUser").value.trim();
+      const password = document.getElementById("authPass").value.trim();
+      const msg = document.getElementById("authMsg");
+      const btn = document.getElementById("btnLoginSubmit");
+      if (!userId || !password) { msg.textContent = "Isi User ID dan Password."; return; }
+      btn.disabled = true;
+      msg.textContent = "Memverifikasi...";
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", userId, password })
+        });
+        const data = await res.json();
+        if (!data || !data.ok || !data.token) {
+          msg.textContent = data && data.error ? data.error : "User ID atau password tidak valid";
+          return;
+        }
+        localStorage.setItem("IC_AUTH_TOKEN", data.token);
+        localStorage.setItem("IC_AUTH_USER", data.userId || userId);
+        localStorage.setItem("IC_AUTH_ROLE", (data.role || "viewer").toLowerCase());
+        closeModal("authModal");
+        syncUserBadge();
+        await loadData();
+      } catch (err) {
+        msg.textContent = "Gagal terhubung ke server: " + (err && err.message ? err.message : err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
+        const btnApiEl = document.getElementById("btnApi");
+        if (btnApiEl && getAuthRole() === "admin") {
+          btnApiEl.style.display = btnApiEl.style.display === "none" ? "inline-block" : "none";
+        }
+      }
+    });
 
     function initGudangSelects() {
       const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
@@ -552,6 +667,40 @@ document.addEventListener("keydown", (e) => {
       document.getElementById("jadwalModal").classList.add("open");
     }
 
+    function openSelisihModal() {
+      importedRows = [];
+      resolvedItem = { kode: "", product: "" };
+      manualSelisih = null;
+      document.getElementById("sLookup").value = "";
+      document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
+      document.getElementById("sSistem").value = "";
+      document.getElementById("sFisik").value = "";
+      document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
+      document.getElementById("sKet").value = "";
+      document.getElementById("sPin").value = "";
+      document.getElementById("sMsg").textContent = "";
+      document.getElementById("excelSummary").textContent = "Belum ada file diimport";
+      document.getElementById("excelPreviewWrap").style.display = "none";
+      document.getElementById("excelPreviewBody").innerHTML = "";
+      document.getElementById("selisihModal").classList.add("open");
+    }
+
+    function openTemuanModal() {
+      document.getElementById("tKronologi").value = "";
+      document.getElementById("tKet").value = "";
+      document.getElementById("tPin").value = "";
+      document.getElementById("tMsg").textContent = "";
+      document.getElementById("temuanModal").classList.add("open");
+    }
+
+    function openIaModal() {
+      document.getElementById("iNoPi").value = "";
+      document.getElementById("iReason").value = "";
+      document.getElementById("iPin").value = "";
+      document.getElementById("iMsg").textContent = "";
+      document.getElementById("iaModal").classList.add("open");
+    }
+
     function resolveMasterLookup() {
       const rawInput = document.getElementById("sLookup").value.trim();
       const q = rawInput.toLowerCase();
@@ -562,474 +711,331 @@ document.addEventListener("keydown", (e) => {
     }
 
     function calcManualSelisih() {
-      const s = document.getElementById("sSistem").value, f = document.getElementById("sFisik").value;
-      if (s === "" && f === "") { manualSelisih = null; document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>"; return; }
-      manualSelisih = Number(f || 0) - Number(s || 0);
-      document.getElementById("sSelisihPreview").innerHTML = `Selisih (Fisik - Sistem): <b>${manualSelisih > 0 ? "+" : ""}${manualSelisih}</b>`;
-    }
-
-    function openSelisihModal() {
-      importedRows = []; manualSelisih = null; resolvedItem = { kode: "", product: "" };
-      document.getElementById("sPeriode").value = BULAN_LIST[new Date().getMonth()].label;
-      document.getElementById("sLookup").value = ""; document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
-      document.getElementById("sSistem").value = ""; document.getElementById("sFisik").value = "";
-      document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
-      document.getElementById("excelPreviewWrap").style.display = "none"; document.getElementById("excelSummary").textContent = "Belum ada file diimport";
-      document.getElementById("masterLookupList").innerHTML = state.masterItem.slice(0, 2000).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
-      document.getElementById("sMsg").textContent = ""; document.getElementById("selisihModal").classList.add("open");
-    }
-
-    function openTemuanModal() {
-      document.getElementById("tPeriode").value = BULAN_LIST[new Date().getMonth()].label;
-      document.getElementById("tKronologi").value = ""; document.getElementById("tKet").value = "";
-      document.getElementById("tPin").value = ""; document.getElementById("tMsg").textContent = "";
-      document.getElementById("temuanModal").classList.add("open");
-    }
-
-    function openIaModal() {
-      document.getElementById("iNoPi").value = ""; document.getElementById("iReason").value = "";
-      document.getElementById("iPin").value = ""; document.getElementById("iMsg").textContent = "";
-      document.getElementById("iaModal").classList.add("open");
-    }
-
-    function normalizeExcelRow_(row) {
-      const norm = {};
-      Object.keys(row || {}).forEach((k) => {
-        const key = String(k || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-        if (key) norm[key] = row[k];
-      });
-      return norm;
-    }
-    function pickExcel_(norm, keys) {
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        if (Object.prototype.hasOwnProperty.call(norm, k) && String(norm[k] ?? "").trim() !== "") return norm[k];
-      }
-      return "";
-    }
-
-    function handleExcelImport(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        try {
-          const wb = XLSX.read(evt.target.result, { type: "array" });
-          const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-          const periodeDefault = document.getElementById("sPeriode").value, gudangDefault = document.getElementById("sGudang").value, ketDefault = document.getElementById("sKet").value.trim();
-          importedRows = json.map((rawRow) => {
-            const row = normalizeExcelRow_(rawRow);
-            const kode = String(pickExcel_(row, ["kode_item", "kode", "sku"]) || "").trim();
-            const prodRaw = String(pickExcel_(row, ["product", "produk", "item", "nama_barang", "nama_produk"]) || "").trim();
-            const hasS = pickExcel_(row, ["stok_sistem", "sistem"]) !== "", hasF = pickExcel_(row, ["stok_fisik", "fisik"]) !== "";
-            const sistem = Number(String(pickExcel_(row, ["stok_sistem", "sistem"]) || 0).replace(",", "."));
-            const fisik = Number(String(pickExcel_(row, ["stok_fisik", "fisik"]) || 0).replace(",", "."));
-            const selRaw = pickExcel_(row, ["selisih"]);
-            const selisih = (hasS || hasF) ? (fisik - sistem) : Number(String(selRaw || 0).replace(",", "."));
-            const split = splitCodeAndName(prodRaw), finalKode = kode || split.kode;
-            const finalProd = prodRaw.startsWith("[") || !finalKode ? prodRaw : `[${finalKode}] ${prodRaw}`;
-            return {
-              Periode: String(pickExcel_(row, ["periode", "period", "bulan"]) || periodeDefault).trim(),
-              Tanggal: String(pickExcel_(row, ["tanggal", "date"]) || todayISO()).trim(),
-              Gudang: String(pickExcel_(row, ["gudang", "warehouse"]) || gudangDefault).trim(),
-              Kode_Item: finalKode, Product: finalProd,
-              Stok_Sistem: Number.isNaN(sistem) ? 0 : sistem, Stok_Fisik: Number.isNaN(fisik) ? 0 : fisik,
-              Selisih: Number.isNaN(selisih) ? 0 : selisih, Status: "Done",
-              Keterangan: String(pickExcel_(row, ["keterangan", "reason", "catatan"]) || ketDefault).trim()
-            };
-          }).filter((r) => r.Product || r.Kode_Item);
-          document.getElementById("excelSummary").textContent = `${importedRows.length} baris siap diimport`;
-          const wrap = document.getElementById("excelPreviewWrap");
-          if (importedRows.length) {
-            wrap.style.display = "block";
-            document.getElementById("excelPreviewBody").innerHTML = importedRows.slice(0, 30).map((r) =>
-              `<tr><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`
-            ).join("");
-          } else wrap.style.display = "none";
-        } catch (err) { document.getElementById("excelSummary").textContent = "Gagal baca file: " + (err && err.message ? err.message : err); }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    async function postToApi(payload) { await fetch(apiUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); }
-
-    async function saveJadwal() {
-      const msg = document.getElementById("jMsg"), btn = document.getElementById("btnSaveJadwal");
-      const pin = document.getElementById("jPin").value.trim();
-      const pics = Array.from(document.querySelectorAll('#jPicChecks input[type="checkbox"]:checked')).map(cb => cb.value);
-      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC."; return; }
-      btn.disabled = true; msg.textContent = "Menyimpan...";
-      try {
-        await postToApi({
-          type: "jadwal",
-          pin,
-          Periode: document.getElementById("jPeriode").value,
-          Rentang_Jadwal: document.getElementById("jRentang").value.trim(),
-          Gudang: document.getElementById("jGudang").value,
-          PIC_IC: pics.join(", "),
-          Tanggal_Mulai_Aktual: "",
-          Tanggal_Kirim_Excel: "",
-          Status_Gudang: "Stock Opname",
-          Keterangan: ""
-        });
-        msg.textContent = "Terkirim. Refresh data...";
-        setTimeout(() => { closeModal("jadwalModal"); loadData(); }, 1000);
-      } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); }
-      finally { btn.disabled = false; }
-    }
-
-    async function saveInlineJadwal(rowIndex, btnEl) {
-      const pin = document.getElementById("jadwalInlinePin").value.trim();
-      const stEl = document.getElementById("jadwalInlineStatus");
-      if (!pin) {
-        stEl.textContent = "Isi dulu PIN Tim IC di kolom kanan atas sebelum klik Simpan.";
-        document.getElementById("jadwalInlinePin").focus();
+      const s = document.getElementById("sSistem").value;
+      const f = document.getElementById("sFisik").value;
+      if (s === "" || f === "") {
+        manualSelisih = null;
+        document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
         return;
       }
-      const row = state.jadwal[rowIndex];
-      if (!row) return;
-      const mulai = document.getElementById(`jMulai_${rowIndex}`).value;
-      const kirim = document.getElementById(`jKirim_${rowIndex}`).value;
-      const status = document.getElementById(`jStatus_${rowIndex}`).value;
-      const ket = document.getElementById(`jKet_${rowIndex}`).value.trim();
+      manualSelisih = Number(f) - Number(s);
+      document.getElementById("sSelisihPreview").innerHTML = `Selisih (Fisik - Sistem): <b>${manualSelisih}</b>`;
+    }
 
-      btnEl.disabled = true;
-      btnEl.textContent = "...";
-      stEl.textContent = `Menyimpan update ${row.Gudang}...`;
-      try {
-        await postToApi({
-          type: "update_jadwal",
-          rowIndex,
-          pin,
-          Periode: row.Periode || formatRowPeriode(row),
-          Rentang_Jadwal: row.Rentang_Jadwal || "",
-          Gudang: row.Gudang || "",
-          PIC_IC: row.PIC_IC || "",
-          Tanggal_Mulai_Aktual: mulai,
-          Tanggal_Kirim_Excel: kirim,
-          Status_Gudang: status,
-          Keterangan: ket
-        });
-        row.Tanggal_Mulai_Aktual = mulai;
-        row.Tanggal_Kirim_Excel = kirim;
-        row.Status_Gudang = status;
-        row.Keterangan = ket;
-        stEl.textContent = `Update ${row.Gudang} terkirim.`;
-        setTimeout(() => loadData(), 1000);
-      } catch (e) {
-        stEl.textContent = "Gagal update: " + (e && e.message ? e.message : e);
-      } finally {
-        btnEl.disabled = false;
-        btnEl.textContent = "Simpan";
+    function handleExcelImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || typeof XLSX === "undefined") return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(ws, { defval: "" });
+        importedRows = json.map(r => {
+          const product = String(r.Product || r.product || r.Item || r.Nama || "").trim();
+          const sistem = Number(r.Sistem ?? r.Stok_Sistem ?? r.sistem ?? 0) || 0;
+          const fisik = Number(r.Fisik ?? r.Stok_Fisik ?? r.fisik ?? 0) || 0;
+          const selisih = fisik - sistem;
+          const ket = String(r.Keterangan || r.Reason || r.Ket || "").trim();
+          return { Product: product, Stok_Sistem: sistem, Stok_Fisik: fisik, Selisih: selisih, Keterangan: ket };
+        }).filter(r => r.Product);
+        document.getElementById("excelSummary").textContent = `${importedRows.length} baris siap diimport`;
+        const wrap = document.getElementById("excelPreviewWrap");
+        const body = document.getElementById("excelPreviewBody");
+        body.innerHTML = importedRows.slice(0, 30).map(r => `<tr><td>${esc(r.Product)}</td><td>${r.Stok_Sistem}</td><td>${r.Stok_Fisik}</td><td>${r.Selisih}</td><td>${esc(r.Keterangan)}</td></tr>`).join("");
+        wrap.style.display = importedRows.length ? "block" : "none";
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    async function postApi(payload) {
+      const body = Object.assign({ token: getAuthToken() }, payload);
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data && data.authExpired) {
+        ["IC_AUTH_TOKEN", "IC_AUTH_USER", "IC_AUTH_ROLE"].forEach(k => localStorage.removeItem(k));
+        syncUserBadge();
+        openAuthModal();
+      }
+      return data;
+    }
+
+    async function saveJadwal() {
+      const periode = document.getElementById("jPeriode").value;
+      const gudang = document.getElementById("jGudang").value;
+      const tanggal = document.getElementById("jRentang").value.trim();
+      const pics = Array.from(document.querySelectorAll('#jPicChecks input[type="checkbox"]:checked')).map(cb => cb.value).join(", ");
+      const pin = document.getElementById("jPin").value.trim();
+      const msg = document.getElementById("jMsg");
+      if (!tanggal || !pics || !pin) { msg.textContent = "Lengkapi Tanggal, PIC, dan PIN."; return; }
+      const data = await postApi({ type: "jadwal", Periode: periode, Gudang: gudang, Tanggal: tanggal, PIC: pics, pin });
+      if (data && data.ok) {
+        msg.textContent = "Tersimpan.";
+        setTimeout(() => { closeModal("jadwalModal"); loadData(); }, 600);
+      } else {
+        msg.textContent = (data && data.error) || "Gagal menyimpan.";
       }
     }
 
     async function saveSelisihBatch() {
-      const msg = document.getElementById("sMsg"), btn = document.getElementById("btnSaveSelisih"), pin = document.getElementById("sPin").value.trim(), periode = document.getElementById("sPeriode").value, gudang = document.getElementById("sGudang").value, ket = document.getElementById("sKet").value.trim();
-      resolveMasterLookup(); calcManualSelisih();
-      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      const rows = [...importedRows];
-      if (resolvedItem.product || manualSelisih !== null) {
-        rows.push({ Periode: periode, Tanggal: todayISO(), Gudang: gudang, Kode_Item: resolvedItem.kode, Product: resolvedItem.product || document.getElementById("sLookup").value.trim(), Stok_Sistem: Number(document.getElementById("sSistem").value || 0), Stok_Fisik: Number(document.getElementById("sFisik").value || 0), Selisih: manualSelisih ?? 0, Status: "Done", Keterangan: ket });
+      const periode = document.getElementById("sPeriode").value;
+      const gudang = document.getElementById("sGudang").value;
+      const pin = document.getElementById("sPin").value.trim();
+      const msg = document.getElementById("sMsg");
+      let rows = importedRows.slice();
+      if (!rows.length) {
+        const prod = resolvedItem.product || document.getElementById("sLookup").value.trim();
+        const sis = Number(document.getElementById("sSistem").value || 0);
+        const fis = Number(document.getElementById("sFisik").value || 0);
+        const ket = document.getElementById("sKet").value.trim();
+        if (!prod) { msg.textContent = "Pilih item atau import Excel."; return; }
+        rows = [{ Product: prod, Stok_Sistem: sis, Stok_Fisik: fis, Selisih: fis - sis, Keterangan: ket }];
       }
-      if (!rows.length) { msg.textContent = "Isi item/stok atau import Excel."; return; }
-      btn.disabled = true; msg.textContent = "Menyimpan...";
-      try { await postToApi({ type: "batch_selisih", pin, Periode: periode, Gudang: gudang, Tanggal: todayISO(), Keterangan: ket, rows }); msg.textContent = "Terkirim. Refresh data..."; setTimeout(() => { closeModal("selisihModal"); loadData(); }, 1000); }
-      catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
+      if (!pin) { msg.textContent = "Masukkan PIN tim."; return; }
+      const data = await postApi({ type: "selisih_batch", Periode: periode, Gudang: gudang, Tanggal: todayISO(), rows, pin });
+      if (data && data.ok) {
+        msg.textContent = "Tersimpan.";
+        setTimeout(() => { closeModal("selisihModal"); loadData(); }, 600);
+      } else {
+        msg.textContent = (data && data.error) || "Gagal menyimpan.";
+      }
     }
 
     async function saveTemuan() {
-      const msg = document.getElementById("tMsg"), btn = document.getElementById("btnSaveTemuan"), pin = document.getElementById("tPin").value.trim();
-      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      btn.disabled = true; msg.textContent = "Menyimpan...";
-      try { await postToApi({ type: "temuan", pin, Periode: document.getElementById("tPeriode").value, Tanggal: todayISO(), Gudang: document.getElementById("tGudang").value, Kategori: document.getElementById("tKategori").value, Kronologi: document.getElementById("tKronologi").value.trim(), Risk_Rating: document.getElementById("tRisk").value, Status: document.getElementById("tStatus").value, PIC_IC: document.getElementById("tPic").value, Keterangan: document.getElementById("tKet").value.trim() }); msg.textContent = "Terkirim. Refresh data..."; setTimeout(() => { closeModal("temuanModal"); loadData(); }, 1000); }
-      catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
+      const payload = {
+        type: "temuan",
+        Periode: document.getElementById("tPeriode").value,
+        Gudang: document.getElementById("tGudang").value,
+        Kategori: document.getElementById("tKategori").value,
+        Kronologi: document.getElementById("tKronologi").value.trim(),
+        Risk: document.getElementById("tRisk").value,
+        Status: document.getElementById("tStatus").value,
+        PIC: document.getElementById("tPic").value,
+        Keterangan: document.getElementById("tKet").value.trim(),
+        pin: document.getElementById("tPin").value.trim()
+      };
+      const msg = document.getElementById("tMsg");
+      if (!payload.Kronologi || !payload.pin) { msg.textContent = "Lengkapi Kronologi dan PIN."; return; }
+      const data = await postApi(payload);
+      if (data && data.ok) {
+        msg.textContent = "Tersimpan.";
+        setTimeout(() => { closeModal("temuanModal"); loadData(); }, 600);
+      } else {
+        msg.textContent = (data && data.error) || "Gagal menyimpan.";
+      }
     }
 
     async function saveIaOdoo() {
-      const msg = document.getElementById("iMsg"), btn = document.getElementById("btnSaveIa"), pin = document.getElementById("iPin").value.trim();
-      if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
-      btn.disabled = true; msg.textContent = "Menyimpan...";
-      try { await postToApi({ type: "ia_odoo", pin, Periode: document.getElementById("iPeriode").value, Gudang: document.getElementById("iGudang").value, No_PI: document.getElementById("iNoPi").value.trim(), PIC_IC: document.getElementById("iPic").value, Reason_IA: document.getElementById("iReason").value.trim() }); msg.textContent = "Terkirim. Refresh data..."; setTimeout(() => { closeModal("iaModal"); loadData(); }, 1000); }
-      catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
-    }
-
-    function renderJadwal() {
-      const q = document.getElementById("jadwalSearch").value.trim().toLowerCase();
-      const p = document.getElementById("jadwalPeriodeFilter").value;
-      const g = document.getElementById("jadwalGudangFilter").value;
-      const st = document.getElementById("jadwalStatusFilter").value;
-      const rows = (state.jadwal || [])
-        .map((r, idx) => ({ r, idx }))
-        .filter(({ r }) =>
-          (!p || getRowMonthKey(r) === p) &&
-          (!g || String(r.Gudang) === g) &&
-          (!st || String(r.Status_Gudang) === st) &&
-          (!q || [r.PIC_IC, r.Rentang_Jadwal, r.Keterangan, r.Gudang].some(v => String(v || "").toLowerCase().includes(q)))
-        );
-      document.getElementById("jadwalBody").innerHTML = rows.length
-        ? rows.map(({ r, idx }) => {
-            const curSt = String(r.Status_Gudang || "Stock Opname");
-            return `<tr>
-              <td>${esc(r.Rentang_Jadwal || "-")}</td>
-              <td>${esc(r.Gudang)}</td>
-              <td>${esc(r.PIC_IC || "-")}</td>
-              <td><input type="date" id="jMulai_${idx}" class="inline-input" value="${esc(toDateInputVal(r.Tanggal_Mulai_Aktual))}" /></td>
-              <td><input type="date" id="jKirim_${idx}" class="inline-input" value="${esc(toDateInputVal(r.Tanggal_Kirim_Excel))}" /></td>
-              <td>
-                <select id="jStatus_${idx}" class="inline-select">
-                  <option value="Stock Opname"${curSt === "Stock Opname" ? " selected" : ""}>Stock Opname</option>
-                  <option value="Validasi"${curSt === "Validasi" ? " selected" : ""}>Validasi</option>
-                  <option value="Done"${curSt === "Done" ? " selected" : ""}>Done</option>
-                </select>
-              </td>
-              <td><input type="text" id="jKet_${idx}" class="inline-input inline-ket" value="${esc(r.Keterangan || "")}" placeholder="Keterangan..." /></td>
-              <td><button class="btn btn-sm btn-teal" onclick="saveInlineJadwal(${idx}, this)">Simpan</button></td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="8" class="empty">Belum ada jadwal opname</td></tr>`;
+      const payload = {
+        type: "ia_odoo",
+        Periode: document.getElementById("iPeriode").value,
+        Gudang: document.getElementById("iGudang").value,
+        No_PI: document.getElementById("iNoPi").value.trim(),
+        PIC: document.getElementById("iPic").value,
+        Reason: document.getElementById("iReason").value.trim(),
+        Status: "Done",
+        pin: document.getElementById("iPin").value.trim()
+      };
+      const msg = document.getElementById("iMsg");
+      if (!payload.No_PI || !payload.pin) { msg.textContent = "Lengkapi No PI dan PIN."; return; }
+      const data = await postApi(payload);
+      if (data && data.ok) {
+        msg.textContent = "Tersimpan.";
+        setTimeout(() => { closeModal("iaModal"); loadData(); }, 600);
+      } else {
+        msg.textContent = (data && data.error) || "Gagal menyimpan.";
+      }
     }
 
     function renderMasterTable() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const rows = state.masterItem.filter(r => !q || String(r.Item || "").toLowerCase().includes(q) || String(r.Unit || "").toLowerCase().includes(q));
-      document.getElementById("masterBody").innerHTML = rows.length
-        ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.Item)}</td><td>${esc(r.Unit)}</td></tr>`).join("")
-        : `<tr><td colspan="3" class="empty">Tidak ada data</td></tr>`;
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const rows = (state.masterItem || []).filter(r => !q || String(r.Item || "").toLowerCase().includes(q) || String(r.Satuan || "").toLowerCase().includes(q));
+      const body = document.getElementById("masterBody");
+      if (!rows.length) { body.innerHTML = `<tr><td colspan="3" class="empty">Tidak ada data</td></tr>`; return; }
+      body.innerHTML = rows.slice(0, 200).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.Item)}</td><td>${esc(r.Satuan)}</td></tr>`).join("");
+    }
+
+    function renderJadwal() {
+      const q = (document.getElementById("jadwalSearch").value || "").toLowerCase().trim();
+      const p = document.getElementById("jadwalPeriodeFilter").value;
+      const g = document.getElementById("jadwalGudangFilter").value;
+      const st = document.getElementById("jadwalStatusFilter").value;
+      const rows = (state.jadwal || []).filter(r => {
+        if (p && getRowMonthKey(r) !== p) return false;
+        if (g && String(r.Gudang || "") !== g) return false;
+        if (st && String(r.Status || "") !== st) return false;
+        if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const body = document.getElementById("jadwalBody");
+      if (!rows.length) { body.innerHTML = `<tr><td colspan="8" class="empty">Tidak ada jadwal</td></tr>`; return; }
+      body.innerHTML = rows.map((r, idx) => `
+        <tr>
+          <td>${esc(r.Tanggal)}</td>
+          <td>${esc(r.Gudang)}</td>
+          <td>${esc(r.PIC)}</td>
+          <td><input type="date" class="inline-input" id="jReal_${idx}" value="${esc(toDateInputVal(r.Realisasi_Mulai))}" /></td>
+          <td><input type="date" class="inline-input" id="jExcel_${idx}" value="${esc(toDateInputVal(r.Kirim_Excel))}" /></td>
+          <td>
+            <select class="inline-select" id="jStatus_${idx}">
+              <option value="Stock Opname" ${r.Status === "Stock Opname" ? "selected" : ""}>Stock Opname</option>
+              <option value="Validasi" ${r.Status === "Validasi" ? "selected" : ""}>Validasi</option>
+              <option value="Done" ${r.Status === "Done" ? "selected" : ""}>Done</option>
+            </select>
+          </td>
+          <td><input class="inline-input inline-ket" id="jKet_${idx}" value="${esc(r.Ket || "")}" /></td>
+          <td><button class="btn btn-sm btn-teal" onclick="saveJadwalInline(${idx})">Simpan</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function saveJadwalInline(idx) {
+      const pin = document.getElementById("jadwalInlinePin").value.trim();
+      const statusLine = document.getElementById("jadwalInlineStatus");
+      if (!pin) { statusLine.textContent = "Masukkan PIN Tim IC dulu sebelum Simpan."; return; }
+      const row = state.jadwal[idx];
+      if (!row) return;
+      const data = await postApi({
+        type: "update_jadwal",
+        rowIndex: row._rowIndex || idx + 2,
+        Realisasi_Mulai: document.getElementById(`jReal_${idx}`).value,
+        Kirim_Excel: document.getElementById(`jExcel_${idx}`).value,
+        Status: document.getElementById(`jStatus_${idx}`).value,
+        Ket: document.getElementById(`jKet_${idx}`).value.trim(),
+        pin
+      });
+      statusLine.textContent = data && data.ok ? "Jadwal terupdate." : ((data && data.error) || "Gagal update jadwal.");
+      if (data && data.ok) loadData();
     }
 
     function renderLogs() {
-      const q = document.getElementById("selisihSearch").value.trim().toLowerCase();
-      const p = document.getElementById("selisihPeriodeFilter").value;
-      const g = document.getElementById("selisihGudangFilter").value;
-      const sRows = state.selisih.filter(r => (!p || getRowMonthKey(r) === p) && (!g || String(r.Gudang) === g) && (!q || String(r.Product || "").toLowerCase().includes(q) || String(r.Keterangan || "").toLowerCase().includes(q)));
+      const sp = document.getElementById("selisihPeriodeFilter").value;
+      const sg = document.getElementById("selisihGudangFilter").value;
+      const sq = (document.getElementById("selisihSearch").value || "").toLowerCase().trim();
+      const sRows = (state.selisih || []).filter(r => (!sp || getRowMonthKey(r) === sp) && (!sg || r.Gudang === sg) && (!sq || JSON.stringify(r).toLowerCase().includes(sq)));
       document.getElementById("selisihBody").innerHTML = sRows.length
         ? sRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
-        : `<tr><td colspan="7" class="empty">Belum ada log selisih</td></tr>`;
+        : `<tr><td colspan="7" class="empty">Tidak ada data</td></tr>`;
 
-      const tq = document.getElementById("temuanSearch").value.trim().toLowerCase();
       const tp = document.getElementById("temuanPeriodeFilter").value;
       const tg = document.getElementById("temuanGudangFilter").value;
-      const tRows = state.temuan.filter(r => (!tp || getRowMonthKey(r) === tp) && (!tg || String(r.Gudang) === tg) && (!tq || [r.Kronologi, r.PIC_IC, r.Keterangan, r.Kategori, r.Status].some(v => String(v || "").toLowerCase().includes(tq))));
+      const tq = (document.getElementById("temuanSearch").value || "").toLowerCase().trim();
+      const tRows = (state.temuan || []).filter(r => (!tp || getRowMonthKey(r) === tp) && (!tg || r.Gudang === tg) && (!tq || JSON.stringify(r).toLowerCase().includes(sq)));
       document.getElementById("temuanBody").innerHTML = tRows.length
-        ? tRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk_Rating)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
-        : `<tr><td colspan="8" class="empty">Belum ada temuan</td></tr>`;
+        ? tRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Tidak ada data</td></tr>`;
 
-      document.getElementById("iaBody").innerHTML = state.iaOdoo.length
-        ? state.iaOdoo.map(r => `<tr><td>${esc(r.Periode)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.No_PI)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Reason_IA)}</td><td>${esc(r.Status)}</td></tr>`).join("")
-        : `<tr><td colspan="6" class="empty">Belum ada data IA Odoo</td></tr>`;
+      const iRows = state.iaOdoo || [];
+      document.getElementById("iaBody").innerHTML = iRows.length
+        ? iRows.map(r => `<tr><td>${esc(r.Periode || "")}</td><td>${esc(r.Gudang || "")}</td><td>${esc(r.No_PI || "")}</td><td>${esc(r.PIC || "")}</td><td>${esc(r.Reason || "")}</td><td>${esc(r.Status || "Done")}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Tidak ada data</td></tr>`;
     }
 
-    function upsertChart(key, canvasId, type, labels, data, colors) {
-      const ctx = document.getElementById(canvasId);
+    function renderChart(id, type, labels, values, colors) {
+      const ctx = document.getElementById(id);
       if (!ctx || typeof Chart === "undefined") return;
-      if (charts[key]) charts[key].destroy();
-      charts[key] = new Chart(ctx, {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(ctx, {
         type,
-        data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 0 }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: type === "doughnut", position: "bottom", labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } } },
-          scales: type === "bar" ? {
-            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { color: "#94a3b8", precision: 0, font: { size: 10 } }, grid: { color: "rgba(148,163,184,.15)" } }
-          } : undefined
-        }
+        data: { labels, datasets: [{ data: values, backgroundColor: colors || ["#14b8a6", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10 } } } }
       });
     }
 
-    function countBy(arr, fn) {
-      const m = {};
-      arr.forEach(item => { const k = String(fn(item) || "Lainnya").trim() || "Lainnya"; m[k] = (m[k] || 0) + 1; });
-      return m;
-    }
+    function renderDashboard() {
+      const master = state.masterItem || [];
+      const temuan = state.temuan || [];
+      const selisih = state.selisih || [];
+      const ia = state.iaOdoo || [];
 
-    function renderCharts() {
-      const st = countBy(state.temuan, r => r.Status);
-      upsertChart("status", "chartStatus", "bar", ["Open", "In Progress", "Closed"], [st["Open"] || 0, st["In Progress"] || 0, st["Closed"] || 0], ["#ef4444", "#eab308", "#14b8a6"]);
+      const openCount = temuan.filter(r => String(r.Status || "").toLowerCase() !== "closed").length;
+      const closedCount = temuan.length - openCount;
+      document.getElementById("kpiTotalItem").textContent = master.length;
+      document.getElementById("kpiTemuanOpen").textContent = openCount;
+      document.getElementById("kpiSelisih").textContent = selisih.length;
+      const iraVal = state.iraText || (master.length ? `${(((master.length - selisih.length) / master.length) * 100).toFixed(1)}%` : "-");
+      document.getElementById("kpiIraText").textContent = iraVal;
 
-      const rk = countBy(state.temuan, r => r.Risk_Rating);
-      upsertChart("risk", "chartRisk", "bar", ["Critical", "High", "Medium", "Low"], [rk["Critical"] || 0, rk["High"] || 0, rk["Medium"] || 0, rk["Low"] || 0], ["#991b1b", "#ef4444", "#eab308", "#22c55e"]);
-
-      const kt = countBy(state.temuan, r => r.Kategori);
-      const ktKeys = Object.keys(kt).length ? Object.keys(kt) : ["Fraud", "NO"];
-      upsertChart("kategori", "chartKategori", "bar", ktKeys, ktKeys.map(k => kt[k] || 0), ["#f97316", "#38bdf8"]);
-
-      const iaMap = countBy(state.iaOdoo, r => r.Gudang);
-      const iaTop = Object.entries(iaMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      upsertChart("iaGudang", "chartIaGudang", "bar", iaTop.length ? iaTop.map(x => x[0]) : ["Belum ada"], iaTop.length ? iaTop.map(x => x[1]) : [0], ["#14b8a6"]);
-
-      let minus = 0, plus = 0, zero = 0;
-      state.selisih.forEach(r => { const n = Number(r.Selisih || 0); if (n < 0) minus++; else if (n > 0) plus++; else zero++; });
-      upsertChart("selisihType", "chartSelisihType", "doughnut", ["Kurang (-)", "Lebih (+)", "Nol (0)"], [minus, plus, zero], ["#ef4444", "#38bdf8", "#64748b"]);
-
-      const openCount = state.temuan.filter(r => ["open", "in progress"].includes(String(r.Status || "").toLowerCase())).length;
-      const closedCount = state.temuan.length - openCount;
-      upsertChart("temuanDone", "chartTemuanDone", "doughnut", ["Closed", "Open / In Progress"], [closedCount, openCount], ["#22c55e", "#f59e0b"]);
-
-      const unitMap = countBy(state.masterItem, r => String(r.Unit || "").toUpperCase());
-      const unitTop = Object.entries(unitMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      upsertChart("satuan", "chartSatuan", "doughnut", unitTop.length ? unitTop.map(x => x[0]) : ["N/A"], unitTop.length ? unitTop.map(x => x[1]) : [0], ["#14b8a6", "#6366f1", "#f59e0b", "#ec4899", "#22c55e"]);
-    }
-
-    function renderKpi() {
-      document.getElementById("kpiTotalItem").textContent = state.masterItem.length.toLocaleString("id-ID");
-      const openCount = state.temuan.filter(r => ["open", "in progress"].includes(String(r.Status || "").toLowerCase())).length;
-      document.getElementById("kpiTemuanOpen").textContent = openCount.toLocaleString("id-ID");
-      document.getElementById("kpiSelisih").textContent = state.selisih.length.toLocaleString("id-ID");
-
-      const validAkurasi = state.totalOpname.map(r => Number(String(r.Akurasi ?? "").replace("%", "").replace(",", ".").trim())).filter(n => !Number.isNaN(n) && n > 0);
-      let iraVal = 0;
-      if (validAkurasi.length) {
-        const avg = validAkurasi.reduce((a, b) => a + b, 0) / validAkurasi.length;
-        iraVal = avg <= 1 ? avg * 100 : avg;
-        document.getElementById("kpiIraText").textContent = iraVal.toFixed(1) + "%";
+      const ragDot = document.getElementById("ragDot");
+      const ragLabel = document.getElementById("ragLabel");
+      if (temuan.some(r => String(r.Risk || "").toLowerCase() === "critical" && String(r.Status || "").toLowerCase() !== "closed")) {
+        ragDot.style.background = "#ef4444"; ragLabel.textContent = "RED";
+      } else if (openCount > 0) {
+        ragDot.style.background = "#eab308"; ragLabel.textContent = "AMBER";
       } else {
-        document.getElementById("kpiIraText").textContent = "0.0%";
+        ragDot.style.background = "#22c55e"; ragLabel.textContent = "GREEN";
       }
 
-      const dot = document.getElementById("ragDot"), lbl = document.getElementById("ragLabel");
-      if (!validAkurasi.length || iraVal < 80) { dot.style.background = "#ef4444"; lbl.textContent = "CRITICAL"; }
-      else if (iraVal < 90) { dot.style.background = "#f97316"; lbl.textContent = "WARNING"; }
-      else if (iraVal < 98 || openCount > 0) { dot.style.background = "#eab308"; lbl.textContent = "AMBER"; }
-      else { dot.style.background = "#22c55e"; lbl.textContent = "OPTIMAL"; }
+      const countBy = (arr, key) => {
+        const m = {};
+        arr.forEach(r => { const k = String(r[key] || "Lainnya"); m[k] = (m[k] || 0) + 1; });
+        return m;
+      };
+      const stMap = countBy(temuan, "Status");
+      renderChart("chartStatus", "bar", Object.keys(stMap), Object.values(stMap));
+      const rkMap = countBy(temuan, "Risk");
+      renderChart("chartRisk", "bar", Object.keys(rkMap), Object.values(rkMap));
+      const ktMap = countBy(temuan, "Kategori");
+      renderChart("chartKategori", "doughnut", Object.keys(ktMap), Object.values(ktMap));
+
+      const iaMap = countBy(ia, "Gudang");
+      const iaTop = Object.entries(iaMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      renderChart("chartIaGudang", "bar", iaTop.map(x => x[0]), iaTop.map(x => x[1]));
+
+      const neg = selisih.filter(r => Number(r.Selisih) < 0).length;
+      const pos = selisih.filter(r => Number(r.Selisih) > 0).length;
+      const zero = selisih.filter(r => Number(r.Selisih) === 0).length;
+      renderChart("chartSelisihType", "doughnut", ["Kurang (-)", "Lebih (+)", "Nol (0)"], [neg, pos, zero], ["#ef4444", "#14b8a6", "#64748b"]);
+
+      renderChart("chartTemuanDone", "doughnut", ["Closed", "Open / In Progress"], [closedCount, openCount], ["#22c55e", "#f59e0b"]);
+
+      const satMap = countBy(master, "Satuan");
+      const satTop = Object.entries(satMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      renderChart("chartSatuan", "doughnut", satTop.map(x => x[0]), satTop.map(x => x[1]));
+
+      const list = document.getElementById("masterLookupList");
+      if (list) list.innerHTML = master.slice(0, 500).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
+
+      renderMasterTable();
+      renderJadwal();
+      renderLogs();
     }
 
     async function loadData() {
-      document.getElementById("statusLine").textContent = "Memuat data...";
-      try {
-        const res = await fetch(`${apiUrl}?_=${Date.now()}`, { cache: "no-store" });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Respon API tidak valid");
-        state = {
-          selisih: json.selisih || [],
-          totalOpname: json.totalOpname || [],
-          temuan: json.temuan || [],
-          iaOdoo: json.iaOdoo || [],
-          masterItem: json.masterItem || [],
-          jadwal: json.jadwal || []
-        };
-        initPeriodeSelects(); renderKpi(); renderCharts(); renderJadwal(); renderMasterTable(); renderLogs();
-        const src = json.spreadsheetName ? `${json.spreadsheetName} | ` : "";
-        document.getElementById("statusLine").textContent = `${src}Update: ${formatDate(json.updatedAt)} | Total Item: ${state.masterItem.length.toLocaleString("id-ID")}`;
-      } catch (err) { document.getElementById("statusLine").textContent = "Gagal memuat data: " + err.message; }
-    }
-
-    initGudangSelects(); initPeriodeSelects(); loadData();
-  </script>
-  <div id="authModal" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);padding:16px;">
-  <div style="width:100%;max-width:380px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.45);font-family:system-ui,-apple-system,sans-serif;">
-    <h3 style="margin:0 0 6px;font-size:18px;">Login Portal IC</h3>
-    <p style="margin:0 0 18px;font-size:13px;color:#94a3b8;">Masuk menggunakan User ID &amp; Password tim.</p>
-    <form id="authLoginForm">
-      <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">User ID</label>
-      <input id="authUserId" type="text" autocomplete="username" required placeholder="Admin / ICUBI01 / ICUBI02" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;" />
-      <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Password</label>
-      <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;" />
-      <div id="authErrorMsg" style="display:none;color:#fca5a5;font-size:12px;margin-bottom:12px;"></div>
-      <button id="authSubmitBtn" type="submit" style="width:100%;padding:11px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Masuk</button>
-    </form>
-  </div>
-</div>
-
-<script>
-(function () {
-  const AUTH_KEY = "IC_DASHBOARD_AUTH_V1";
-  const modal = document.getElementById("authModal");
-  const form = document.getElementById("authLoginForm");
-  const errEl = document.getElementById("authErrorMsg");
-  const btnEl = document.getElementById("authSubmitBtn");
-
-  function getAuthSession() {
-    try {
-      return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function setAuthSession(data) {
-    localStorage.setItem(AUTH_KEY, JSON.stringify(data));
-  }
-
-  window.getIcAuthToken = function () {
-    const s = getAuthSession();
-    return s && s.token ? s.token : "";
-  };
-
-  window.getIcAuthRole = function () {
-    const s = getAuthSession();
-    return s && s.role ? String(s.role).toLowerCase() : "viewer";
-  };
-
-  function applyRoleUi() {
-    const isAdmin = window.getIcAuthRole() === "admin";
-    document.querySelectorAll("[data-admin-only='true']").forEach((el) => {
-      el.style.display = isAdmin ? "" : "none";
-    });
-  }
-
-  function syncAuthGate() {
-    const s = getAuthSession();
-    if (s && s.token) {
-      if (modal) modal.style.display = "none";
-      applyRoleUi();
-    } else {
-      if (modal) modal.style.display = "flex";
-    }
-  }
-
-  if (typeof window.loadData === "function" && !window.__icLoadDataWrapped) {
-    const origLoadData = window.loadData;
-    window.loadData = function (...args) {
-      if (!window.getIcAuthToken()) return;
-      return origLoadData.apply(this, args);
-    };
-    window.__icLoadDataWrapped = true;
-  }
-
-  if (form) {
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const userId = document.getElementById("authUserId").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const apiUrl = (typeof DEFAULT_API !== "undefined" && DEFAULT_API) || localStorage.getItem("IC_API_URL") || "";
-
-      if (!apiUrl) {
-        errEl.textContent = "URL API Apps Script belum ditemukan di halaman.";
-        errEl.style.display = "block";
+      const statusLine = document.getElementById("statusLine");
+      syncUserBadge();
+      if (!getAuthToken()) {
+        statusLine.textContent = "Silakan login terlebih dahulu.";
+        openAuthModal();
         return;
       }
-
-      btnEl.disabled = true;
-      btnEl.textContent = "Memverifikasi...";
-      errEl.style.display = "none";
-
+      statusLine.textContent = "Memuat data...";
       try {
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "login", userId, password })
-        });
+        const res = await fetch(`${apiUrl}?token=${encodeURIComponent(getAuthToken())}`);
         const data = await res.json();
-        if (!data || !data.ok || !data.token) {
-          throw new Error((data && data.error) || "Login gagal.");
+        if (data && data.authExpired) {
+          ["IC_AUTH_TOKEN", "IC_AUTH_USER", "IC_AUTH_ROLE"].forEach(k => localStorage.removeItem(k));
+          syncUserBadge();
+          openAuthModal();
+          return;
         }
-        setAuthSession({ token: data.token, userId: data.userId, role: data.role });
-        syncAuthGate();
-        if (typeof loadData === "function") loadData();
+        state = Object.assign({ selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [] }, data || {});
+        renderDashboard();
+        statusLine.textContent = "Terakhir update: " + new Date().toLocaleTimeString("id-ID");
       } catch (err) {
-        errEl.textContent = err.message || "Gagal terhubung ke server.";
-        errEl.style.display = "block";
-      } finally {
-        btnEl.disabled = false;
-        btnEl.textContent = "Masuk";
+        statusLine.textContent = "Gagal memuat data: " + (err && err.message ? err.message : err);
       }
-    });
-  }
+    }
 
-  syncAuthGate();
-})();
-</script>
+    document.addEventListener("DOMContentLoaded", () => {
+      initGudangSelects();
+      initPeriodeSelects();
+      syncUserBadge();
+      loadData();
+    });
+  </script>
 </body>
 </html>
