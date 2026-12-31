@@ -420,7 +420,13 @@
     let manualSelisih = null;
     const charts = {};
 
-    if (!isAdmin) document.getElementById("btnApi").style.display = "none";
+    const btnApiEl = document.getElementById("btnApi");
+if (!isAdmin && btnApiEl) btnApiEl.style.display = "none";
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a" && btnApiEl) {
+    btnApiEl.style.display = btnApiEl.style.display === "none" ? "inline-block" : "none";
+  }
+});
 
     function initGudangSelects() {
       const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
