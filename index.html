@@ -993,7 +993,7 @@ document.addEventListener("keydown", (e) => {
       e.preventDefault();
       const userId = document.getElementById("authUserId").value.trim();
       const password = document.getElementById("authPassword").value;
-      const apiUrl = (typeof API_URL !== "undefined" && API_URL) || window.API_URL || localStorage.getItem("API_URL") || "";
+      const apiUrl = (typeof DEFAULT_API !== "undefined" && DEFAULT_API) || localStorage.getItem("IC_API_URL") || "";
 
       if (!apiUrl) {
         errEl.textContent = "URL API Apps Script belum ditemukan di halaman.";
