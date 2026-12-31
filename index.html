@@ -15,6 +15,20 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body.auth-locked .container,
+    body.auth-locked .drawer,
+    body.auth-locked .drawer-backdrop { display: none !important; }
+    body.auth-locked #authModal {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(20, 184, 166, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(239, 68, 68, 0.12), transparent 40%),
+        #090f1d;
+      backdrop-filter: none;
+    }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .login-brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+    .login-brand-title { font-size: 16px; font-weight: 700; line-height: 1.25; }
+    .login-brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--teal); margin-top: 2px; }
     .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
     .brand { display: flex; align-items: center; gap: 14px; }
@@ -83,7 +97,7 @@
     @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .toolbar-jadwal, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <nav class="drawer" id="drawer">
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
@@ -350,7 +364,7 @@
       <select id="tPic" class="field">
         <option value="Pontianus Sihura">Pontianus Sihura</option>
         <option value="Ade Kurniawan">Ade Kurniawan</option>
-        <option value="Galang Bima Ramdhan">Galang Bima Ramdhan</option>
+        <label class="pic-check"><option value="Galang Bima Ramdhan">Galang Bima Ramdhan</option></label>
       </select>
       <label class="modal-label">Keterangan</label>
       <input id="tKet" class="field" placeholder="Tulis detail keterangan..." />
@@ -413,7 +427,14 @@
   <!-- MODAL LOGIN PORTAL IC -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal" style="max-width:420px;">
-      <h3 style="margin-bottom:6px;">Login Portal IC</h3>
+      <div class="login-brand">
+        <img src="./logo-ic.png.jpeg" alt="Logo IC UBI" />
+        <div>
+          <div class="login-brand-title">Inventory Control</div>
+          <div class="login-brand-sub">PT. UNIVERSAL BAHTERA INDO</div>
+        </div>
+      </div>
+      <h3 style="margin-bottom:4px;">Login Portal IC</h3>
       <div class="modal-label" style="margin-bottom:14px;">Masuk menggunakan User ID &amp; Password tim.</div>
       <label class="modal-label">User ID</label>
       <input id="authUser" class="field" placeholder="Contoh: Admin" autocomplete="username" />
@@ -467,8 +488,10 @@
       const logoutBtn = document.getElementById("btnLogout");
       const apiBtn = document.getElementById("btnApi");
       const token = getAuthToken();
-      const user = localStorage.getItem("IC_AUTH_USER") || "";
+      const user = (localStorage.getItem("IC_AUTH_USER") || "").trim();
       const role = getAuthRole();
+
+      document.body.classList.toggle("auth-locked", !token);
 
       if (!token) {
         if (chip) chip.style.display = "none";
@@ -476,9 +499,9 @@
         if (apiBtn) apiBtn.style.display = "none";
         return;
       }
+      const isAdminUser = user.toLowerCase() === "admin" || role === "admin";
       if (chip) {
         chip.style.display = "inline-flex";
-        const isAdminUser = role === "admin" || user.toLowerCase() === "admin";
         if (nameEl) nameEl.textContent = isAdminUser ? "Admin" : (user || "User");
         if (roleEl) {
           roleEl.textContent = isAdminUser ? "Pontianus" : "TIM IC";
@@ -486,10 +509,11 @@
         }
       }
       if (logoutBtn) logoutBtn.style.display = "inline-flex";
-      if (apiBtn) apiBtn.style.display = role === "admin" ? "inline-block" : "none";
+      if (apiBtn) apiBtn.style.display = isAdminUser ? "inline-block" : "none";
     }
 
     function openAuthModal() {
+      document.body.classList.add("auth-locked");
       document.getElementById("authMsg").textContent = "";
       document.getElementById("authModal").classList.add("open");
     }
@@ -522,9 +546,13 @@
           msg.textContent = data && data.error ? data.error : "User ID atau password tidak valid";
           return;
         }
+        const resolvedUser = (data.userId || userId).trim();
+        const resolvedRole = resolvedUser.toLowerCase() === "admin"
+          ? "admin"
+          : (data.role || "viewer").toLowerCase();
         localStorage.setItem("IC_AUTH_TOKEN", data.token);
-        localStorage.setItem("IC_AUTH_USER", data.userId || userId);
-        localStorage.setItem("IC_AUTH_ROLE", (data.role || "viewer").toLowerCase());
+        localStorage.setItem("IC_AUTH_USER", resolvedUser);
+        localStorage.setItem("IC_AUTH_ROLE", resolvedRole);
         closeModal("authModal");
         syncUserBadge();
         await loadData();
