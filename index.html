@@ -13,7 +13,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .container { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .menu-btn { width: 42px; height: 42px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 20px; cursor: pointer; }
@@ -22,7 +22,7 @@
     .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
     .btn:hover { background: var(--surface-hover); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; white-space: nowrap; }
     .btn-primary { background: var(--accent); border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-teal { background: var(--teal); border-color: var(--teal); color: #06201d; }
@@ -45,20 +45,19 @@
     .chart-box { position: relative; height: 210px; }
 
     .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 170px; gap: 12px; margin-bottom: 14px; align-items: center; }
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
+    .inline-input, .inline-select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 12.5px; outline: none; }
+    .inline-input:focus, .inline-select:focus { border-color: var(--teal); }
+    .inline-ket { width: 170px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .pic-checks { display: flex; flex-wrap: wrap; gap: 14px; background: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; }
     .pic-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-    .badge-done { background: rgba(34,197,94,.18); color: #4ade80; }
-    .badge-val { background: rgba(56,189,248,.18); color: #38bdf8; }
-    .badge-opname { background: rgba(234,179,8,.18); color: #facc15; }
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; background: rgba(15,23,42,.45); }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
     .view { display: none; }
@@ -68,11 +67,11 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 660px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 600px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .modal-label { font-size: 12px; color: var(--muted); display: block; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
-    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-4, .chart-grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-4, .chart-grid-3 { grid-template-columns: repeat(2, 1fr); } .toolbar-jadwal { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .toolbar-jadwal, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -145,6 +144,7 @@
           <option value="Validasi">Validasi</option>
           <option value="Done">Done</option>
         </select>
+        <input type="password" id="jadwalInlinePin" class="field" style="margin:0;" placeholder="PIN Tim IC (update)" />
       </div>
       <div class="table-wrap">
         <table>
@@ -157,6 +157,7 @@
           <tbody id="jadwalBody"></tbody>
         </table>
       </div>
+      <div class="status-line" id="jadwalInlineStatus">Ubah Realisasi Mulai, Kirim Excel, Status, atau Ket langsung di baris, lalu klik Simpan.</div>
     </section>
 
     <section id="view-selisih" class="view">
@@ -199,11 +200,10 @@
     </section>
   </div>
 
-  <!-- MODAL JADWAL OPNAME -->
+  <!-- MODAL INPUT JADWAL (HANYA PERIODE, TANGGAL, GUDANG, PIC) -->
   <div class="modal-backdrop" id="jadwalModal">
     <div class="modal">
-      <h3 id="jadwalModalTitle" style="margin-bottom:12px;">Input Jadwal Opname</h3>
-      <input type="hidden" id="jRowIndex" value="" />
+      <h3 style="margin-bottom:12px;">Input Jadwal Opname</h3>
       <div class="grid-2">
         <div>
           <label class="modal-label">Periode (Bulan)</label>
@@ -222,24 +222,6 @@
         <label class="pic-check"><input type="checkbox" value="Ade Kurniawan" /> Ade Kurniawan</label>
         <label class="pic-check"><input type="checkbox" value="Galang Bima Ramdhan" /> Galang Bima Ramdhan</label>
       </div>
-      <div class="grid-2">
-        <div>
-          <label class="modal-label">Realisasi Mulai (isi saat mulai opname)</label>
-          <input id="jMulai" type="date" class="field" />
-        </div>
-        <div>
-          <label class="modal-label">Kirim Excel (isi saat kirim ke admin)</label>
-          <input id="jKirim" type="date" class="field" />
-        </div>
-      </div>
-      <label class="modal-label">Status Gudang</label>
-      <select id="jStatus" class="field">
-        <option value="Stock Opname">Stock Opname</option>
-        <option value="Validasi">Validasi</option>
-        <option value="Done">Done</option>
-      </select>
-      <label class="modal-label">Ket (opsional)</label>
-      <input id="jKet" class="field" placeholder="Catatan tambahan bila diperlukan..." />
       <label class="modal-label">PIN Tim IC</label>
       <input id="jPin" type="password" class="field" placeholder="Masukkan PIN tim" />
       <div class="modal-msg" id="jMsg"></div>
@@ -470,13 +452,6 @@
       return `${y}-${m}-${day}`;
     }
 
-    function formatDMY(v) {
-      if (!v) return "-";
-      const d = parseDateObj(v);
-      if (!d) return String(v);
-      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
-    }
-
     function bulanLabelToKey(label) {
       const norm = String(label || "").trim().toLowerCase();
       const found = BULAN_LIST.find(b => b.label.toLowerCase() === norm || b.value === norm);
@@ -559,24 +534,10 @@
       return m ? { kode: m[1].trim(), product: m[2].trim() } : { kode: "", product: str };
     }
 
-    function openJadwalModal(rowIndex = null) {
-      const isEdit = rowIndex !== null && state.jadwal[rowIndex];
-      const row = isEdit ? state.jadwal[rowIndex] : null;
-      document.getElementById("jadwalModalTitle").textContent = isEdit ? "Update Jadwal Opname" : "Input Jadwal Opname";
-      document.getElementById("jRowIndex").value = isEdit ? String(rowIndex) : "";
-      document.getElementById("jPeriode").value = isEdit ? (formatRowPeriode(row) || "Januari") : BULAN_LIST[(new Date().getMonth() + 1) % 12].label;
-      document.getElementById("jGudang").value = isEdit ? (row.Gudang || GUDANG_LIST[0]) : GUDANG_LIST[0];
-      document.getElementById("jRentang").value = isEdit ? (row.Rentang_Jadwal || "") : "";
-
-      const selectedPics = isEdit ? String(row.PIC_IC || "").split(",").map(s => s.trim().toLowerCase()) : [];
-      document.querySelectorAll('#jPicChecks input[type="checkbox"]').forEach(cb => {
-        cb.checked = selectedPics.includes(cb.value.toLowerCase());
-      });
-
-      document.getElementById("jMulai").value = isEdit ? toDateInputVal(row.Tanggal_Mulai_Aktual) : "";
-      document.getElementById("jKirim").value = isEdit ? toDateInputVal(row.Tanggal_Kirim_Excel) : "";
-      document.getElementById("jStatus").value = isEdit ? (row.Status_Gudang || "Stock Opname") : "Stock Opname";
-      document.getElementById("jKet").value = isEdit ? (row.Keterangan || "") : "";
+    function openJadwalModal() {
+      document.getElementById("jPeriode").value = BULAN_LIST[(new Date().getMonth() + 1) % 12].label;
+      document.getElementById("jRentang").value = "";
+      document.querySelectorAll('#jPicChecks input[type="checkbox"]').forEach(cb => { cb.checked = false; });
       document.getElementById("jPin").value = "";
       document.getElementById("jMsg").textContent = "";
       document.getElementById("jadwalModal").classList.add("open");
@@ -685,30 +646,73 @@
     async function saveJadwal() {
       const msg = document.getElementById("jMsg"), btn = document.getElementById("btnSaveJadwal");
       const pin = document.getElementById("jPin").value.trim();
-      const rowIndexRaw = document.getElementById("jRowIndex").value;
-      const isEdit = rowIndexRaw !== "";
       const pics = Array.from(document.querySelectorAll('#jPicChecks input[type="checkbox"]:checked')).map(cb => cb.value);
       if (!pin) { msg.textContent = "PIN tim wajib diisi."; return; }
       if (!pics.length) { msg.textContent = "Pilih minimal 1 PIC."; return; }
       btn.disabled = true; msg.textContent = "Menyimpan...";
       try {
         await postToApi({
-          type: isEdit ? "update_jadwal" : "jadwal",
-          rowIndex: isEdit ? Number(rowIndexRaw) : undefined,
+          type: "jadwal",
           pin,
           Periode: document.getElementById("jPeriode").value,
           Rentang_Jadwal: document.getElementById("jRentang").value.trim(),
           Gudang: document.getElementById("jGudang").value,
           PIC_IC: pics.join(", "),
-          Tanggal_Mulai_Aktual: document.getElementById("jMulai").value,
-          Tanggal_Kirim_Excel: document.getElementById("jKirim").value,
-          Status_Gudang: document.getElementById("jStatus").value,
-          Keterangan: document.getElementById("jKet").value.trim()
+          Tanggal_Mulai_Aktual: "",
+          Tanggal_Kirim_Excel: "",
+          Status_Gudang: "Stock Opname",
+          Keterangan: ""
         });
         msg.textContent = "Terkirim. Refresh data...";
         setTimeout(() => { closeModal("jadwalModal"); loadData(); }, 1000);
       } catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); }
       finally { btn.disabled = false; }
+    }
+
+    async function saveInlineJadwal(rowIndex, btnEl) {
+      const pin = document.getElementById("jadwalInlinePin").value.trim();
+      const stEl = document.getElementById("jadwalInlineStatus");
+      if (!pin) {
+        stEl.textContent = "Isi dulu PIN Tim IC di kolom kanan atas sebelum klik Simpan.";
+        document.getElementById("jadwalInlinePin").focus();
+        return;
+      }
+      const row = state.jadwal[rowIndex];
+      if (!row) return;
+      const mulai = document.getElementById(`jMulai_${rowIndex}`).value;
+      const kirim = document.getElementById(`jKirim_${rowIndex}`).value;
+      const status = document.getElementById(`jStatus_${rowIndex}`).value;
+      const ket = document.getElementById(`jKet_${rowIndex}`).value.trim();
+
+      btnEl.disabled = true;
+      btnEl.textContent = "...";
+      stEl.textContent = `Menyimpan update ${row.Gudang}...`;
+      try {
+        await postToApi({
+          type: "update_jadwal",
+          rowIndex,
+          pin,
+          Periode: row.Periode || formatRowPeriode(row),
+          Rentang_Jadwal: row.Rentang_Jadwal || "",
+          Gudang: row.Gudang || "",
+          PIC_IC: row.PIC_IC || "",
+          Tanggal_Mulai_Aktual: mulai,
+          Tanggal_Kirim_Excel: kirim,
+          Status_Gudang: status,
+          Keterangan: ket
+        });
+        row.Tanggal_Mulai_Aktual = mulai;
+        row.Tanggal_Kirim_Excel = kirim;
+        row.Status_Gudang = status;
+        row.Keterangan = ket;
+        stEl.textContent = `Update ${row.Gudang} terkirim.`;
+        setTimeout(() => loadData(), 1000);
+      } catch (e) {
+        stEl.textContent = "Gagal update: " + (e && e.message ? e.message : e);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = "Simpan";
+      }
     }
 
     async function saveSelisihBatch() {
@@ -741,13 +745,6 @@
       catch (e) { msg.textContent = "Gagal: " + (e && e.message ? e.message : e); } finally { btn.disabled = false; }
     }
 
-    function statusBadge(st) {
-      const s = String(st || "").trim();
-      if (s === "Done") return `<span class="badge badge-done">${esc(s)}</span>`;
-      if (s === "Validasi") return `<span class="badge badge-val">${esc(s)}</span>`;
-      return `<span class="badge badge-opname">${esc(s || "Stock Opname")}</span>`;
-    }
-
     function renderJadwal() {
       const q = document.getElementById("jadwalSearch").value.trim().toLowerCase();
       const p = document.getElementById("jadwalPeriodeFilter").value;
@@ -762,16 +759,25 @@
           (!q || [r.PIC_IC, r.Rentang_Jadwal, r.Keterangan, r.Gudang].some(v => String(v || "").toLowerCase().includes(q)))
         );
       document.getElementById("jadwalBody").innerHTML = rows.length
-        ? rows.map(({ r, idx }) => `<tr>
-            <td>${esc(r.Rentang_Jadwal || "-")}</td>
-            <td>${esc(r.Gudang)}</td>
-            <td>${esc(r.PIC_IC || "-")}</td>
-            <td>${esc(formatDMY(r.Tanggal_Mulai_Aktual))}</td>
-            <td>${esc(formatDMY(r.Tanggal_Kirim_Excel))}</td>
-            <td>${statusBadge(r.Status_Gudang)}</td>
-            <td>${esc(r.Keterangan || "-")}</td>
-            <td><button class="btn btn-sm" onclick="openJadwalModal(${idx})">Update</button></td>
-          </tr>`).join("")
+        ? rows.map(({ r, idx }) => {
+            const curSt = String(r.Status_Gudang || "Stock Opname");
+            return `<tr>
+              <td>${esc(r.Rentang_Jadwal || "-")}</td>
+              <td>${esc(r.Gudang)}</td>
+              <td>${esc(r.PIC_IC || "-")}</td>
+              <td><input type="date" id="jMulai_${idx}" class="inline-input" value="${esc(toDateInputVal(r.Tanggal_Mulai_Aktual))}" /></td>
+              <td><input type="date" id="jKirim_${idx}" class="inline-input" value="${esc(toDateInputVal(r.Tanggal_Kirim_Excel))}" /></td>
+              <td>
+                <select id="jStatus_${idx}" class="inline-select">
+                  <option value="Stock Opname"${curSt === "Stock Opname" ? " selected" : ""}>Stock Opname</option>
+                  <option value="Validasi"${curSt === "Validasi" ? " selected" : ""}>Validasi</option>
+                  <option value="Done"${curSt === "Done" ? " selected" : ""}>Done</option>
+                </select>
+              </td>
+              <td><input type="text" id="jKet_${idx}" class="inline-input inline-ket" value="${esc(r.Keterangan || "")}" placeholder="Keterangan..." /></td>
+              <td><button class="btn btn-sm btn-teal" onclick="saveInlineJadwal(${idx}, this)">Simpan</button></td>
+            </tr>`;
+          }).join("")
         : `<tr><td colspan="8" class="empty">Belum ada jadwal opname</td></tr>`;
     }
 
