@@ -917,5 +917,119 @@ document.addEventListener("keydown", (e) => {
 
     initGudangSelects(); initPeriodeSelects(); loadData();
   </script>
+  <div id="authModal" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);padding:16px;">
+  <div style="width:100%;max-width:380px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.45);font-family:system-ui,-apple-system,sans-serif;">
+    <h3 style="margin:0 0 6px;font-size:18px;">Login Portal IC</h3>
+    <p style="margin:0 0 18px;font-size:13px;color:#94a3b8;">Masuk menggunakan User ID &amp; Password tim.</p>
+    <form id="authLoginForm">
+      <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">User ID</label>
+      <input id="authUserId" type="text" autocomplete="username" required placeholder="Admin / ICUBI01 / ICUBI02" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;" />
+      <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Password</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;" />
+      <div id="authErrorMsg" style="display:none;color:#fca5a5;font-size:12px;margin-bottom:12px;"></div>
+      <button id="authSubmitBtn" type="submit" style="width:100%;padding:11px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Masuk</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const AUTH_KEY = "IC_DASHBOARD_AUTH_V1";
+  const modal = document.getElementById("authModal");
+  const form = document.getElementById("authLoginForm");
+  const errEl = document.getElementById("authErrorMsg");
+  const btnEl = document.getElementById("authSubmitBtn");
+
+  function getAuthSession() {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setAuthSession(data) {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(data));
+  }
+
+  window.getIcAuthToken = function () {
+    const s = getAuthSession();
+    return s && s.token ? s.token : "";
+  };
+
+  window.getIcAuthRole = function () {
+    const s = getAuthSession();
+    return s && s.role ? String(s.role).toLowerCase() : "viewer";
+  };
+
+  function applyRoleUi() {
+    const isAdmin = window.getIcAuthRole() === "admin";
+    document.querySelectorAll("[data-admin-only='true']").forEach((el) => {
+      el.style.display = isAdmin ? "" : "none";
+    });
+  }
+
+  function syncAuthGate() {
+    const s = getAuthSession();
+    if (s && s.token) {
+      if (modal) modal.style.display = "none";
+      applyRoleUi();
+    } else {
+      if (modal) modal.style.display = "flex";
+    }
+  }
+
+  if (typeof window.loadData === "function" && !window.__icLoadDataWrapped) {
+    const origLoadData = window.loadData;
+    window.loadData = function (...args) {
+      if (!window.getIcAuthToken()) return;
+      return origLoadData.apply(this, args);
+    };
+    window.__icLoadDataWrapped = true;
+  }
+
+  if (form) {
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const userId = document.getElementById("authUserId").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const apiUrl = (typeof API_URL !== "undefined" && API_URL) || window.API_URL || localStorage.getItem("API_URL") || "";
+
+      if (!apiUrl) {
+        errEl.textContent = "URL API Apps Script belum ditemukan di halaman.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = "Memverifikasi...";
+      errEl.style.display = "none";
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", userId, password })
+        });
+        const data = await res.json();
+        if (!data || !data.ok || !data.token) {
+          throw new Error((data && data.error) || "Login gagal.");
+        }
+        setAuthSession({ token: data.token, userId: data.userId, role: data.role });
+        syncAuthGate();
+        if (typeof loadData === "function") loadData();
+      } catch (err) {
+        errEl.textContent = err.message || "Gagal terhubung ke server.";
+        errEl.style.display = "block";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = "Masuk";
+      }
+    });
+  }
+
+  syncAuthGate();
+})();
+</script>
 </body>
 </html>
