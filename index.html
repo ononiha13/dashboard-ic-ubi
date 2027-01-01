@@ -94,7 +94,7 @@
     .search-box, .field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 13.5px; outline: none; }
     .field:focus, .search-box:focus { border-color: var(--teal); }
     .inline-input, .inline-select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 12.5px; outline: none; }
-    .inline-ket { width: 170px; }
+    .inline-ket { width: 185px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .pic-checks { display: flex; flex-wrap: wrap; gap: 14px; background: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; }
     .pic-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
@@ -375,17 +375,25 @@
     </section>
 
     <section id="view-temuan" class="view">
-      <div class="toolbar">
+      <div class="toolbar-jadwal">
         <input type="text" id="temuanSearch" class="search-box" style="margin:0;" placeholder="Cari kronologi, PIC, atau keterangan..." oninput="renderLogs()" />
         <select id="temuanPeriodeFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
         <select id="temuanGudangFilter" class="field" style="margin:0;" onchange="renderLogs()"></select>
+        <div></div>
+        <input type="password" id="temuanInlinePin" class="field" style="margin:0;" placeholder="PIN Tim IC (update)" />
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Periode</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th><th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Periode</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th>
+              <th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th><th>Aksi</th>
+            </tr>
+          </thead>
           <tbody id="temuanBody"></tbody>
         </table>
       </div>
+      <div class="status-line" id="temuanInlineStatus">Ubah Status (Open / In Progress / Closed) atau Keterangan penyelesaian, lalu klik Simpan.</div>
     </section>
 
     <!-- MODUL PB & FPK -->
@@ -740,7 +748,7 @@
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyJcvnwBtLa3TfoZcJsBDvrAq0gNTGQx7AndkSLwNaVFH17-VkXywVdej7M-mljMMMO/exec";
     const FPK_FORM_URL_PABRIK = "https://docs.google.com/forms/d/e/1FAIpQLSdammBVz-jzPdjmU7jk3HgRNLcZAPX2um6BBV10KEh3cv3dWQ/viewform";
-    const FPK_FORM_URL_HO = ""; // Isi link Form FPK HO jika sudah ditemukan
+    const FPK_FORM_URL_HO = "";
     const GUDANG_LIST = [
       "PROD/Ecer 01", "SPBB/Retur 02", "FG/Retur 03", "FG/Ecer 04", "FG/Titip 05",
       "FG/Retur Pending 06", "SPPBB/Stock ( Sparepart )", "SPBB/Stock ( Bahan Baku + Gilingan )",
@@ -1128,7 +1136,7 @@
     }
 
     async function postApi(payload) {
-      const body = Object.assign({ token: getAuthToken() }, payload);
+      const body = Object.assign({ token: getAuthToken(), userId: localStorage.getItem("IC_AUTH_USER") || "TIM IC" }, payload);
       const res = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1213,6 +1221,28 @@
       const data = await postApi(payload);
       if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("temuanModal"); loadData(); }, 600); }
       else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
+    }
+
+    async function saveTemuanInline(idx, rowIndex) {
+      const pin = document.getElementById("temuanInlinePin").value.trim();
+      const statusEl = document.getElementById("temuanInlineStatus");
+      if (!pin) { statusEl.textContent = "Masukkan PIN Tim IC dulu sebelum Simpan."; return; }
+      const nextStatus = document.getElementById(`tStatus_${idx}`).value;
+      const ketVal = document.getElementById(`tKet_${idx}`).value.trim();
+      statusEl.textContent = "Menyimpan perubahan temuan...";
+      const data = await postApi({
+        type: "update_temuan",
+        rowIndex,
+        Status: nextStatus,
+        Keterangan: ketVal,
+        pin
+      });
+      if (data && data.ok) {
+        statusEl.textContent = `Status temuan baris ${rowIndex} terupdate menjadi ${nextStatus}.`;
+        await loadData();
+      } else {
+        statusEl.textContent = (data && data.error) || "Gagal mengupdate temuan.";
+      }
     }
 
     async function savePb() {
@@ -1435,10 +1465,30 @@
       const tp = document.getElementById("temuanPeriodeFilter").value;
       const tg = document.getElementById("temuanGudangFilter").value;
       const tq = (document.getElementById("temuanSearch").value || "").toLowerCase().trim();
-      const tRows = (state.temuan || []).filter(r => (!tp || getRowMonthKey(r) === tp) && (!tg || r.Gudang === tg) && (!tq || JSON.stringify(r).toLowerCase().includes(tq)));
+      const tRows = (state.temuan || [])
+        .map((r, rawIdx) => ({ row: r, rowIndex: r._rowIndex || rawIdx + 2 }))
+        .filter(({ row: r }) => (!tp || getRowMonthKey(r) === tp) && (!tg || r.Gudang === tg) && (!tq || JSON.stringify(r).toLowerCase().includes(tq)));
       document.getElementById("temuanBody").innerHTML = tRows.length
-        ? tRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Kategori)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Risk)}</td><td>${esc(r.Status)}</td><td>${esc(r.PIC)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
-        : `<tr><td colspan="8" class="empty">Tidak ada data</td></tr>`;
+        ? tRows.map(({ row: r, rowIndex }, idx) => `
+            <tr>
+              <td>${esc(formatRowPeriode(r))}</td>
+              <td>${esc(r.Gudang)}</td>
+              <td>${esc(r.Kategori)}</td>
+              <td>${esc(r.Kronologi)}</td>
+              <td>${esc(r.Risk)}</td>
+              <td>
+                <select class="inline-select" id="tStatus_${idx}">
+                  <option value="Open" ${r.Status === "Open" ? "selected" : ""}>Open</option>
+                  <option value="In Progress" ${r.Status === "In Progress" ? "selected" : ""}>In Progress</option>
+                  <option value="Closed" ${r.Status === "Closed" ? "selected" : ""}>Closed</option>
+                </select>
+              </td>
+              <td>${esc(r.PIC)}</td>
+              <td><input class="inline-input inline-ket" id="tKet_${idx}" value="${esc(r.Keterangan || "")}" placeholder="Hasil / BA / FPK..." /></td>
+              <td><button class="btn btn-sm btn-teal" onclick="saveTemuanInline(${idx}, ${rowIndex})">Simpan</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="9" class="empty">Tidak ada data</td></tr>`;
 
       const iRows = state.iaOdoo || [];
       document.getElementById("iaBody").innerHTML = iRows.length
