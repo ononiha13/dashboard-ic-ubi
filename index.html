@@ -36,7 +36,7 @@
     .brand-title { font-size: 20px; font-weight: 700; }
     .brand-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--teal); margin-top: 2px; }
     .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     .btn:hover { background: var(--surface-hover); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; white-space: nowrap; }
     .btn-primary { background: var(--accent); border-color: var(--accent); }
@@ -90,7 +90,7 @@
     .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 170px; gap: 12px; margin-bottom: 14px; align-items: center; }
     .toolbar-performa { display: grid; grid-template-columns: 1fr 1.5fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: center; }
-    .toolbar-pbfpk { display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 12px; margin-bottom: 14px; align-items: center; }
+    .toolbar-pbfpk { display: grid; grid-template-columns: 1fr 1.3fr auto auto auto; gap: 10px; margin-bottom: 14px; align-items: center; }
     .search-box, .field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 13.5px; outline: none; }
     .field:focus, .search-box:focus { border-color: var(--teal); }
     .inline-input, .inline-select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 12.5px; outline: none; }
@@ -397,7 +397,8 @@
           <button type="button" class="btn btn-teal" id="subtabPbBtn" onclick="switchPbFpkTab('pb')">Pembebanan (PB)</button>
           <button type="button" class="btn" id="subtabFpkBtn" onclick="switchPbFpkTab('fpk')">FPK</button>
         </div>
-        <a class="btn" id="btnOpenFormFpk" href="#" target="_blank" rel="noopener noreferrer">Buka Form FPK</a>
+        <a class="btn btn-teal" id="btnOpenFormFpkPabrik" href="#" target="_blank" rel="noopener noreferrer">Form FPK Pabrik</a>
+        <a class="btn" id="btnOpenFormFpkHo" href="#" target="_blank" rel="noopener noreferrer" onclick="handleHoLinkClick(event)" title="Link FPK HO belum diisi">Form FPK HO (Belum Ada)</a>
       </div>
 
       <div class="kpi-grid-4">
@@ -654,6 +655,11 @@
         <div><label class="modal-label">Nama Karyawan yang di-FPK</label><input id="fpkNama" class="field" /></div>
         <div><label class="modal-label">PIC IC yang Membuka</label><input id="fpkPic" class="field" placeholder="Contoh: Pontianus Sihura" /></div>
       </div>
+      <label class="modal-label">Unit Form FPK</label>
+      <select id="fpkUnit" class="field">
+        <option value="Pabrik">Pabrik</option>
+        <option value="HO">HO (Link menyusul)</option>
+      </select>
       <label class="modal-label">Kronologi (Di-FPK karena apa)</label>
       <textarea id="fpkKronologi" class="field" rows="3"></textarea>
       <label class="modal-label">Rencana Tindak Lanjut</label>
@@ -733,7 +739,8 @@
 
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyJcvnwBtLa3TfoZcJsBDvrAq0gNTGQx7AndkSLwNaVFH17-VkXywVdej7M-mljMMMO/exec";
-    const FPK_FORM_URL = ""; // Isi link Form FPK resmi perusahaan di sini
+    const FPK_FORM_URL_PABRIK = "https://docs.google.com/forms/d/e/1FAIpQLSdammBVz-jzPdjmU7jk3HgRNLcZAPX2um6BBV10KEh3cv3dWQ/viewform";
+    const FPK_FORM_URL_HO = ""; // Isi link Form FPK HO jika sudah ditemukan
     const GUDANG_LIST = [
       "PROD/Ecer 01", "SPBB/Retur 02", "FG/Retur 03", "FG/Ecer 04", "FG/Titip 05",
       "FG/Retur Pending 06", "SPPBB/Stock ( Sparepart )", "SPBB/Stock ( Bahan Baku + Gilingan )",
@@ -976,6 +983,13 @@
       document.getElementById("subtabFpkBtn").className = tab === "fpk" ? "btn btn-teal" : "btn";
     }
 
+    function handleHoLinkClick(e) {
+      if (!FPK_FORM_URL_HO) {
+        e.preventDefault();
+        alert("Link Form FPK HO belum diisi. Sementara gunakan Form FPK Pabrik.");
+      }
+    }
+
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function changeApiUrl() {
@@ -1056,6 +1070,7 @@
 
     function openFpkModal() {
       ["fpkNama", "fpkPic", "fpkKronologi", "fpkRtl", "fpkPin"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("fpkUnit").value = "Pabrik";
       document.getElementById("fpkMsg").textContent = "";
       document.getElementById("fpkModal").classList.add("open");
     }
@@ -1225,6 +1240,10 @@
     async function saveFpk() {
       const msg = document.getElementById("fpkMsg");
       const pin = document.getElementById("fpkPin").value.trim();
+      const unit = document.getElementById("fpkUnit").value;
+      const linkForm = unit === "HO" ? FPK_FORM_URL_HO : FPK_FORM_URL_PABRIK;
+      const rtlRaw = document.getElementById("fpkRtl").value.trim();
+      const rtlWithUnit = rtlRaw ? `[${unit}] ${rtlRaw}` : `[${unit}]`;
       const payload = {
         type: "log_fpk",
         Periode: document.getElementById("fpkPeriode").value,
@@ -1233,8 +1252,8 @@
         Nama_Karyawan: document.getElementById("fpkNama").value.trim(),
         PIC_IC: document.getElementById("fpkPic").value.trim(),
         Kronologi: document.getElementById("fpkKronologi").value.trim(),
-        Rencana_Tindak_Lanjut: document.getElementById("fpkRtl").value.trim(),
-        Link_Form: FPK_FORM_URL,
+        Rencana_Tindak_Lanjut: rtlWithUnit,
+        Link_Form: linkForm,
         Status: "Tercatat",
         pin
       };
@@ -1298,10 +1317,13 @@
         ? fpkRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Nama_Karyawan)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Rencana_Tindak_Lanjut)}</td><td>${esc(r.Status || "Tercatat")}</td></tr>`).join("")
         : `<tr><td colspan="8" class="empty">Belum ada data FPK</td></tr>`;
 
-      const linkBtn = document.getElementById("btnOpenFormFpk");
-      if (linkBtn) {
-        linkBtn.href = FPK_FORM_URL || "#";
-        linkBtn.onclick = FPK_FORM_URL ? null : (e) => { e.preventDefault(); alert("Isi dulu FPK_FORM_URL di index.html."); };
+      const pabrikBtn = document.getElementById("btnOpenFormFpkPabrik");
+      if (pabrikBtn) pabrikBtn.href = FPK_FORM_URL_PABRIK;
+
+      const hoBtn = document.getElementById("btnOpenFormFpkHo");
+      if (hoBtn) {
+        hoBtn.href = FPK_FORM_URL_HO || "#";
+        hoBtn.textContent = FPK_FORM_URL_HO ? "Form FPK HO" : "Form FPK HO (Belum Ada)";
       }
     }
 
