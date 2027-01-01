@@ -30,7 +30,7 @@
     .login-brand-title { font-size: 16px; font-weight: 700; line-height: 1.25; }
     .login-brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--teal); margin-top: 2px; }
     .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .menu-btn { width: 42px; height: 42px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 20px; cursor: pointer; }
     .brand-title { font-size: 20px; font-weight: 700; }
@@ -56,24 +56,28 @@
     .nav-item { display: block; width: 100%; text-align: left; padding: 11px 12px; border-radius: 8px; background: transparent; border: none; color: var(--text); font-size: 14px; cursor: pointer; margin-bottom: 4px; }
     .nav-item.active { background: var(--surface); border-left: 3px solid var(--teal); font-weight: 600; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+    .filter-bar { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto auto; gap: 12px; margin-bottom: 16px; align-items: center; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .kpi-value { font-size: 28px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .rag-dot { width: 16px; height: 16px; border-radius: 999px; display: inline-block; background: #eab308; }
-    .chart-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-    .chart-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
-    .chart-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
-    .chart-box { position: relative; height: 210px; }
+    .kpi-value { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .rag-dot { width: 14px; height: 14px; border-radius: 999px; display: inline-block; background: #eab308; }
+
+    .exec-grid-main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .exec-grid-sub { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr; gap: 14px; margin-bottom: 16px; }
+    .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .chart-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .chart-hint { font-size: 11px; color: var(--muted); }
+    .chart-box-lg { position: relative; height: 270px; }
+    .chart-box-md { position: relative; height: 230px; }
 
     .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 170px; gap: 12px; margin-bottom: 14px; align-items: center; }
     .toolbar-performa { display: grid; grid-template-columns: 1fr 1.5fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: center; }
-    .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
-    .search-box { margin-bottom: 16px; }
-    .field { margin: 6px 0 12px; }
+    .search-box, .field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 13.5px; outline: none; }
+    .field:focus, .search-box:focus { border-color: var(--teal); }
     .inline-input, .inline-select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 12.5px; outline: none; }
-    .inline-input:focus, .inline-select:focus { border-color: var(--teal); }
     .inline-ket { width: 170px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .pic-checks { display: flex; flex-wrap: wrap; gap: 14px; background: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; }
@@ -94,22 +98,29 @@
     .view { display: none; }
     .view.active { display: block; }
     .preview-box { background: #111827; border: 1px dashed #475569; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; }
-    .status-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .status-line { font-size: 12px; color: var(--muted); margin-top: 10px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 600px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .modal-label { font-size: 12px; color: var(--muted); display: block; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
-    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-4, .chart-grid-3 { grid-template-columns: repeat(2, 1fr); } .toolbar-jadwal, .toolbar-performa { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .toolbar-jadwal, .toolbar-performa, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) {
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .exec-grid-main, .exec-grid-sub { grid-template-columns: 1fr; }
+      .toolbar-jadwal, .toolbar-performa { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .filter-bar, .kpi-grid, .toolbar, .toolbar-jadwal, .toolbar-performa, .grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="auth-locked">
   <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <nav class="drawer" id="drawer">
-    <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
+    <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard Audit</button>
     <button class="nav-item" data-view="performa" onclick="switchView('performa')">Performa Gudang (IRA)</button>
     <button class="nav-item" data-view="jadwal" onclick="switchView('jadwal')">Jadwal</button>
     <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname &amp; Selisih</button>
@@ -150,33 +161,92 @@
       </div>
     </header>
 
+    <!-- DASHBOARD AUDIT EXECUTIVE (BERBASIS DIAGRAM) -->
     <section id="view-dashboard" class="view active">
+      <div class="filter-bar">
+        <select id="execPeriodeFilter" class="field" style="margin:0;" onchange="renderDashboard()"></select>
+        <select id="execGudangFilter" class="field" style="margin:0;" onchange="renderDashboard()"></select>
+        <select id="execScaleMode" class="field" style="margin:0;" onchange="renderDashboard()">
+          <option value="linear">Volume: Skala Linear</option>
+          <option value="logarithmic">Volume: Skala Logaritmik</option>
+        </select>
+        <button class="btn" onclick="resetExecFilters()">Reset Filter</button>
+        <button class="btn" onclick="openMasterModal()">Katalog Master Item</button>
+      </div>
+
       <div class="kpi-grid">
-        <div class="card"><div class="kpi-label">Total Item</div><div class="kpi-value" id="kpiTotalItem">-</div></div>
-        <div class="card"><div class="kpi-label">Temuan Open / In Progress</div><div class="kpi-value" id="kpiTemuanOpen">-</div></div>
-        <div class="card"><div class="kpi-label">IRA</div><div class="kpi-value" id="kpiIraText">-</div></div>
-        <div class="card"><div class="kpi-label">Log Selisih</div><div class="kpi-value" id="kpiSelisih">-</div></div>
-        <div class="card"><div class="kpi-label">Audit RAG</div><div class="kpi-value"><span class="rag-dot" id="ragDot"></span><span id="ragLabel">-</span></div></div>
+        <div class="card">
+          <div class="kpi-label">Rata-rata IRA</div>
+          <div class="kpi-value" id="kpiIraText">-</div>
+          <div class="kpi-sub" id="kpiIraSub">Target World-Class &ge; 98%</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Gudang Perlu Atensi</div>
+          <div class="kpi-value" id="kpiGudangRisk">-</div>
+          <div class="kpi-sub" id="kpiGudangRiskSub">IRA &lt; 90% atau ada Fraud/Critical</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Item Selisih (+ / -)</div>
+          <div class="kpi-value" id="kpiSelisih">-</div>
+          <div class="kpi-sub" id="kpiSelisihSub">0 / 0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Temuan Aktif</div>
+          <div class="kpi-value" id="kpiTemuanOpen">-</div>
+          <div class="kpi-sub" id="kpiTemuanSub">Open &amp; In Progress</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Audit RAG</div>
+          <div class="kpi-value"><span class="rag-dot" id="ragDot"></span><span id="ragLabel">-</span></div>
+          <div class="kpi-sub" id="kpiMasterSub">Master: - item</div>
+        </div>
       </div>
 
-      <div class="chart-grid-4">
-        <div class="card"><div class="chart-title">Status Temuan</div><div class="chart-box"><canvas id="chartStatus"></canvas></div></div>
-        <div class="card"><div class="chart-title">Risk Temuan</div><div class="chart-box"><canvas id="chartRisk"></canvas></div></div>
-        <div class="card"><div class="chart-title">Kategori Temuan</div><div class="chart-box"><canvas id="chartKategori"></canvas></div></div>
-        <div class="card"><div class="chart-title">IA Odoo per Gudang (Top 5)</div><div class="chart-box"><canvas id="chartIaGudang"></canvas></div></div>
+      <div class="exec-grid-main">
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title">Tren IRA Gudang per Periode</div>
+            <div class="chart-hint">Garis putus: 98% (Optimal) &amp; 80% (Kritis)</div>
+          </div>
+          <div class="chart-box-lg"><canvas id="chartTrenIra"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title">Ranking IRA per Gudang (Terendah ke Tertinggi)</div>
+            <div class="chart-hint">Klik bar untuk drill-down</div>
+          </div>
+          <div class="chart-box-lg"><canvas id="chartRankingGudang"></canvas></div>
+        </div>
       </div>
 
-      <div class="chart-grid-3">
-        <div class="card"><div class="chart-title">Komposisi Selisih</div><div class="chart-box"><canvas id="chartSelisihType"></canvas></div></div>
-        <div class="card"><div class="chart-title">Penyelesaian Temuan</div><div class="chart-box"><canvas id="chartTemuanDone"></canvas></div></div>
-        <div class="card"><div class="chart-title">Item per Satuan (Top 5)</div><div class="chart-box"><canvas id="chartSatuan"></canvas></div></div>
+      <div class="exec-grid-sub">
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title">Top Item Paling Sering Selisih</div>
+            <div class="chart-hint" id="topItemHint">Frekuensi LOG_SELISIH</div>
+          </div>
+          <div class="chart-box-md"><canvas id="chartTopItems"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title">Komposisi Selisih</div>
+            <div class="chart-hint">Lebih (+) vs Kurang (-)</div>
+          </div>
+          <div class="chart-box-md"><canvas id="chartSelisihType"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title">Risiko &amp; Status Temuan</div>
+            <div class="chart-hint">Fraud / Critical / Open</div>
+          </div>
+          <div class="chart-box-md"><canvas id="chartRiskStatus"></canvas></div>
+        </div>
       </div>
 
-      <input type="text" id="searchInput" class="search-box" placeholder="Cari nama item atau satuan..." oninput="renderMasterTable()" />
-      <div class="table-wrap">
-        <table><thead><tr><th>No</th><th>Item / Produk</th><th>Satuan</th></tr></thead><tbody id="masterBody"></tbody></table>
+      <div class="status-line">
+        <span id="statusLine">Siap</span>
+        <span>Tip: Klik batang Gudang pada Ranking IRA untuk membuka Log Selisih &amp; Temuan gudang terkait.</span>
       </div>
-      <div class="status-line" id="statusLine">Siap</div>
     </section>
 
     <section id="view-performa" class="view">
@@ -286,6 +356,20 @@
         </table>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL KATALOG MASTER ITEM -->
+  <div class="modal-backdrop" id="masterModal">
+    <div class="modal" style="max-width:780px;">
+      <h3 style="margin-bottom:10px;">Katalog Master Item</h3>
+      <input type="text" id="searchInput" class="search-box" placeholder="Cari nama item atau satuan..." oninput="renderMasterTable()" />
+      <div class="table-wrap" style="max-height:420px;">
+        <table><thead><tr><th>No</th><th>Item / Produk</th><th>Satuan</th></tr></thead><tbody id="masterBody"></tbody></table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('masterModal')">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL INPUT REKAP IRA -->
@@ -604,6 +688,11 @@
       document.getElementById("authModal").classList.add("open");
     }
 
+    function openMasterModal() {
+      renderMasterTable();
+      document.getElementById("masterModal").classList.add("open");
+    }
+
     window.icLogout = function () {
       if (!confirm("Yakin mau logout dari Portal IC?")) return;
       try {
@@ -658,6 +747,7 @@
 
     function initGudangSelects() {
       const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      document.getElementById("execGudangFilter").innerHTML = `<option value="">Semua Gudang (15 Gudang)</option>` + opts;
       document.getElementById("performaGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("jadwalGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
@@ -728,12 +818,19 @@
       });
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
-      ["performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
+      ["execPeriodeFilter", "performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = filterOpts;
         if (prev && BULAN_LIST.some(b => b.value === prev)) el.value = prev;
       });
+    }
+
+    function resetExecFilters() {
+      document.getElementById("execPeriodeFilter").value = "";
+      document.getElementById("execGudangFilter").value = "";
+      document.getElementById("execScaleMode").value = "linear";
+      renderDashboard();
     }
 
     function toggleDrawer(open) {
@@ -1152,77 +1249,252 @@
         : `<tr><td colspan="6" class="empty">Tidak ada data</td></tr>`;
     }
 
-    function renderChart(id, type, labels, values, colors) {
-      const ctx = document.getElementById(id);
-      if (!ctx || typeof Chart === "undefined") return;
-      if (charts[id]) charts[id].destroy();
-      charts[id] = new Chart(ctx, {
-        type,
-        data: { labels, datasets: [{ data: values, backgroundColor: colors || ["#14b8a6", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"], borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10 } } } }
-      });
+    function destroyChart(id) {
+      if (charts[id]) { charts[id].destroy(); delete charts[id]; }
     }
 
     function renderDashboard() {
+      const pFilter = document.getElementById("execPeriodeFilter").value;
+      const gFilter = document.getElementById("execGudangFilter").value;
+      const scaleMode = document.getElementById("execScaleMode").value || "linear";
+
       const master = state.masterItem || [];
-      const temuan = state.temuan || [];
-      const selisih = state.selisih || [];
-      const ia = state.iaOdoo || [];
-      const performa = state.performaGudang || [];
+      const performaAll = state.performaGudang || [];
+      const selisihAll = state.selisih || [];
+      const temuanAll = state.temuan || [];
 
-      const openCount = temuan.filter(r => String(r.Status || "").toLowerCase() !== "closed").length;
-      const closedCount = temuan.length - openCount;
-      document.getElementById("kpiTotalItem").textContent = master.length;
-      document.getElementById("kpiTemuanOpen").textContent = openCount;
-      document.getElementById("kpiSelisih").textContent = selisih.length;
+      const performaFiltered = performaAll.filter(r => {
+        if (pFilter && bulanLabelToKey(r.Periode) !== pFilter) return false;
+        if (gFilter && String(r.Gudang || "") !== gFilter) return false;
+        return true;
+      });
+      const selisihFiltered = selisihAll.filter(r => {
+        if (pFilter && getRowMonthKey(r) !== pFilter) return false;
+        if (gFilter && String(r.Gudang || "") !== gFilter) return false;
+        return true;
+      });
+      const temuanFiltered = temuanAll.filter(r => {
+        if (pFilter && getRowMonthKey(r) !== pFilter) return false;
+        if (gFilter && String(r.Gudang || "") !== gFilter) return false;
+        return true;
+      });
 
-      const iraEntries = performa.filter(r => r.IRA !== null && r.IRA !== undefined);
+      const iraEntries = performaFiltered.filter(r => r.IRA !== null && r.IRA !== undefined);
       const avgIra = iraEntries.length
-        ? `${(iraEntries.reduce((acc, r) => acc + Number(r.IRA), 0) / iraEntries.length).toFixed(1)}%`
-        : (master.length ? `${(((master.length - selisih.length) / master.length) * 100).toFixed(1)}%` : "-");
-      document.getElementById("kpiIraText").textContent = avgIra;
+        ? (iraEntries.reduce((acc, r) => acc + Number(r.IRA), 0) / iraEntries.length)
+        : null;
+      document.getElementById("kpiIraText").textContent = avgIra !== null ? `${avgIra.toFixed(1)}%` : "-";
+
+      const riskGudangCount = performaFiltered.filter(r =>
+        (r.IRA !== null && Number(r.IRA) < 90) || Number(r.Fraud_Critical || 0) > 0
+      ).length;
+      document.getElementById("kpiGudangRisk").textContent = riskGudangCount;
+
+      const posCount = selisihFiltered.filter(r => Number(r.Selisih) > 0).length;
+      const negCount = selisihFiltered.filter(r => Number(r.Selisih) < 0).length;
+      document.getElementById("kpiSelisih").textContent = selisihFiltered.length;
+      document.getElementById("kpiSelisihSub").textContent = `+${posCount} Lebih / -${negCount} Kurang`;
+
+      const openTemuan = temuanFiltered.filter(r => String(r.Status || "").toLowerCase() !== "closed");
+      const fraudCritOpen = openTemuan.filter(r =>
+        /fraud/i.test(String(r.Kategori || "")) || String(r.Risk || "").toLowerCase() === "critical"
+      ).length;
+      document.getElementById("kpiTemuanOpen").textContent = openTemuan.length;
+      document.getElementById("kpiTemuanSub").textContent = `${fraudCritOpen} Fraud / Critical aktif`;
+      document.getElementById("kpiMasterSub").textContent = `Master: ${master.length} item`;
 
       const ragDot = document.getElementById("ragDot");
       const ragLabel = document.getElementById("ragLabel");
-      if (temuan.some(r => String(r.Risk || "").toLowerCase() === "critical" && String(r.Status || "").toLowerCase() !== "closed")) {
+      if (fraudCritOpen > 0 || (avgIra !== null && avgIra < 80)) {
         ragDot.style.background = "#ef4444"; ragLabel.textContent = "RED";
-      } else if (openCount > 0) {
+      } else if (openTemuan.length > 0 || (avgIra !== null && avgIra < 90)) {
         ragDot.style.background = "#eab308"; ragLabel.textContent = "AMBER";
       } else {
         ragDot.style.background = "#22c55e"; ragLabel.textContent = "GREEN";
       }
 
-      const countBy = (arr, key) => {
-        const m = {};
-        arr.forEach(r => { const k = String(r[key] || "Lainnya"); m[k] = (m[k] || 0) + 1; });
-        return m;
-      };
-      const stMap = countBy(temuan, "Status");
-      renderChart("chartStatus", "bar", Object.keys(stMap), Object.values(stMap));
-      const rkMap = countBy(temuan, "Risk");
-      renderChart("chartRisk", "bar", Object.keys(rkMap), Object.values(rkMap));
-      const ktMap = countBy(temuan, "Kategori");
-      renderChart("chartKategori", "doughnut", Object.keys(ktMap), Object.values(ktMap));
+      // 1. Tren IRA per Periode (Line + Threshold 98% & 80%)
+      const trenSource = performaAll.filter(r => (!gFilter || String(r.Gudang || "") === gFilter) && r.IRA !== null && r.IRA !== undefined);
+      const trenLabels = BULAN_LIST.map(b => b.label);
+      const trenValues = BULAN_LIST.map(b => {
+        const rows = trenSource.filter(r => bulanLabelToKey(r.Periode) === b.value);
+        if (!rows.length) return null;
+        return Number((rows.reduce((a, x) => a + Number(x.IRA), 0) / rows.length).toFixed(2));
+      });
+      destroyChart("chartTrenIra");
+      const trenCtx = document.getElementById("chartTrenIra");
+      if (trenCtx && typeof Chart !== "undefined") {
+        charts["chartTrenIra"] = new Chart(trenCtx, {
+          type: "line",
+          data: {
+            labels: trenLabels,
+            datasets: [
+              {
+                label: "Rata-rata IRA (%)",
+                data: trenValues,
+                borderColor: "#14b8a6",
+                backgroundColor: "rgba(20,184,166,0.16)",
+                fill: true,
+                tension: 0.3,
+                spanGaps: true,
+                pointRadius: 4
+              },
+              {
+                label: "Target Optimal (98%)",
+                data: trenLabels.map(() => 98),
+                borderColor: "rgba(34,197,94,0.65)",
+                borderDash: [6, 6],
+                pointRadius: 0,
+                fill: false
+              },
+              {
+                label: "Batas Kritis (80%)",
+                data: trenLabels.map(() => 80),
+                borderColor: "rgba(239,68,68,0.7)",
+                borderDash: [4, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "rgba(148,163,184,0.12)" } },
+              x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10 } } }
+          }
+        });
+      }
 
-      const iaMap = countBy(ia, "Gudang");
-      const iaTop = Object.entries(iaMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      renderChart("chartIaGudang", "bar", iaTop.map(x => x[0]), iaTop.map(x => x[1]));
+      // 2. Ranking IRA per Gudang (Terendah ke Tertinggi)
+      const gMap = {};
+      performaFiltered.forEach(r => {
+        if (r.IRA === null || r.IRA === undefined) return;
+        const g = String(r.Gudang || "");
+        if (!gMap[g]) gMap[g] = [];
+        gMap[g].push(Number(r.IRA));
+      });
+      const ranking = Object.entries(gMap)
+        .map(([g, arr]) => ({ gudang: g, ira: Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) }))
+        .sort((a, b) => a.ira - b.ira);
+      destroyChart("chartRankingGudang");
+      const rankCtx = document.getElementById("chartRankingGudang");
+      if (rankCtx && typeof Chart !== "undefined") {
+        charts["chartRankingGudang"] = new Chart(rankCtx, {
+          type: "bar",
+          data: {
+            labels: ranking.map(x => x.gudang),
+            datasets: [{
+              label: "IRA (%)",
+              data: ranking.map(x => x.ira),
+              backgroundColor: ranking.map(x => x.ira >= 98 ? "#22c55e" : x.ira >= 90 ? "#14b8a6" : x.ira >= 80 ? "#eab308" : "#ef4444"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (!elements || !elements.length) return;
+              const picked = ranking[elements[0].index];
+              if (picked) drillDownGudang(pFilter ? BULAN_LIST.find(b => b.value === pFilter)?.label || "" : "", picked.gudang);
+            },
+            scales: {
+              x: { min: 0, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "rgba(148,163,184,0.12)" } },
+              y: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
 
-      const neg = selisih.filter(r => Number(r.Selisih) < 0).length;
-      const pos = selisih.filter(r => Number(r.Selisih) > 0).length;
-      const zero = selisih.filter(r => Number(r.Selisih) === 0).length;
-      renderChart("chartSelisihType", "doughnut", ["Kurang (-)", "Lebih (+)", "Nol (0)"], [neg, pos, zero], ["#ef4444", "#14b8a6", "#64748b"]);
+      // 3. Top Item Paling Sering Selisih (Linear / Logaritmik)
+      const itemFreq = {};
+      selisihFiltered.forEach(r => {
+        const name = String(r.Product || "Tanpa Nama").trim();
+        itemFreq[name] = (itemFreq[name] || 0) + 1;
+      });
+      const topItems = Object.entries(itemFreq).sort((a, b) => b[1] - a[1]).slice(0, 7);
+      document.getElementById("topItemHint").textContent = scaleMode === "logarithmic" ? "Skala Logaritmik" : "Frekuensi LOG_SELISIH";
+      destroyChart("chartTopItems");
+      const itemCtx = document.getElementById("chartTopItems");
+      if (itemCtx && typeof Chart !== "undefined") {
+        charts["chartTopItems"] = new Chart(itemCtx, {
+          type: "bar",
+          data: {
+            labels: topItems.map(x => x[0].length > 26 ? x[0].slice(0, 26) + "…" : x[0]),
+            datasets: [{
+              label: "Kemunculan Selisih",
+              data: topItems.map(x => x[1]),
+              backgroundColor: "#3b82f6",
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { type: scaleMode === "logarithmic" ? "logarithmic" : "linear", ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+              y: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
 
-      renderChart("chartTemuanDone", "doughnut", ["Closed", "Open / In Progress"], [closedCount, openCount], ["#22c55e", "#f59e0b"]);
+      // 4. Komposisi Selisih (+ / - / 0)
+      const zeroCount = selisihFiltered.filter(r => Number(r.Selisih) === 0).length;
+      destroyChart("chartSelisihType");
+      const selCtx = document.getElementById("chartSelisihType");
+      if (selCtx && typeof Chart !== "undefined") {
+        charts["chartSelisihType"] = new Chart(selCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["Lebih (+)", "Kurang (-)", "Nol (0)"],
+            datasets: [{ data: [posCount, negCount, zeroCount], backgroundColor: ["#14b8a6", "#ef4444", "#64748b"], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 10 } } } }
+        });
+      }
 
-      const satMap = countBy(master, "Satuan");
-      const satTop = Object.entries(satMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      renderChart("chartSatuan", "doughnut", satTop.map(x => x[0]), satTop.map(x => x[1]));
+      // 5. Risiko & Status Temuan
+      const fraudCount = temuanFiltered.filter(r => /fraud/i.test(String(r.Kategori || ""))).length;
+      const critCount = temuanFiltered.filter(r => String(r.Risk || "").toLowerCase() === "critical").length;
+      const closedCount = temuanFiltered.filter(r => String(r.Status || "").toLowerCase() === "closed").length;
+      destroyChart("chartRiskStatus");
+      const rsCtx = document.getElementById("chartRiskStatus");
+      if (rsCtx && typeof Chart !== "undefined") {
+        charts["chartRiskStatus"] = new Chart(rsCtx, {
+          type: "bar",
+          data: {
+            labels: ["Open/WIP", "Closed", "Fraud", "Critical"],
+            datasets: [{
+              label: "Jumlah",
+              data: [openTemuan.length, closedCount, fraudCount, critCount],
+              backgroundColor: ["#f59e0b", "#22c55e", "#ef4444", "#dc2626"],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { type: scaleMode === "logarithmic" ? "logarithmic" : "linear", beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+              x: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
 
       const list = document.getElementById("masterLookupList");
       if (list) list.innerHTML = master.slice(0, 500).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
 
-      renderMasterTable();
       renderPerformaGudang();
       renderJadwal();
       renderLogs();
