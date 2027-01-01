@@ -91,7 +91,6 @@
     .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 170px; gap: 12px; margin-bottom: 14px; align-items: center; }
     .toolbar-performa { display: grid; grid-template-columns: 1fr 1.5fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: center; }
     .toolbar-pbfpk { display: grid; grid-template-columns: 1fr 1.3fr auto auto auto; gap: 10px; margin-bottom: 14px; align-items: center; }
-    .toolbar-katpb { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 12px; margin-bottom: 14px; align-items: center; }
     .search-box, .field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 13.5px; outline: none; }
     .field:focus, .search-box:focus { border-color: var(--teal); }
     .inline-input, .inline-select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 12.5px; outline: none; }
@@ -103,6 +102,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; background: rgba(15,23,42,.45); }
+    .kat-table { max-width: 560px; }
     .kat-table th, .kat-table td { border: 1px solid var(--border); }
     .kat-name { font-weight: 700; letter-spacing: 0.02em; }
     tr.clickable-row { cursor: pointer; }
@@ -129,10 +129,10 @@
       .filter-bar { grid-template-columns: 1fr 1fr; }
       .kpi-grid, .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
       .exec-grid-main, .exec-grid-sub { grid-template-columns: 1fr; }
-      .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk, .toolbar-katpb { grid-template-columns: 1fr 1fr; }
+      .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 640px) {
-      .filter-bar, .kpi-grid, .kpi-grid-4, .toolbar, .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk, .toolbar-katpb, .grid-2 { grid-template-columns: 1fr; }
+      .filter-bar, .kpi-grid, .kpi-grid-4, .toolbar, .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk, .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -461,23 +461,14 @@
       </div>
     </section>
 
-    <!-- MODUL REKAPAN KATEGORI PB -->
+    <!-- MODUL INFORMASI KATEGORI PB -->
     <section id="view-kategoripb" class="view">
-      <div class="toolbar-katpb">
-        <select id="katPbPeriodeFilter" class="field" style="margin:0;" onchange="renderKategoriPb()"></select>
-        <select id="katPbGudangFilter" class="field" style="margin:0;" onchange="renderKategoriPb()"></select>
-        <div class="status-line" style="margin:0;" id="katPbSummary">Rekapan otomatis dari PEMBEBANAN_PB</div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="kat-table">
+      <div class="table-wrap kat-table">
+        <table>
           <thead>
             <tr>
-              <th style="width:240px;">Kategori PB</th>
-              <th style="width:220px;">Alias / Catatan</th>
-              <th style="width:120px;">Jumlah Baris</th>
-              <th style="width:180px;">Total Nominal (Rp)</th>
-              <th style="width:100px;">%</th>
+              <th>Kategori PB</th>
+              <th>Catatan</th>
             </tr>
           </thead>
           <tbody id="kategoriPbBody"></tbody>
@@ -789,18 +780,18 @@
       { value: "07", label: "Juli" }, { value: "08", label: "Agustus" }, { value: "09", label: "September" },
       { value: "10", label: "Oktober" }, { value: "11", label: "November" }, { value: "12", label: "Desember" }
     ];
-    // Dikunci persis urutan & pasangan alias pada foto referensi
-    const KATEGORI_PB_CONFIG = [
-      { key: "ELECTRICAL BOX", alias: "box multi", keywords: ["box multi", "electrical box"] },
-      { key: "FITTING", alias: "", keywords: ["fitting"] },
-      { key: "INBOW OUTBOW", alias: "t dus, klem, sok", keywords: ["inbow", "outbow", "t dus", "tdus", "klem", "sok"] },
-      { key: "LAMPU LED", alias: "", keywords: ["lampu led", "led"] },
-      { key: "MCB", alias: "box mcb", keywords: ["box mcb", "mcb"] },
-      { key: "ROLL CABLE", alias: "", keywords: ["roll cable", "kabel roll"] },
-      { key: "SAKLAR", alias: "", keywords: ["saklar"] },
-      { key: "SENTER", alias: "", keywords: ["senter"] },
-      { key: "STEKER", alias: "", keywords: ["steker"] },
-      { key: "STOP KONTAK", alias: "", keywords: ["stop kontak"] }
+    // Tabel informasi 2 kolom: urutan dan catatan dikunci sesuai referensi
+    const KATEGORI_PB_TABLE = [
+      ["ELECTRICAL BOX", "box multi"],
+      ["FITTING", ""],
+      ["INBOW OUTBOW", "t dus, klem, sok"],
+      ["LAMPU LED", ""],
+      ["MCB", "box mcb"],
+      ["ROLL CABLE", ""],
+      ["SAKLAR", ""],
+      ["SENTER", ""],
+      ["STEKER", ""],
+      ["STOP KONTAK", ""]
     ];
     try {
       Object.keys(localStorage).forEach(k => {
@@ -926,7 +917,6 @@
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("temuanGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("pbfpkGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
-      document.getElementById("katPbGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       ["pGudang", "jGudang", "sGudang", "tGudang", "pbGudang", "fpkGudang", "iGudang"].forEach(id => {
         document.getElementById(id).innerHTML = opts;
       });
@@ -991,7 +981,7 @@
       });
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
-      ["execPeriodeFilter", "performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter", "pbfpkPeriodeFilter", "katPbPeriodeFilter"].forEach(id => {
+      ["execPeriodeFilter", "performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter", "pbfpkPeriodeFilter"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = filterOpts;
@@ -1062,72 +1052,15 @@
       return m ? { kode: m[1].trim(), product: m[2].trim() } : { kode: "", product: str };
     }
 
-    function classifyKategoriPb(itemText) {
-      const s = String(itemText || "").toLowerCase();
-      for (let i = 0; i < KATEGORI_PB_CONFIG.length; i++) {
-        const cfg = KATEGORI_PB_CONFIG[i];
-        if (cfg.keywords.some(kw => s.includes(kw))) return cfg.key;
-      }
-      return "LAINNYA";
-    }
-
     function renderKategoriPb() {
-      const p = document.getElementById("katPbPeriodeFilter").value;
-      const g = document.getElementById("katPbGudangFilter").value;
-      const rows = (state.pembebananPb || []).filter(r => (!p || getRowMonthKey(r) === p) && (!g || r.Gudang === g));
-
-      const stats = {};
-      KATEGORI_PB_CONFIG.forEach(cfg => { stats[cfg.key] = { count: 0, total: 0 }; });
-      stats["LAINNYA"] = { count: 0, total: 0 };
-
-      let grandTotal = 0;
-      rows.forEach(r => {
-        const nom = Number(r.Total_Rupiah) || 0;
-        const cat = classifyKategoriPb(r.Item_Dibebankan);
-        stats[cat].count += 1;
-        stats[cat].total += nom;
-        grandTotal += nom;
-      });
-
       const body = document.getElementById("kategoriPbBody");
-      const lines = KATEGORI_PB_CONFIG.map(cfg => {
-        const st = stats[cfg.key];
-        const pct = grandTotal > 0 ? ((st.total / grandTotal) * 100).toFixed(1) + "%" : "0.0%";
-        return `
-          <tr>
-            <td class="kat-name">${esc(cfg.key)}</td>
-            <td>${esc(cfg.alias)}</td>
-            <td>${st.count}</td>
-            <td>Rp ${st.total.toLocaleString("id-ID")}</td>
-            <td>${pct}</td>
-          </tr>
-        `;
-      });
-
-      const other = stats["LAINNYA"];
-      const otherPct = grandTotal > 0 ? ((other.total / grandTotal) * 100).toFixed(1) + "%" : "0.0%";
-      lines.push(`
-        <tr style="background:rgba(15,23,42,.45);">
-          <td class="kat-name">LAINNYA</td>
-          <td>belum termapping</td>
-          <td>${other.count}</td>
-          <td>Rp ${other.total.toLocaleString("id-ID")}</td>
-          <td>${otherPct}</td>
+      if (!body) return;
+      body.innerHTML = KATEGORI_PB_TABLE.map(([kategori, catatan]) => `
+        <tr>
+          <td class="kat-name">${esc(kategori)}</td>
+          <td>${esc(catatan)}</td>
         </tr>
-      `);
-
-      lines.push(`
-        <tr style="font-weight:700;background:rgba(20,184,166,.12);">
-          <td>TOTAL</td>
-          <td></td>
-          <td>${rows.length}</td>
-          <td>Rp ${grandTotal.toLocaleString("id-ID")}</td>
-          <td>${rows.length ? "100.0%" : "0.0%"}</td>
-        </tr>
-      `);
-
-      body.innerHTML = lines.join("");
-      document.getElementById("katPbSummary").textContent = `${rows.length} baris PB • Total Rp ${grandTotal.toLocaleString("id-ID")}`;
+      `).join("");
     }
 
     function openPerformaModal() {
@@ -1466,8 +1399,6 @@
         hoBtn.href = FPK_FORM_URL_HO || "#";
         hoBtn.textContent = FPK_FORM_URL_HO ? "Form FPK HO" : "Form FPK HO (Belum Ada)";
       }
-
-      renderKategoriPb();
     }
 
     function renderPerformaGudang() {
@@ -1900,6 +1831,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       initGudangSelects();
       initPeriodeSelects();
+      renderKategoriPb();
       syncUserBadge();
       loadData();
     });
