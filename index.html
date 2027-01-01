@@ -68,6 +68,7 @@
 
     .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 170px; gap: 12px; margin-bottom: 14px; align-items: center; }
+    .toolbar-performa { display: grid; grid-template-columns: 1fr 1.5fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: center; }
     .search-box, .field { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 14px; outline: none; }
     .search-box { margin-bottom: 16px; }
     .field { margin: 6px 0 12px; }
@@ -81,6 +82,14 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; background: rgba(15,23,42,.45); }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover { background: var(--surface-hover); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-wc { background: rgba(34,197,94,.18); color: #86efac; }
+    .badge-acc { background: rgba(20,184,166,.18); color: #5eead4; }
+    .badge-sub { background: rgba(234,179,8,.18); color: #fde047; }
+    .badge-crit { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .badge-alert { background: rgba(239,68,68,.22); color: #fecaca; margin-left: 6px; }
     .empty { text-align: center; color: var(--muted); padding: 24px; }
     .view { display: none; }
     .view.active { display: block; }
@@ -93,14 +102,15 @@
     .modal-label { font-size: 12px; color: var(--muted); display: block; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
-    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-4, .chart-grid-3 { grid-template-columns: repeat(2, 1fr); } .toolbar-jadwal { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .toolbar-jadwal, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-4, .chart-grid-3 { grid-template-columns: repeat(2, 1fr); } .toolbar-jadwal, .toolbar-performa { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { .kpi-grid, .chart-grid-4, .chart-grid-3, .toolbar, .toolbar-jadwal, .toolbar-performa, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body class="auth-locked">
   <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <nav class="drawer" id="drawer">
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
+    <button class="nav-item" data-view="performa" onclick="switchView('performa')">Performa Gudang (IRA)</button>
     <button class="nav-item" data-view="jadwal" onclick="switchView('jadwal')">Jadwal</button>
     <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname &amp; Selisih</button>
     <button class="nav-item" data-view="temuan" onclick="switchView('temuan')">Temuan Audit</button>
@@ -118,6 +128,7 @@
         </div>
       </div>
       <div class="actions">
+        <button class="btn btn-teal" id="btnInputPerforma" style="display:none;" onclick="openPerformaModal()">Input Rekap IRA</button>
         <button class="btn btn-teal" id="btnInputJadwal" style="display:none;" onclick="openJadwalModal()">Input Jadwal</button>
         <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
         <button class="btn btn-teal" id="btnInputTemuan" style="display:none;" onclick="openTemuanModal()">Input Temuan</button>
@@ -166,6 +177,48 @@
         <table><thead><tr><th>No</th><th>Item / Produk</th><th>Satuan</th></tr></thead><tbody id="masterBody"></tbody></table>
       </div>
       <div class="status-line" id="statusLine">Siap</div>
+    </section>
+
+    <section id="view-performa" class="view">
+      <div class="toolbar-performa">
+        <select id="performaPeriodeFilter" class="field" style="margin:0;" onchange="renderPerformaGudang()"></select>
+        <select id="performaGudangFilter" class="field" style="margin:0;" onchange="renderPerformaGudang()"></select>
+        <select id="performaKategoriFilter" class="field" style="margin:0;" onchange="renderPerformaGudang()">
+          <option value="">Semua Kategori IRA</option>
+          <option value="World-Class">World-Class (&ge; 98%)</option>
+          <option value="Acceptable">Acceptable (90% - 97%)</option>
+          <option value="Substandard">Substandard (80% - 89%)</option>
+          <option value="Critical">Critical (&lt; 80%)</option>
+        </select>
+        <label class="pic-check" style="margin:0;padding:10px 12px;background:#111827;border:1px solid var(--border);border-radius:10px;">
+          <input type="checkbox" id="performaAlertOnly" onchange="renderPerformaGudang()" /> Fraud / Critical
+        </label>
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th><th>Gudang</th><th>Total Item</th><th>Selisih (+)</th><th>Selisih (-)</th>
+              <th>IRA</th><th>Kategori</th><th>Action Required</th><th>Alert Temuan</th>
+            </tr>
+          </thead>
+          <tbody id="performaBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="chart-title">Standar Indikator Akurasi (IRA)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rentang IRA</th><th>Kategori</th><th>Status</th><th>Action Required</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>&ge; 98%</td><td><span class="badge badge-wc">World-Class</span></td><td>Optimal</td><td>Lanjutkan Routine Cycle Count</td><td>Kondisi Optimal</td></tr>
+              <tr><td>90% &ndash; 97%</td><td><span class="badge badge-acc">Acceptable</span></td><td>Tolerabel</td><td>Penelusuran Selisih Ringan</td><td>Batas Toleransi</td></tr>
+              <tr><td>80% &ndash; 89%</td><td><span class="badge badge-sub">Substandard</span></td><td>Warning</td><td>Evaluasi Selisih &amp; Laporan Perbaikan</td><td>Butuh Perbaikan</td></tr>
+              <tr><td>&lt; 80%</td><td><span class="badge badge-crit">Critical</span></td><td>High Risk</td><td>Supervisi Ketat &amp; Opname Prioritas</td><td>Perlu Tindak Lanjut</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section id="view-jadwal" class="view">
@@ -233,6 +286,43 @@
         </table>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL INPUT REKAP IRA -->
+  <div class="modal-backdrop" id="performaModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Input Rekap Performa Gudang (IRA)</h3>
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Periode (Bulan)</label>
+          <select id="pPeriode" class="field"></select>
+        </div>
+        <div>
+          <label class="modal-label">Gudang</label>
+          <select id="pGudang" class="field"></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="modal-label">Total Item Diopname</label>
+          <input id="pTotalItem" type="number" min="0" class="field" placeholder="Contoh: 500" oninput="previewIraInput()" />
+        </div>
+        <div>
+          <label class="modal-label">Jumlah Item Selisih</label>
+          <input id="pSelisihItem" type="number" min="0" class="field" placeholder="Contoh: 35" oninput="previewIraInput()" />
+        </div>
+      </div>
+      <label class="modal-label">Override IRA (%) — opsional</label>
+      <input id="pAkurasi" type="number" step="0.01" min="0" max="100" class="field" placeholder="Kosongkan untuk hitung otomatis" oninput="previewIraInput()" />
+      <div class="preview-box" id="pPreview">Estimasi IRA: <b>-</b></div>
+      <label class="modal-label">Keterangan</label>
+      <input id="pKet" class="field" placeholder="Catatan evaluasi gudang..." />
+      <div class="modal-msg" id="pMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('performaModal')">Batal</button>
+        <button class="btn btn-primary" onclick="savePerformaGudang()">Save</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL INPUT JADWAL -->
@@ -364,7 +454,7 @@
       <select id="tPic" class="field">
         <option value="Pontianus Sihura">Pontianus Sihura</option>
         <option value="Ade Kurniawan">Ade Kurniawan</option>
-        <label class="pic-check"><option value="Galang Bima Ramdhan">Galang Bima Ramdhan</option></label>
+        <option value="Galang Bima Ramdhan">Galang Bima Ramdhan</option>
       </select>
       <label class="modal-label">Keterangan</label>
       <input id="tKet" class="field" placeholder="Tulis detail keterangan..." />
@@ -468,18 +558,14 @@
     } catch (_) {}
     let apiUrl = DEFAULT_API;
 
-    let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [] };
+    let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [], performaGudang: [] };
     let importedRows = [];
     let resolvedItem = { kode: "", product: "" };
     let manualSelisih = null;
     const charts = {};
 
-    function getAuthRole() {
-      return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase();
-    }
-    function getAuthToken() {
-      return localStorage.getItem("IC_AUTH_TOKEN") || "";
-    }
+    function getAuthRole() { return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase(); }
+    function getAuthToken() { return localStorage.getItem("IC_AUTH_TOKEN") || ""; }
 
     function syncUserBadge() {
       const chip = document.getElementById("userChip");
@@ -547,9 +633,7 @@
           return;
         }
         const resolvedUser = (data.userId || userId).trim();
-        const resolvedRole = resolvedUser.toLowerCase() === "admin"
-          ? "admin"
-          : (data.role || "viewer").toLowerCase();
+        const resolvedRole = resolvedUser.toLowerCase() === "admin" ? "admin" : (data.role || "viewer").toLowerCase();
         localStorage.setItem("IC_AUTH_TOKEN", data.token);
         localStorage.setItem("IC_AUTH_USER", resolvedUser);
         localStorage.setItem("IC_AUTH_ROLE", resolvedRole);
@@ -574,9 +658,11 @@
 
     function initGudangSelects() {
       const opts = GUDANG_LIST.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      document.getElementById("performaGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("jadwalGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("temuanGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
+      document.getElementById("pGudang").innerHTML = opts;
       document.getElementById("jGudang").innerHTML = opts;
       document.getElementById("sGudang").innerHTML = opts;
       document.getElementById("tGudang").innerHTML = opts;
@@ -634,7 +720,7 @@
       jEl.innerHTML = opts;
       jEl.value = prevJ || nextMonthLabel;
 
-      ["sPeriode", "tPeriode"].forEach(id => {
+      ["pPeriode", "sPeriode", "tPeriode"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = opts;
@@ -642,7 +728,7 @@
       });
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
-      ["jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
+      ["performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = filterOpts;
@@ -659,6 +745,7 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + view).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.getElementById("btnInputPerforma").style.display = view === "performa" ? "inline-block" : "none";
       document.getElementById("btnInputJadwal").style.display = view === "jadwal" ? "inline-block" : "none";
       document.getElementById("btnInputSelisih").style.display = view === "selisih" ? "inline-block" : "none";
       document.getElementById("btnInputTemuan").style.display = view === "temuan" ? "inline-block" : "none";
@@ -685,6 +772,31 @@
       const str = String(raw || "").trim();
       const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
       return m ? { kode: m[1].trim(), product: m[2].trim() } : { kode: "", product: str };
+    }
+
+    function openPerformaModal() {
+      document.getElementById("pTotalItem").value = "";
+      document.getElementById("pSelisihItem").value = "";
+      document.getElementById("pAkurasi").value = "";
+      document.getElementById("pKet").value = "";
+      document.getElementById("pMsg").textContent = "";
+      document.getElementById("pPreview").innerHTML = "Estimasi IRA: <b>-</b>";
+      document.getElementById("performaModal").classList.add("open");
+    }
+
+    function previewIraInput() {
+      const total = Number(document.getElementById("pTotalItem").value || 0);
+      const sel = Number(document.getElementById("pSelisihItem").value || 0);
+      const override = document.getElementById("pAkurasi").value;
+      let ira = null;
+      if (override !== "") ira = Number(override);
+      else if (total > 0) ira = ((Math.max(0, total - sel)) / total) * 100;
+      if (ira === null || Number.isNaN(ira)) {
+        document.getElementById("pPreview").innerHTML = "Estimasi IRA: <b>-</b>";
+        return;
+      }
+      const kat = ira >= 98 ? "World-Class" : ira >= 90 ? "Acceptable" : ira >= 80 ? "Substandard" : "Critical";
+      document.getElementById("pPreview").innerHTML = `Estimasi IRA: <b>${ira.toFixed(2)}%</b> (${kat})`;
     }
 
     function openJadwalModal() {
@@ -792,6 +904,29 @@
       return data;
     }
 
+    async function savePerformaGudang() {
+      const msg = document.getElementById("pMsg");
+      const totalItem = Number(document.getElementById("pTotalItem").value || 0);
+      const selisihItem = Number(document.getElementById("pSelisihItem").value || 0);
+      const akurasi = document.getElementById("pAkurasi").value;
+      if (totalItem <= 0 && akurasi === "") { msg.textContent = "Isi Total Item atau override IRA (%)."; return; }
+      const data = await postApi({
+        type: "performa_gudang",
+        Periode: document.getElementById("pPeriode").value,
+        Gudang: document.getElementById("pGudang").value,
+        Total_Item: totalItem,
+        Selisih_Item: selisihItem,
+        Akurasi: akurasi,
+        Keterangan: document.getElementById("pKet").value.trim()
+      });
+      if (data && data.ok) {
+        msg.textContent = "Rekap IRA tersimpan.";
+        setTimeout(() => { closeModal("performaModal"); loadData(); }, 600);
+      } else {
+        msg.textContent = (data && data.error) || "Gagal menyimpan.";
+      }
+    }
+
     async function saveJadwal() {
       const periode = document.getElementById("jPeriode").value;
       const gudang = document.getElementById("jGudang").value;
@@ -877,6 +1012,60 @@
       } else {
         msg.textContent = (data && data.error) || "Gagal menyimpan.";
       }
+    }
+
+    function drillDownGudang(periode, gudang) {
+      const monthKey = bulanLabelToKey(periode);
+      document.getElementById("selisihPeriodeFilter").value = monthKey;
+      document.getElementById("selisihGudangFilter").value = gudang;
+      document.getElementById("temuanPeriodeFilter").value = monthKey;
+      document.getElementById("temuanGudangFilter").value = gudang;
+      renderLogs();
+      switchView("selisih");
+    }
+
+    function renderPerformaGudang() {
+      const p = document.getElementById("performaPeriodeFilter").value;
+      const g = document.getElementById("performaGudangFilter").value;
+      const kat = document.getElementById("performaKategoriFilter").value;
+      const alertOnly = document.getElementById("performaAlertOnly").checked;
+
+      const rows = (state.performaGudang || []).filter(r => {
+        if (p && bulanLabelToKey(r.Periode) !== p) return false;
+        if (g && String(r.Gudang || "") !== g) return false;
+        if (kat && String(r.Kategori || "") !== kat) return false;
+        if (alertOnly && Number(r.Fraud_Critical || 0) <= 0) return false;
+        return true;
+      });
+
+      const body = document.getElementById("performaBody");
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="9" class="empty">Belum ada data performa gudang untuk filter ini</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => {
+        const k = String(r.Kategori || "");
+        const badgeClass = k === "World-Class" ? "badge-wc" : k === "Acceptable" ? "badge-acc" : k === "Substandard" ? "badge-sub" : "badge-crit";
+        const iraTxt = r.IRA !== null && r.IRA !== undefined ? `${Number(r.IRA).toFixed(2)}%` : "-";
+        const alertCount = Number(r.Fraud_Critical || 0);
+        const alertHtml = alertCount > 0
+          ? `<span class="badge badge-alert">${alertCount} Fraud/Critical</span>`
+          : `<span style="color:var(--muted);">Aman</span>`;
+        return `
+          <tr class="clickable-row" onclick="drillDownGudang('${esc(r.Periode)}', '${esc(r.Gudang)}')" title="Klik untuk lihat log selisih & temuan gudang ini">
+            <td>${esc(r.Periode)}</td>
+            <td><b>${esc(r.Gudang)}</b></td>
+            <td>${esc(r.Total_Item)}</td>
+            <td>+${esc(r.Selisih_Plus || 0)}</td>
+            <td>-${esc(r.Selisih_Minus || 0)}</td>
+            <td><b>${esc(iraTxt)}</b></td>
+            <td><span class="badge ${badgeClass}">${esc(k)}</span></td>
+            <td>${esc(r.Action_Required || "-")}</td>
+            <td>${alertHtml}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderMasterTable() {
@@ -979,14 +1168,19 @@
       const temuan = state.temuan || [];
       const selisih = state.selisih || [];
       const ia = state.iaOdoo || [];
+      const performa = state.performaGudang || [];
 
       const openCount = temuan.filter(r => String(r.Status || "").toLowerCase() !== "closed").length;
       const closedCount = temuan.length - openCount;
       document.getElementById("kpiTotalItem").textContent = master.length;
       document.getElementById("kpiTemuanOpen").textContent = openCount;
       document.getElementById("kpiSelisih").textContent = selisih.length;
-      const iraVal = state.iraText || (master.length ? `${(((master.length - selisih.length) / master.length) * 100).toFixed(1)}%` : "-");
-      document.getElementById("kpiIraText").textContent = iraVal;
+
+      const iraEntries = performa.filter(r => r.IRA !== null && r.IRA !== undefined);
+      const avgIra = iraEntries.length
+        ? `${(iraEntries.reduce((acc, r) => acc + Number(r.IRA), 0) / iraEntries.length).toFixed(1)}%`
+        : (master.length ? `${(((master.length - selisih.length) / master.length) * 100).toFixed(1)}%` : "-");
+      document.getElementById("kpiIraText").textContent = avgIra;
 
       const ragDot = document.getElementById("ragDot");
       const ragLabel = document.getElementById("ragLabel");
@@ -1029,6 +1223,7 @@
       if (list) list.innerHTML = master.slice(0, 500).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
 
       renderMasterTable();
+      renderPerformaGudang();
       renderJadwal();
       renderLogs();
     }
@@ -1051,7 +1246,7 @@
           openAuthModal();
           return;
         }
-        state = Object.assign({ selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [] }, data || {});
+        state = Object.assign({ selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [], performaGudang: [] }, data || {});
         renderDashboard();
         statusLine.textContent = "Terakhir update: " + new Date().toLocaleTimeString("id-ID");
       } catch (err) {
