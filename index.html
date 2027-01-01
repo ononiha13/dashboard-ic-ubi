@@ -64,6 +64,42 @@
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
     .rag-dot { width: 14px; height: 14px; border-radius: 999px; display: inline-block; background: #eab308; }
 
+    .coverage-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .coverage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .coverage-title { font-size: 13px; font-weight: 700; }
+    .coverage-meta { font-size: 12px; color: var(--muted); }
+    .coverage-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cov-chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(20,184,166,.4);
+      background: rgba(20,184,166,.12);
+      color: #99f6e4;
+      cursor: pointer;
+    }
+    .cov-chip.active { background: var(--teal); color: #06201d; font-weight: 700; }
+    .cov-chip.scheduled-only {
+      border-color: rgba(234,179,8,.45);
+      background: rgba(234,179,8,.12);
+      color: #fde047;
+    }
+    .cov-chip.unopnamed {
+      border-color: rgba(148,163,184,.3);
+      background: rgba(15,23,42,.55);
+      color: var(--muted);
+      cursor: default;
+    }
+
     .exec-grid-main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
     .exec-grid-sub { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr; gap: 14px; margin-bottom: 16px; }
     .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -200,6 +236,17 @@
           <div class="kpi-value"><span class="rag-dot" id="ragDot"></span><span id="ragLabel">-</span></div>
           <div class="kpi-sub" id="kpiMasterSub">Master: - item</div>
         </div>
+      </div>
+
+      <div class="coverage-bar" id="coverageBar">
+        <div class="coverage-head">
+          <div class="coverage-title" id="coverageTitle">Gudang Ter-Opname: -</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="coverage-meta" id="coverageMeta">Klik chip gudang untuk memfilter dashboard</span>
+            <button type="button" class="btn btn-sm" id="btnToggleUnopnamed" onclick="toggleShowUnopnamed()">Tampilkan Belum Masuk</button>
+          </div>
+        </div>
+        <div class="coverage-chips" id="coverageChips"></div>
       </div>
 
       <div class="exec-grid-main">
@@ -642,10 +689,14 @@
     } catch (_) {}
     let apiUrl = DEFAULT_API;
 
-    let state = { selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [], performaGudang: [] };
+    let state = {
+      selisih: [], totalOpname: [], temuan: [], iaOdoo: [],
+      masterItem: [], jadwal: [], performaGudang: [], coverageByPeriode: {}
+    };
     let importedRows = [];
     let resolvedItem = { kode: "", product: "" };
     let manualSelisih = null;
+    let showUnopnamedChips = false;
     const charts = {};
 
     function getAuthRole() { return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase(); }
@@ -1253,6 +1304,74 @@
       if (charts[id]) { charts[id].destroy(); delete charts[id]; }
     }
 
+    function toggleShowUnopnamed() {
+      showUnopnamedChips = !showUnopnamedChips;
+      const btn = document.getElementById("btnToggleUnopnamed");
+      if (btn) btn.textContent = showUnopnamedChips ? "Sembunyikan Belum Masuk" : "Tampilkan Belum Masuk";
+      renderDashboard();
+    }
+
+    function selectGudangFromChip(gudangName) {
+      const sel = document.getElementById("execGudangFilter");
+      if (!sel) return;
+      sel.value = sel.value === gudangName ? "" : gudangName;
+      renderDashboard();
+    }
+
+    function renderCoverageStrip(monthKey, selectedGudang, allPerf, allJadwal) {
+      const titleEl = document.getElementById("coverageTitle");
+      const metaEl = document.getElementById("coverageMeta");
+      const chipsEl = document.getElementById("coverageChips");
+      if (!titleEl || !metaEl || !chipsEl) return;
+
+      const totalCatalog = GUDANG_LIST.length;
+      const bulanObj = BULAN_LIST.find(b => b.value === monthKey);
+      const labelPeriode = bulanObj ? bulanObj.label : "Semua Periode (Jan - Des)";
+
+      let opnamedList = [];
+      let scheduledList = [];
+
+      if (monthKey && bulanObj && state.coverageByPeriode && state.coverageByPeriode[bulanObj.label]) {
+        const cov = state.coverageByPeriode[bulanObj.label];
+        opnamedList = Array.isArray(cov.opnamedWarehouses) ? cov.opnamedWarehouses.slice() : [];
+        scheduledList = Array.isArray(cov.scheduledWarehouses) ? cov.scheduledWarehouses.slice() : [];
+      } else {
+        const perfFiltered = monthKey ? allPerf.filter(r => bulanLabelToKey(r.Periode) === monthKey) : allPerf;
+        opnamedList = Array.from(new Set(perfFiltered.map(r => String(r.Gudang || "").trim()).filter(Boolean)));
+        const jadFiltered = monthKey ? allJadwal.filter(r => getRowMonthKey(r) === monthKey) : allJadwal;
+        scheduledList = Array.from(new Set(jadFiltered.map(r => String(r.Gudang || "").trim()).filter(Boolean)));
+      }
+
+      const opnamedSet = new Set(opnamedList);
+      const scheduledSet = new Set(scheduledList);
+
+      titleEl.textContent = `Gudang Ter-Opname (${labelPeriode}): ${opnamedList.length} / ${totalCatalog} Gudang`;
+      metaEl.textContent = scheduledList.length
+        ? `Terjadwal di periode ini: ${scheduledList.length} gudang • Klik chip untuk filter`
+        : "Klik chip gudang untuk memfilter dashboard";
+
+      const chips = [];
+      opnamedList.sort((a, b) => a.localeCompare(b)).forEach(g => {
+        const active = selectedGudang === g ? " active" : "";
+        const safeG = esc(g).replace(/'/g, "\\'");
+        chips.push(`<button type="button" class="cov-chip${active}" onclick="selectGudangFromChip('${safeG}')">${esc(g)}</button>`);
+      });
+
+      if (showUnopnamedChips) {
+        GUDANG_LIST.filter(g => !opnamedSet.has(g)).forEach(g => {
+          if (scheduledSet.has(g)) {
+            chips.push(`<span class="cov-chip scheduled-only" title="Sudah ada di JADWAL_OPNAME, belum ada rekap IRA">${esc(g)} (terjadwal)</span>`);
+          } else {
+            chips.push(`<span class="cov-chip unopnamed" title="Tidak masuk opname/rekap di periode ini">${esc(g)} (belum)</span>`);
+          }
+        });
+      }
+
+      chipsEl.innerHTML = chips.length
+        ? chips.join("")
+        : `<span class="coverage-meta">Belum ada rekap IRA pada periode ini.</span>`;
+    }
+
     function renderDashboard() {
       const pFilter = document.getElementById("execPeriodeFilter").value;
       const gFilter = document.getElementById("execGudangFilter").value;
@@ -1262,6 +1381,9 @@
       const performaAll = state.performaGudang || [];
       const selisihAll = state.selisih || [];
       const temuanAll = state.temuan || [];
+      const jadwalAll = state.jadwal || [];
+
+      renderCoverageStrip(pFilter, gFilter, performaAll, jadwalAll);
 
       const performaFiltered = performaAll.filter(r => {
         if (pFilter && bulanLabelToKey(r.Periode) !== pFilter) return false;
@@ -1518,7 +1640,10 @@
           openAuthModal();
           return;
         }
-        state = Object.assign({ selisih: [], totalOpname: [], temuan: [], iaOdoo: [], masterItem: [], jadwal: [], performaGudang: [] }, data || {});
+        state = Object.assign({
+          selisih: [], totalOpname: [], temuan: [], iaOdoo: [],
+          masterItem: [], jadwal: [], performaGudang: [], coverageByPeriode: {}
+        }, data || {});
         renderDashboard();
         statusLine.textContent = "Terakhir update: " + new Date().toLocaleTimeString("id-ID");
       } catch (err) {
