@@ -36,7 +36,7 @@
     .brand-title { font-size: 20px; font-weight: 700; }
     .brand-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--teal); margin-top: 2px; }
     .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     .btn:hover { background: var(--surface-hover); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; white-space: nowrap; }
     .btn-primary { background: var(--accent); border-color: var(--accent); }
@@ -51,54 +51,33 @@
 
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 40; }
     .drawer-backdrop.open { display: block; }
-    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: #0b1220; border-right: 1px solid var(--border); padding: 20px 14px; transform: translateX(-100%); transition: transform .2s ease; z-index: 50; }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 270px; background: #0b1220; border-right: 1px solid var(--border); padding: 18px 14px; transform: translateX(-100%); transition: transform .2s ease; z-index: 50; display: flex; flex-direction: column; gap: 4px; }
     .drawer.open { transform: translateX(0); }
-    .nav-item { display: block; width: 100%; text-align: left; padding: 11px 12px; border-radius: 8px; background: transparent; border: none; color: var(--text); font-size: 14px; cursor: pointer; margin-bottom: 4px; }
+    .drawer-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .drawer-brand img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .drawer-group { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 4px; }
+    .nav-item { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; background: transparent; border: none; color: var(--text); font-size: 13.5px; cursor: pointer; }
+    .nav-item:hover { background: rgba(30,41,59,.65); }
     .nav-item.active { background: var(--surface); border-left: 3px solid var(--teal); font-weight: 600; }
 
     .filter-bar { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto auto; gap: 12px; margin-bottom: 16px; align-items: center; }
     .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .kpi-value { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .kpi-value { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
     .rag-dot { width: 14px; height: 14px; border-radius: 999px; display: inline-block; background: #eab308; }
 
-    .coverage-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .coverage-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
     .coverage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .coverage-title { font-size: 13px; font-weight: 700; }
     .coverage-meta { font-size: 12px; color: var(--muted); }
     .coverage-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .cov-chip {
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(20,184,166,.4);
-      background: rgba(20,184,166,.12);
-      color: #99f6e4;
-      cursor: pointer;
-    }
+    .cov-chip { font-size: 11.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(20,184,166,.4); background: rgba(20,184,166,.12); color: #99f6e4; cursor: pointer; }
     .cov-chip.active { background: var(--teal); color: #06201d; font-weight: 700; }
-    .cov-chip.scheduled-only {
-      border-color: rgba(234,179,8,.45);
-      background: rgba(234,179,8,.12);
-      color: #fde047;
-    }
-    .cov-chip.unopnamed {
-      border-color: rgba(148,163,184,.3);
-      background: rgba(15,23,42,.55);
-      color: var(--muted);
-      cursor: default;
-    }
+    .cov-chip.scheduled-only { border-color: rgba(234,179,8,.45); background: rgba(234,179,8,.12); color: #fde047; }
+    .cov-chip.unopnamed { border-color: rgba(148,163,184,.3); background: rgba(15,23,42,.55); color: var(--muted); cursor: default; }
 
     .exec-grid-main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
     .exec-grid-sub { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr; gap: 14px; margin-bottom: 16px; }
@@ -111,6 +90,7 @@
     .toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .toolbar-jadwal { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 170px; gap: 12px; margin-bottom: 14px; align-items: center; }
     .toolbar-performa { display: grid; grid-template-columns: 1fr 1.5fr 1fr auto; gap: 12px; margin-bottom: 14px; align-items: center; }
+    .toolbar-pbfpk { display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 12px; margin-bottom: 14px; align-items: center; }
     .search-box, .field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: #111827; color: var(--text); font-size: 13.5px; outline: none; }
     .field:focus, .search-box:focus { border-color: var(--teal); }
     .inline-input, .inline-select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 12.5px; outline: none; }
@@ -139,29 +119,40 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    .modal-label { font-size: 12px; color: var(--muted); display: block; }
+    .modal-label { font-size: 12px; color: var(--muted); display: block; margin-top: 6px; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
     .modal-msg { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 18px; }
     @media (max-width: 1120px) {
       .filter-bar { grid-template-columns: 1fr 1fr; }
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid, .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
       .exec-grid-main, .exec-grid-sub { grid-template-columns: 1fr; }
-      .toolbar-jadwal, .toolbar-performa { grid-template-columns: 1fr 1fr; }
+      .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 640px) {
-      .filter-bar, .kpi-grid, .toolbar, .toolbar-jadwal, .toolbar-performa, .grid-2 { grid-template-columns: 1fr; }
+      .filter-bar, .kpi-grid, .kpi-grid-4, .toolbar, .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk, .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body class="auth-locked">
   <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <nav class="drawer" id="drawer">
+    <div class="drawer-brand">
+      <img src="./logo-ic.png.jpeg" alt="Logo IC UBI" />
+      <div>
+        <div style="font-size:13.5px;font-weight:700;">IC PORTAL • UBI</div>
+        <div style="font-size:10.5px;color:var(--teal);letter-spacing:.08em;">DETECT.VERIFY.CONTROL</div>
+      </div>
+    </div>
+    <div class="drawer-group">Ringkasan</div>
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard Audit</button>
-    <button class="nav-item" data-view="performa" onclick="switchView('performa')">Performa Gudang (IRA)</button>
-    <button class="nav-item" data-view="jadwal" onclick="switchView('jadwal')">Jadwal</button>
-    <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Opname &amp; Selisih</button>
+    <button class="nav-item" data-view="performa" onclick="switchView('performa')">IRA Gudang</button>
+    <div class="drawer-group">Operasional</div>
+    <button class="nav-item" data-view="jadwal" onclick="switchView('jadwal')">Jadwal Opname</button>
+    <button class="nav-item" data-view="selisih" onclick="switchView('selisih')">Log Selisih</button>
+    <div class="drawer-group">Kepatuhan &amp; Sistem</div>
     <button class="nav-item" data-view="temuan" onclick="switchView('temuan')">Temuan Audit</button>
-    <button class="nav-item" data-view="ia" onclick="switchView('ia')">Monitoring IA Odoo</button>
+    <button class="nav-item" data-view="pbfpk" onclick="switchView('pbfpk')">PB &amp; FPK</button>
+    <button class="nav-item" data-view="ia" onclick="switchView('ia')">Monitoring IA</button>
   </nav>
 
   <div class="container">
@@ -179,6 +170,8 @@
         <button class="btn btn-teal" id="btnInputJadwal" style="display:none;" onclick="openJadwalModal()">Input Jadwal</button>
         <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
         <button class="btn btn-teal" id="btnInputTemuan" style="display:none;" onclick="openTemuanModal()">Input Temuan</button>
+        <button class="btn btn-teal" id="btnInputPb" style="display:none;" onclick="openPbModal()">Input PB</button>
+        <button class="btn btn-teal" id="btnInputFpk" style="display:none;" onclick="openFpkModal()">Input FPK</button>
         <button class="btn btn-teal" id="btnInputIa" style="display:none;" onclick="openIaModal()">Input IA</button>
         <button class="btn" id="btnApi" style="display:none;" onclick="changeApiUrl()">Ganti URL API</button>
         <button class="btn btn-primary" onclick="loadData()">Refresh Data</button>
@@ -197,7 +190,7 @@
       </div>
     </header>
 
-    <!-- DASHBOARD AUDIT EXECUTIVE (BERBASIS DIAGRAM) -->
+    <!-- DASHBOARD AUDIT EXECUTIVE -->
     <section id="view-dashboard" class="view active">
       <div class="filter-bar">
         <select id="execPeriodeFilter" class="field" style="margin:0;" onchange="renderDashboard()"></select>
@@ -395,6 +388,66 @@
       </div>
     </section>
 
+    <!-- MODUL PB & FPK -->
+    <section id="view-pbfpk" class="view">
+      <div class="toolbar-pbfpk">
+        <select id="pbfpkPeriodeFilter" class="field" style="margin:0;" onchange="renderPbFpk()"></select>
+        <select id="pbfpkGudangFilter" class="field" style="margin:0;" onchange="renderPbFpk()"></select>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-teal" id="subtabPbBtn" onclick="switchPbFpkTab('pb')">Pembebanan (PB)</button>
+          <button type="button" class="btn" id="subtabFpkBtn" onclick="switchPbFpkTab('fpk')">FPK</button>
+        </div>
+        <a class="btn" id="btnOpenFormFpk" href="#" target="_blank" rel="noopener noreferrer">Buka Form FPK</a>
+      </div>
+
+      <div class="kpi-grid-4">
+        <div class="card">
+          <div class="kpi-label">Gudang Kena PB</div>
+          <div class="kpi-value" id="kpiPbGudang">0</div>
+          <div class="kpi-sub" id="kpiPbGudangList">-</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Nominal PB</div>
+          <div class="kpi-value" id="kpiPbNominal">Rp 0</div>
+          <div class="kpi-sub" id="kpiPbCount">0 baris PB</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Gudang Kena FPK</div>
+          <div class="kpi-value" id="kpiFpkGudang">0</div>
+          <div class="kpi-sub" id="kpiFpkGudangList">-</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total FPK Terbit</div>
+          <div class="kpi-value" id="kpiFpkCount">0</div>
+          <div class="kpi-sub">Rekap periode terpilih</div>
+        </div>
+      </div>
+
+      <div id="pbfpk-panel-pb" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th><th>No PB</th><th>Gudang</th><th>Nama Karyawan</th>
+              <th>Jabatan</th><th>Item Dibebankan</th><th>Total (Rp)</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="pbBody"></tbody>
+        </table>
+      </div>
+
+      <div id="pbfpk-panel-fpk" class="table-wrap" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th><th>Tanggal</th><th>Gudang</th><th>Nama Karyawan</th>
+              <th>PIC IC</th><th>Kronologi</th><th>Rencana Tindak Lanjut</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="fpkBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="view-ia" class="view">
       <div class="table-wrap">
         <table>
@@ -424,24 +477,12 @@
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Rekap Performa Gudang (IRA)</h3>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">Periode (Bulan)</label>
-          <select id="pPeriode" class="field"></select>
-        </div>
-        <div>
-          <label class="modal-label">Gudang</label>
-          <select id="pGudang" class="field"></select>
-        </div>
+        <div><label class="modal-label">Periode (Bulan)</label><select id="pPeriode" class="field"></select></div>
+        <div><label class="modal-label">Gudang</label><select id="pGudang" class="field"></select></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">Total Item Diopname</label>
-          <input id="pTotalItem" type="number" min="0" class="field" placeholder="Contoh: 500" oninput="previewIraInput()" />
-        </div>
-        <div>
-          <label class="modal-label">Jumlah Item Selisih</label>
-          <input id="pSelisihItem" type="number" min="0" class="field" placeholder="Contoh: 35" oninput="previewIraInput()" />
-        </div>
+        <div><label class="modal-label">Total Item Diopname</label><input id="pTotalItem" type="number" min="0" class="field" placeholder="Contoh: 500" oninput="previewIraInput()" /></div>
+        <div><label class="modal-label">Jumlah Item Selisih</label><input id="pSelisihItem" type="number" min="0" class="field" placeholder="Contoh: 35" oninput="previewIraInput()" /></div>
       </div>
       <label class="modal-label">Override IRA (%) — opsional</label>
       <input id="pAkurasi" type="number" step="0.01" min="0" max="100" class="field" placeholder="Kosongkan untuk hitung otomatis" oninput="previewIraInput()" />
@@ -461,14 +502,8 @@
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Jadwal Opname</h3>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">Periode (Bulan)</label>
-          <select id="jPeriode" class="field"></select>
-        </div>
-        <div>
-          <label class="modal-label">Gudang</label>
-          <select id="jGudang" class="field"></select>
-        </div>
+        <div><label class="modal-label">Periode (Bulan)</label><select id="jPeriode" class="field"></select></div>
+        <div><label class="modal-label">Gudang</label><select id="jGudang" class="field"></select></div>
       </div>
       <label class="modal-label">Tanggal (Deadline / Rentang Opname)</label>
       <input id="jRentang" class="field" placeholder="Contoh: 2 - 14 Januari 2027" />
@@ -493,28 +528,16 @@
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Log Opname &amp; Selisih</h3>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">Periode (Bulan)</label>
-          <select id="sPeriode" class="field"></select>
-        </div>
-        <div>
-          <label class="modal-label">Gudang</label>
-          <select id="sGudang" class="field"></select>
-        </div>
+        <div><label class="modal-label">Periode (Bulan)</label><select id="sPeriode" class="field"></select></div>
+        <div><label class="modal-label">Gudang</label><select id="sGudang" class="field"></select></div>
       </div>
       <label class="modal-label">Kode Item atau Nama Barang (MASTER_ITEM)</label>
       <input id="sLookup" list="masterLookupList" class="field" placeholder="Ketik kode atau nama barang..." oninput="resolveMasterLookup()" />
       <datalist id="masterLookupList"></datalist>
       <div class="preview-box" id="sLookupPreview">Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b></div>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">Stok Sistem</label>
-          <input id="sSistem" type="number" step="any" class="field" placeholder="Contoh: 100" oninput="calcManualSelisih()" />
-        </div>
-        <div>
-          <label class="modal-label">Stok Fisik</label>
-          <input id="sFisik" type="number" step="any" class="field" placeholder="Contoh: 85" oninput="calcManualSelisih()" />
-        </div>
+        <div><label class="modal-label">Stok Sistem</label><input id="sSistem" type="number" step="any" class="field" placeholder="Contoh: 100" oninput="calcManualSelisih()" /></div>
+        <div><label class="modal-label">Stok Fisik</label><input id="sFisik" type="number" step="any" class="field" placeholder="Contoh: 85" oninput="calcManualSelisih()" /></div>
       </div>
       <div class="preview-box" id="sSelisihPreview">Selisih (Fisik - Sistem): <b>-</b></div>
       <label class="modal-label">Keterangan / Reason</label>
@@ -546,14 +569,8 @@
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Temuan Audit</h3>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">Periode (Bulan)</label>
-          <select id="tPeriode" class="field"></select>
-        </div>
-        <div>
-          <label class="modal-label">Gudang</label>
-          <select id="tGudang" class="field"></select>
-        </div>
+        <div><label class="modal-label">Periode (Bulan)</label><select id="tPeriode" class="field"></select></div>
+        <div><label class="modal-label">Gudang</label><select id="tGudang" class="field"></select></div>
       </div>
       <label class="modal-label">Kategori</label>
       <select id="tKategori" class="field">
@@ -566,18 +583,14 @@
         <div>
           <label class="modal-label">Risk</label>
           <select id="tRisk" class="field">
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-            <option value="Critical">Critical</option>
+            <option value="Low">Low</option><option value="Medium">Medium</option>
+            <option value="High">High</option><option value="Critical">Critical</option>
           </select>
         </div>
         <div>
           <label class="modal-label">Status</label>
           <select id="tStatus" class="field">
-            <option value="Open">Open</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Closed">Closed</option>
+            <option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Closed">Closed</option>
           </select>
         </div>
       </div>
@@ -599,6 +612,62 @@
     </div>
   </div>
 
+  <!-- MODAL INPUT PB -->
+  <div class="modal-backdrop" id="pbModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Input Pembebanan (PB)</h3>
+      <div class="grid-2">
+        <div><label class="modal-label">Periode (Bulan)</label><select id="pbPeriode" class="field"></select></div>
+        <div><label class="modal-label">Gudang</label><select id="pbGudang" class="field"></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="modal-label">No PB (Manual)</label><input id="pbNo" class="field" placeholder="Contoh: PB/UBI/2027/01-001" /></div>
+        <div><label class="modal-label">Total Nominal (Rp)</label><input id="pbNominal" type="number" min="0" class="field" placeholder="Contoh: 1500000" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="modal-label">Nama Karyawan</label><input id="pbNama" class="field" placeholder="Nama penanggung jawab" /></div>
+        <div><label class="modal-label">Jabatan</label><input id="pbJabatan" class="field" placeholder="Contoh: Kepala Gudang / Admin" /></div>
+      </div>
+      <label class="modal-label">Item yang Dibebankan</label>
+      <input id="pbItem" class="field" placeholder="Contoh: [2100.00998] MASTER BOX STOP KONTAK (10 pcs)" />
+      <label class="modal-label">Keterangan (Dibebankan karena apa)</label>
+      <input id="pbKet" class="field" placeholder="Hasil opname kurang / selisih tidak terjelaskan" />
+      <label class="modal-label">PIN Tim IC</label>
+      <input id="pbPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+      <div class="modal-msg" id="pbMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('pbModal')">Batal</button>
+        <button class="btn btn-primary" onclick="savePb()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT FPK -->
+  <div class="modal-backdrop" id="fpkModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Catat FPK (Form Penyimpangan Karyawan)</h3>
+      <div class="grid-2">
+        <div><label class="modal-label">Periode (Bulan)</label><select id="fpkPeriode" class="field"></select></div>
+        <div><label class="modal-label">Gudang</label><select id="fpkGudang" class="field"></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="modal-label">Nama Karyawan yang di-FPK</label><input id="fpkNama" class="field" /></div>
+        <div><label class="modal-label">PIC IC yang Membuka</label><input id="fpkPic" class="field" placeholder="Contoh: Pontianus Sihura" /></div>
+      </div>
+      <label class="modal-label">Kronologi (Di-FPK karena apa)</label>
+      <textarea id="fpkKronologi" class="field" rows="3"></textarea>
+      <label class="modal-label">Rencana Tindak Lanjut</label>
+      <input id="fpkRtl" class="field" placeholder="Pembinaan, mutasi, evaluasi, dll." />
+      <label class="modal-label">PIN Tim IC</label>
+      <input id="fpkPin" type="password" class="field" placeholder="Masukkan PIN tim" />
+      <div class="modal-msg" id="fpkMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('fpkModal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveFpk()">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL MONITORING IA ODOO -->
   <div class="modal-backdrop" id="iaModal">
     <div class="modal">
@@ -613,16 +682,10 @@
             <option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option>
           </select>
         </div>
-        <div>
-          <label class="modal-label">Gudang</label>
-          <select id="iGudang" class="field"></select>
-        </div>
+        <div><label class="modal-label">Gudang</label><select id="iGudang" class="field"></select></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label class="modal-label">No PI</label>
-          <input id="iNoPi" class="field" placeholder="Contoh: PI/26-12-001" />
-        </div>
+        <div><label class="modal-label">No PI</label><input id="iNoPi" class="field" placeholder="Contoh: PI/26-12-001" /></div>
         <div>
           <label class="modal-label">PIC</label>
           <select id="iPic" class="field">
@@ -670,6 +733,7 @@
 
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyJcvnwBtLa3TfoZcJsBDvrAq0gNTGQx7AndkSLwNaVFH17-VkXywVdej7M-mljMMMO/exec";
+    const FPK_FORM_URL = ""; // Isi link Form FPK resmi perusahaan di sini
     const GUDANG_LIST = [
       "PROD/Ecer 01", "SPBB/Retur 02", "FG/Retur 03", "FG/Ecer 04", "FG/Titip 05",
       "FG/Retur Pending 06", "SPPBB/Stock ( Sparepart )", "SPBB/Stock ( Bahan Baku + Gilingan )",
@@ -691,12 +755,14 @@
 
     let state = {
       selisih: [], totalOpname: [], temuan: [], iaOdoo: [],
-      masterItem: [], jadwal: [], performaGudang: [], coverageByPeriode: {}
+      masterItem: [], jadwal: [], performaGudang: [],
+      pembebananPb: [], logFpk: [], coverageByPeriode: {}
     };
     let importedRows = [];
     let resolvedItem = { kode: "", product: "" };
     let manualSelisih = null;
     let showUnopnamedChips = false;
+    let activePbFpkTab = "pb";
     const charts = {};
 
     function getAuthRole() { return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase(); }
@@ -803,11 +869,10 @@
       document.getElementById("jadwalGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("temuanGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
-      document.getElementById("pGudang").innerHTML = opts;
-      document.getElementById("jGudang").innerHTML = opts;
-      document.getElementById("sGudang").innerHTML = opts;
-      document.getElementById("tGudang").innerHTML = opts;
-      document.getElementById("iGudang").innerHTML = opts;
+      document.getElementById("pbfpkGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
+      ["pGudang", "jGudang", "sGudang", "tGudang", "pbGudang", "fpkGudang", "iGudang"].forEach(id => {
+        document.getElementById(id).innerHTML = opts;
+      });
     }
 
     function parseDateObj(v) {
@@ -861,7 +926,7 @@
       jEl.innerHTML = opts;
       jEl.value = prevJ || nextMonthLabel;
 
-      ["pPeriode", "sPeriode", "tPeriode"].forEach(id => {
+      ["pPeriode", "sPeriode", "tPeriode", "pbPeriode", "fpkPeriode"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = opts;
@@ -869,7 +934,7 @@
       });
       const filterOpts = `<option value="">Semua Periode (Jan - Des)</option>` +
         BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join("");
-      ["execPeriodeFilter", "performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter"].forEach(id => {
+      ["execPeriodeFilter", "performaPeriodeFilter", "jadwalPeriodeFilter", "selisihPeriodeFilter", "temuanPeriodeFilter", "pbfpkPeriodeFilter"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = filterOpts;
@@ -897,8 +962,18 @@
       document.getElementById("btnInputJadwal").style.display = view === "jadwal" ? "inline-block" : "none";
       document.getElementById("btnInputSelisih").style.display = view === "selisih" ? "inline-block" : "none";
       document.getElementById("btnInputTemuan").style.display = view === "temuan" ? "inline-block" : "none";
+      document.getElementById("btnInputPb").style.display = view === "pbfpk" ? "inline-block" : "none";
+      document.getElementById("btnInputFpk").style.display = view === "pbfpk" ? "inline-block" : "none";
       document.getElementById("btnInputIa").style.display = view === "ia" ? "inline-block" : "none";
       toggleDrawer(false);
+    }
+
+    function switchPbFpkTab(tab) {
+      activePbFpkTab = tab;
+      document.getElementById("pbfpk-panel-pb").style.display = tab === "pb" ? "block" : "none";
+      document.getElementById("pbfpk-panel-fpk").style.display = tab === "fpk" ? "block" : "none";
+      document.getElementById("subtabPbBtn").className = tab === "pb" ? "btn btn-teal" : "btn";
+      document.getElementById("subtabFpkBtn").className = tab === "fpk" ? "btn btn-teal" : "btn";
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -923,10 +998,7 @@
     }
 
     function openPerformaModal() {
-      document.getElementById("pTotalItem").value = "";
-      document.getElementById("pSelisihItem").value = "";
-      document.getElementById("pAkurasi").value = "";
-      document.getElementById("pKet").value = "";
+      ["pTotalItem", "pSelisihItem", "pAkurasi", "pKet"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("pMsg").textContent = "";
       document.getElementById("pPreview").innerHTML = "Estimasi IRA: <b>-</b>";
       document.getElementById("performaModal").classList.add("open");
@@ -960,13 +1032,9 @@
       importedRows = [];
       resolvedItem = { kode: "", product: "" };
       manualSelisih = null;
-      document.getElementById("sLookup").value = "";
+      ["sLookup", "sSistem", "sFisik", "sKet", "sPin", "excelFileInput"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
-      document.getElementById("sSistem").value = "";
-      document.getElementById("sFisik").value = "";
       document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
-      document.getElementById("sKet").value = "";
-      document.getElementById("sPin").value = "";
       document.getElementById("sMsg").textContent = "";
       document.getElementById("excelSummary").textContent = "Belum ada file diimport";
       document.getElementById("excelPreviewWrap").style.display = "none";
@@ -975,17 +1043,25 @@
     }
 
     function openTemuanModal() {
-      document.getElementById("tKronologi").value = "";
-      document.getElementById("tKet").value = "";
-      document.getElementById("tPin").value = "";
+      ["tKronologi", "tKet", "tPin"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("tMsg").textContent = "";
       document.getElementById("temuanModal").classList.add("open");
     }
 
+    function openPbModal() {
+      ["pbNo", "pbNominal", "pbNama", "pbJabatan", "pbItem", "pbKet", "pbPin"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("pbMsg").textContent = "";
+      document.getElementById("pbModal").classList.add("open");
+    }
+
+    function openFpkModal() {
+      ["fpkNama", "fpkPic", "fpkKronologi", "fpkRtl", "fpkPin"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("fpkMsg").textContent = "";
+      document.getElementById("fpkModal").classList.add("open");
+    }
+
     function openIaModal() {
-      document.getElementById("iNoPi").value = "";
-      document.getElementById("iReason").value = "";
-      document.getElementById("iPin").value = "";
+      ["iNoPi", "iReason", "iPin"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("iMsg").textContent = "";
       document.getElementById("iaModal").classList.add("open");
     }
@@ -1067,12 +1143,8 @@
         Akurasi: akurasi,
         Keterangan: document.getElementById("pKet").value.trim()
       });
-      if (data && data.ok) {
-        msg.textContent = "Rekap IRA tersimpan.";
-        setTimeout(() => { closeModal("performaModal"); loadData(); }, 600);
-      } else {
-        msg.textContent = (data && data.error) || "Gagal menyimpan.";
-      }
+      if (data && data.ok) { msg.textContent = "Rekap IRA tersimpan."; setTimeout(() => { closeModal("performaModal"); loadData(); }, 600); }
+      else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
 
     async function saveJadwal() {
@@ -1084,12 +1156,8 @@
       const msg = document.getElementById("jMsg");
       if (!tanggal || !pics || !pin) { msg.textContent = "Lengkapi Tanggal, PIC, dan PIN."; return; }
       const data = await postApi({ type: "jadwal", Periode: periode, Gudang: gudang, Tanggal: tanggal, PIC: pics, pin });
-      if (data && data.ok) {
-        msg.textContent = "Tersimpan.";
-        setTimeout(() => { closeModal("jadwalModal"); loadData(); }, 600);
-      } else {
-        msg.textContent = (data && data.error) || "Gagal menyimpan.";
-      }
+      if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("jadwalModal"); loadData(); }, 600); }
+      else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
 
     async function saveSelisihBatch() {
@@ -1108,12 +1176,8 @@
       }
       if (!pin) { msg.textContent = "Masukkan PIN tim."; return; }
       const data = await postApi({ type: "selisih_batch", Periode: periode, Gudang: gudang, Tanggal: todayISO(), rows, pin });
-      if (data && data.ok) {
-        msg.textContent = "Tersimpan.";
-        setTimeout(() => { closeModal("selisihModal"); loadData(); }, 600);
-      } else {
-        msg.textContent = (data && data.error) || "Gagal menyimpan.";
-      }
+      if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("selisihModal"); loadData(); }, 600); }
+      else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
 
     async function saveTemuan() {
@@ -1132,12 +1196,52 @@
       const msg = document.getElementById("tMsg");
       if (!payload.Kronologi || !payload.pin) { msg.textContent = "Lengkapi Kronologi dan PIN."; return; }
       const data = await postApi(payload);
-      if (data && data.ok) {
-        msg.textContent = "Tersimpan.";
-        setTimeout(() => { closeModal("temuanModal"); loadData(); }, 600);
-      } else {
-        msg.textContent = (data && data.error) || "Gagal menyimpan.";
-      }
+      if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("temuanModal"); loadData(); }, 600); }
+      else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
+    }
+
+    async function savePb() {
+      const msg = document.getElementById("pbMsg");
+      const pin = document.getElementById("pbPin").value.trim();
+      const payload = {
+        type: "pembebanan_pb",
+        Periode: document.getElementById("pbPeriode").value,
+        Tanggal: todayISO(),
+        No_PB: document.getElementById("pbNo").value.trim(),
+        Gudang: document.getElementById("pbGudang").value,
+        Nama_Karyawan: document.getElementById("pbNama").value.trim(),
+        Jabatan: document.getElementById("pbJabatan").value.trim(),
+        Item_Dibebankan: document.getElementById("pbItem").value.trim(),
+        Total_Rupiah: Number(document.getElementById("pbNominal").value || 0),
+        Keterangan: document.getElementById("pbKet").value.trim(),
+        pin
+      };
+      if (!payload.No_PB || !payload.Nama_Karyawan || !pin) { msg.textContent = "Lengkapi No PB, Nama Karyawan, dan PIN."; return; }
+      const res = await postApi(payload);
+      if (res && res.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("pbModal"); loadData(); }, 500); }
+      else { msg.textContent = (res && res.error) || "Gagal menyimpan."; }
+    }
+
+    async function saveFpk() {
+      const msg = document.getElementById("fpkMsg");
+      const pin = document.getElementById("fpkPin").value.trim();
+      const payload = {
+        type: "log_fpk",
+        Periode: document.getElementById("fpkPeriode").value,
+        Tanggal: todayISO(),
+        Gudang: document.getElementById("fpkGudang").value,
+        Nama_Karyawan: document.getElementById("fpkNama").value.trim(),
+        PIC_IC: document.getElementById("fpkPic").value.trim(),
+        Kronologi: document.getElementById("fpkKronologi").value.trim(),
+        Rencana_Tindak_Lanjut: document.getElementById("fpkRtl").value.trim(),
+        Link_Form: FPK_FORM_URL,
+        Status: "Tercatat",
+        pin
+      };
+      if (!payload.Nama_Karyawan || !payload.Kronologi || !pin) { msg.textContent = "Lengkapi Nama Karyawan, Kronologi, dan PIN."; return; }
+      const res = await postApi(payload);
+      if (res && res.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("fpkModal"); loadData(); }, 500); }
+      else { msg.textContent = (res && res.error) || "Gagal menyimpan."; }
     }
 
     async function saveIaOdoo() {
@@ -1154,12 +1258,8 @@
       const msg = document.getElementById("iMsg");
       if (!payload.No_PI || !payload.pin) { msg.textContent = "Lengkapi No PI dan PIN."; return; }
       const data = await postApi(payload);
-      if (data && data.ok) {
-        msg.textContent = "Tersimpan.";
-        setTimeout(() => { closeModal("iaModal"); loadData(); }, 600);
-      } else {
-        msg.textContent = (data && data.error) || "Gagal menyimpan.";
-      }
+      if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("iaModal"); loadData(); }, 600); }
+      else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
 
     function drillDownGudang(periode, gudang) {
@@ -1170,6 +1270,39 @@
       document.getElementById("temuanGudangFilter").value = gudang;
       renderLogs();
       switchView("selisih");
+    }
+
+    function renderPbFpk() {
+      const p = document.getElementById("pbfpkPeriodeFilter").value;
+      const g = document.getElementById("pbfpkGudangFilter").value;
+      const pbRows = (state.pembebananPb || []).filter(r => (!p || getRowMonthKey(r) === p) && (!g || r.Gudang === g));
+      const fpkRows = (state.logFpk || []).filter(r => (!p || getRowMonthKey(r) === p) && (!g || r.Gudang === g));
+
+      const pbGudang = Array.from(new Set(pbRows.map(r => r.Gudang).filter(Boolean)));
+      const fpkGudang = Array.from(new Set(fpkRows.map(r => r.Gudang).filter(Boolean)));
+      const totalRp = pbRows.reduce((s, r) => s + (Number(r.Total_Rupiah) || 0), 0);
+
+      document.getElementById("kpiPbGudang").textContent = pbGudang.length;
+      document.getElementById("kpiPbGudangList").textContent = pbGudang.join(", ") || "-";
+      document.getElementById("kpiPbNominal").textContent = "Rp " + totalRp.toLocaleString("id-ID");
+      document.getElementById("kpiPbCount").textContent = `${pbRows.length} baris PB`;
+      document.getElementById("kpiFpkGudang").textContent = fpkGudang.length;
+      document.getElementById("kpiFpkGudangList").textContent = fpkGudang.join(", ") || "-";
+      document.getElementById("kpiFpkCount").textContent = fpkRows.length;
+
+      document.getElementById("pbBody").innerHTML = pbRows.length
+        ? pbRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td><b>${esc(r.No_PB)}</b></td><td>${esc(r.Gudang)}</td><td>${esc(r.Nama_Karyawan)}</td><td>${esc(r.Jabatan)}</td><td>${esc(r.Item_Dibebankan)}</td><td>Rp ${(Number(r.Total_Rupiah) || 0).toLocaleString("id-ID")}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Belum ada data PB</td></tr>`;
+
+      document.getElementById("fpkBody").innerHTML = fpkRows.length
+        ? fpkRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(formatDate(r.Tanggal))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Nama_Karyawan)}</td><td>${esc(r.PIC_IC)}</td><td>${esc(r.Kronologi)}</td><td>${esc(r.Rencana_Tindak_Lanjut)}</td><td>${esc(r.Status || "Tercatat")}</td></tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Belum ada data FPK</td></tr>`;
+
+      const linkBtn = document.getElementById("btnOpenFormFpk");
+      if (linkBtn) {
+        linkBtn.href = FPK_FORM_URL || "#";
+        linkBtn.onclick = FPK_FORM_URL ? null : (e) => { e.preventDefault(); alert("Isi dulu FPK_FORM_URL di index.html."); };
+      }
     }
 
     function renderPerformaGudang() {
@@ -1197,20 +1330,13 @@
         const badgeClass = k === "World-Class" ? "badge-wc" : k === "Acceptable" ? "badge-acc" : k === "Substandard" ? "badge-sub" : "badge-crit";
         const iraTxt = r.IRA !== null && r.IRA !== undefined ? `${Number(r.IRA).toFixed(2)}%` : "-";
         const alertCount = Number(r.Fraud_Critical || 0);
-        const alertHtml = alertCount > 0
-          ? `<span class="badge badge-alert">${alertCount} Fraud/Critical</span>`
-          : `<span style="color:var(--muted);">Aman</span>`;
+        const alertHtml = alertCount > 0 ? `<span class="badge badge-alert">${alertCount} Fraud/Critical</span>` : `<span style="color:var(--muted);">Aman</span>`;
         return `
           <tr class="clickable-row" onclick="drillDownGudang('${esc(r.Periode)}', '${esc(r.Gudang)}')" title="Klik untuk lihat log selisih & temuan gudang ini">
-            <td>${esc(r.Periode)}</td>
-            <td><b>${esc(r.Gudang)}</b></td>
-            <td>${esc(r.Total_Item)}</td>
-            <td>+${esc(r.Selisih_Plus || 0)}</td>
-            <td>-${esc(r.Selisih_Minus || 0)}</td>
-            <td><b>${esc(iraTxt)}</b></td>
-            <td><span class="badge ${badgeClass}">${esc(k)}</span></td>
-            <td>${esc(r.Action_Required || "-")}</td>
-            <td>${alertHtml}</td>
+            <td>${esc(r.Periode)}</td><td><b>${esc(r.Gudang)}</b></td><td>${esc(r.Total_Item)}</td>
+            <td>+${esc(r.Selisih_Plus || 0)}</td><td>-${esc(r.Selisih_Minus || 0)}</td>
+            <td><b>${esc(iraTxt)}</b></td><td><span class="badge ${badgeClass}">${esc(k)}</span></td>
+            <td>${esc(r.Action_Required || "-")}</td><td>${alertHtml}</td>
           </tr>
         `;
       }).join("");
@@ -1240,9 +1366,7 @@
       if (!rows.length) { body.innerHTML = `<tr><td colspan="8" class="empty">Tidak ada jadwal</td></tr>`; return; }
       body.innerHTML = rows.map((r, idx) => `
         <tr>
-          <td>${esc(r.Tanggal)}</td>
-          <td>${esc(r.Gudang)}</td>
-          <td>${esc(r.PIC)}</td>
+          <td>${esc(r.Tanggal)}</td><td>${esc(r.Gudang)}</td><td>${esc(r.PIC)}</td>
           <td><input type="date" class="inline-input" id="jReal_${idx}" value="${esc(toDateInputVal(r.Realisasi_Mulai))}" /></td>
           <td><input type="date" class="inline-input" id="jExcel_${idx}" value="${esc(toDateInputVal(r.Kirim_Excel))}" /></td>
           <td>
@@ -1367,9 +1491,7 @@
         });
       }
 
-      chipsEl.innerHTML = chips.length
-        ? chips.join("")
-        : `<span class="coverage-meta">Belum ada rekap IRA pada periode ini.</span>`;
+      chipsEl.innerHTML = chips.length ? chips.join("") : `<span class="coverage-meta">Belum ada rekap IRA pada periode ini.</span>`;
     }
 
     function renderDashboard() {
@@ -1385,31 +1507,15 @@
 
       renderCoverageStrip(pFilter, gFilter, performaAll, jadwalAll);
 
-      const performaFiltered = performaAll.filter(r => {
-        if (pFilter && bulanLabelToKey(r.Periode) !== pFilter) return false;
-        if (gFilter && String(r.Gudang || "") !== gFilter) return false;
-        return true;
-      });
-      const selisihFiltered = selisihAll.filter(r => {
-        if (pFilter && getRowMonthKey(r) !== pFilter) return false;
-        if (gFilter && String(r.Gudang || "") !== gFilter) return false;
-        return true;
-      });
-      const temuanFiltered = temuanAll.filter(r => {
-        if (pFilter && getRowMonthKey(r) !== pFilter) return false;
-        if (gFilter && String(r.Gudang || "") !== gFilter) return false;
-        return true;
-      });
+      const performaFiltered = performaAll.filter(r => (!pFilter || bulanLabelToKey(r.Periode) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
+      const selisihFiltered = selisihAll.filter(r => (!pFilter || getRowMonthKey(r) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
+      const temuanFiltered = temuanAll.filter(r => (!pFilter || getRowMonthKey(r) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
 
       const iraEntries = performaFiltered.filter(r => r.IRA !== null && r.IRA !== undefined);
-      const avgIra = iraEntries.length
-        ? (iraEntries.reduce((acc, r) => acc + Number(r.IRA), 0) / iraEntries.length)
-        : null;
+      const avgIra = iraEntries.length ? (iraEntries.reduce((acc, r) => acc + Number(r.IRA), 0) / iraEntries.length) : null;
       document.getElementById("kpiIraText").textContent = avgIra !== null ? `${avgIra.toFixed(1)}%` : "-";
 
-      const riskGudangCount = performaFiltered.filter(r =>
-        (r.IRA !== null && Number(r.IRA) < 90) || Number(r.Fraud_Critical || 0) > 0
-      ).length;
+      const riskGudangCount = performaFiltered.filter(r => (r.IRA !== null && Number(r.IRA) < 90) || Number(r.Fraud_Critical || 0) > 0).length;
       document.getElementById("kpiGudangRisk").textContent = riskGudangCount;
 
       const posCount = selisihFiltered.filter(r => Number(r.Selisih) > 0).length;
@@ -1418,9 +1524,7 @@
       document.getElementById("kpiSelisihSub").textContent = `+${posCount} Lebih / -${negCount} Kurang`;
 
       const openTemuan = temuanFiltered.filter(r => String(r.Status || "").toLowerCase() !== "closed");
-      const fraudCritOpen = openTemuan.filter(r =>
-        /fraud/i.test(String(r.Kategori || "")) || String(r.Risk || "").toLowerCase() === "critical"
-      ).length;
+      const fraudCritOpen = openTemuan.filter(r => /fraud/i.test(String(r.Kategori || "")) || String(r.Risk || "").toLowerCase() === "critical").length;
       document.getElementById("kpiTemuanOpen").textContent = openTemuan.length;
       document.getElementById("kpiTemuanSub").textContent = `${fraudCritOpen} Fraud / Critical aktif`;
       document.getElementById("kpiMasterSub").textContent = `Master: ${master.length} item`;
@@ -1435,7 +1539,6 @@
         ragDot.style.background = "#22c55e"; ragLabel.textContent = "GREEN";
       }
 
-      // 1. Tren IRA per Periode (Line + Threshold 98% & 80%)
       const trenSource = performaAll.filter(r => (!gFilter || String(r.Gudang || "") === gFilter) && r.IRA !== null && r.IRA !== undefined);
       const trenLabels = BULAN_LIST.map(b => b.label);
       const trenValues = BULAN_LIST.map(b => {
@@ -1451,37 +1554,13 @@
           data: {
             labels: trenLabels,
             datasets: [
-              {
-                label: "Rata-rata IRA (%)",
-                data: trenValues,
-                borderColor: "#14b8a6",
-                backgroundColor: "rgba(20,184,166,0.16)",
-                fill: true,
-                tension: 0.3,
-                spanGaps: true,
-                pointRadius: 4
-              },
-              {
-                label: "Target Optimal (98%)",
-                data: trenLabels.map(() => 98),
-                borderColor: "rgba(34,197,94,0.65)",
-                borderDash: [6, 6],
-                pointRadius: 0,
-                fill: false
-              },
-              {
-                label: "Batas Kritis (80%)",
-                data: trenLabels.map(() => 80),
-                borderColor: "rgba(239,68,68,0.7)",
-                borderDash: [4, 4],
-                pointRadius: 0,
-                fill: false
-              }
+              { label: "Rata-rata IRA (%)", data: trenValues, borderColor: "#14b8a6", backgroundColor: "rgba(20,184,166,0.16)", fill: true, tension: 0.3, spanGaps: true, pointRadius: 4 },
+              { label: "Target Optimal (98%)", data: trenLabels.map(() => 98), borderColor: "rgba(34,197,94,0.65)", borderDash: [6, 6], pointRadius: 0, fill: false },
+              { label: "Batas Kritis (80%)", data: trenLabels.map(() => 80), borderColor: "rgba(239,68,68,0.7)", borderDash: [4, 4], pointRadius: 0, fill: false }
             ]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             scales: {
               y: { min: 0, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "rgba(148,163,184,0.12)" } },
               x: { ticks: { color: "#94a3b8" }, grid: { display: false } }
@@ -1491,7 +1570,6 @@
         });
       }
 
-      // 2. Ranking IRA per Gudang (Terendah ke Tertinggi)
       const gMap = {};
       performaFiltered.forEach(r => {
         if (r.IRA === null || r.IRA === undefined) return;
@@ -1510,16 +1588,13 @@
           data: {
             labels: ranking.map(x => x.gudang),
             datasets: [{
-              label: "IRA (%)",
-              data: ranking.map(x => x.ira),
+              label: "IRA (%)", data: ranking.map(x => x.ira),
               backgroundColor: ranking.map(x => x.ira >= 98 ? "#22c55e" : x.ira >= 90 ? "#14b8a6" : x.ira >= 80 ? "#eab308" : "#ef4444"),
               borderRadius: 6
             }]
           },
           options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
             onClick: (_, elements) => {
               if (!elements || !elements.length) return;
               const picked = ranking[elements[0].index];
@@ -1534,7 +1609,6 @@
         });
       }
 
-      // 3. Top Item Paling Sering Selisih (Linear / Logaritmik)
       const itemFreq = {};
       selisihFiltered.forEach(r => {
         const name = String(r.Product || "Tanpa Nama").trim();
@@ -1549,17 +1623,10 @@
           type: "bar",
           data: {
             labels: topItems.map(x => x[0].length > 26 ? x[0].slice(0, 26) + "…" : x[0]),
-            datasets: [{
-              label: "Kemunculan Selisih",
-              data: topItems.map(x => x[1]),
-              backgroundColor: "#3b82f6",
-              borderRadius: 6
-            }]
+            datasets: [{ label: "Kemunculan Selisih", data: topItems.map(x => x[1]), backgroundColor: "#3b82f6", borderRadius: 6 }]
           },
           options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
             scales: {
               x: { type: scaleMode === "logarithmic" ? "logarithmic" : "linear", ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
               y: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
@@ -1569,7 +1636,6 @@
         });
       }
 
-      // 4. Komposisi Selisih (+ / - / 0)
       const zeroCount = selisihFiltered.filter(r => Number(r.Selisih) === 0).length;
       destroyChart("chartSelisihType");
       const selCtx = document.getElementById("chartSelisihType");
@@ -1584,7 +1650,6 @@
         });
       }
 
-      // 5. Risiko & Status Temuan
       const fraudCount = temuanFiltered.filter(r => /fraud/i.test(String(r.Kategori || ""))).length;
       const critCount = temuanFiltered.filter(r => String(r.Risk || "").toLowerCase() === "critical").length;
       const closedCount = temuanFiltered.filter(r => String(r.Status || "").toLowerCase() === "closed").length;
@@ -1595,16 +1660,10 @@
           type: "bar",
           data: {
             labels: ["Open/WIP", "Closed", "Fraud", "Critical"],
-            datasets: [{
-              label: "Jumlah",
-              data: [openTemuan.length, closedCount, fraudCount, critCount],
-              backgroundColor: ["#f59e0b", "#22c55e", "#ef4444", "#dc2626"],
-              borderRadius: 6
-            }]
+            datasets: [{ label: "Jumlah", data: [openTemuan.length, closedCount, fraudCount, critCount], backgroundColor: ["#f59e0b", "#22c55e", "#ef4444", "#dc2626"], borderRadius: 6 }]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             scales: {
               y: { type: scaleMode === "logarithmic" ? "logarithmic" : "linear", beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
               x: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
@@ -1620,6 +1679,7 @@
       renderPerformaGudang();
       renderJadwal();
       renderLogs();
+      renderPbFpk();
     }
 
     async function loadData() {
@@ -1642,7 +1702,8 @@
         }
         state = Object.assign({
           selisih: [], totalOpname: [], temuan: [], iaOdoo: [],
-          masterItem: [], jadwal: [], performaGudang: [], coverageByPeriode: {}
+          masterItem: [], jadwal: [], performaGudang: [],
+          pembebananPb: [], logFpk: [], coverageByPeriode: {}
         }, data || {});
         renderDashboard();
         statusLine.textContent = "Terakhir update: " + new Date().toLocaleTimeString("id-ID");
