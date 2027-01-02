@@ -812,6 +812,13 @@
     let activePbFpkTab = "pb";
     const charts = {};
 
+    function parseIraNum(v) {
+      if (v === null || v === undefined || v === "") return null;
+      const cleaned = String(v).replace("%", "").replace(",", ".").trim();
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : null;
+    }
+
     function getAuthRole() { return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase(); }
     function getAuthToken() { return localStorage.getItem("IC_AUTH_TOKEN") || ""; }
 
@@ -1075,7 +1082,7 @@
       const sel = Number(document.getElementById("pSelisihItem").value || 0);
       const override = document.getElementById("pAkurasi").value;
       let ira = null;
-      if (override !== "") ira = Number(override);
+      if (override !== "") ira = parseIraNum(override);
       else if (total > 0) ira = ((Math.max(0, total - sel)) / total) * 100;
       if (ira === null || Number.isNaN(ira)) {
         document.getElementById("pPreview").innerHTML = "Estimasi IRA: <b>-</b>";
@@ -1425,7 +1432,8 @@
       body.innerHTML = rows.map(r => {
         const k = String(r.Kategori || "");
         const badgeClass = k === "World-Class" ? "badge-wc" : k === "Acceptable" ? "badge-acc" : k === "Substandard" ? "badge-sub" : "badge-crit";
-        const iraTxt = r.IRA !== null && r.IRA !== undefined ? `${Number(r.IRA).toFixed(2)}%` : "-";
+        const iraNum = parseIraNum(r.IRA);
+        const iraTxt = iraNum !== null ? `${iraNum.toFixed(2)}%` : "-";
         const alertCount = Number(r.Fraud_Critical || 0);
         const alertHtml = alertCount > 0 ? `<span class="badge badge-alert">${alertCount} Fraud/Critical</span>` : `<span style="color:var(--muted);">Aman</span>`;
         return `
@@ -1628,11 +1636,13 @@
       const selisihFiltered = selisihAll.filter(r => (!pFilter || getRowMonthKey(r) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
       const temuanFiltered = temuanAll.filter(r => (!pFilter || getRowMonthKey(r) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
 
-      const iraEntries = performaFiltered.filter(r => r.IRA !== null && r.IRA !== undefined);
-      const avgIra = iraEntries.length ? (iraEntries.reduce((acc, r) => acc + Number(r.IRA), 0) / iraEntries.length) : null;
+      const iraEntries = performaFiltered
+        .map(r => ({ row: r, ira: parseIraNum(r.IRA) }))
+        .filter(x => x.ira !== null);
+      const avgIra = iraEntries.length ? (iraEntries.reduce((acc, x) => acc + x.ira, 0) / iraEntries.length) : null;
       document.getElementById("kpiIraText").textContent = avgIra !== null ? `${avgIra.toFixed(1)}%` : "-";
 
-      const riskGudangCount = performaFiltered.filter(r => (r.IRA !== null && Number(r.IRA) < 90) || Number(r.Fraud_Critical || 0) > 0).length;
+      const riskGudangCount = iraEntries.filter(x => x.ira < 90 || Number(x.row.Fraud_Critical || 0) > 0).length;
       document.getElementById("kpiGudangRisk").textContent = riskGudangCount;
 
       const posCount = selisihFiltered.filter(r => Number(r.Selisih) > 0).length;
@@ -1656,12 +1666,15 @@
         ragDot.style.background = "#22c55e"; ragLabel.textContent = "GREEN";
       }
 
-      const trenSource = performaAll.filter(r => (!gFilter || String(r.Gudang || "") === gFilter) && r.IRA !== null && r.IRA !== undefined);
+      const trenSource = performaAll
+        .filter(r => !gFilter || String(r.Gudang || "") === gFilter)
+        .map(r => ({ row: r, ira: parseIraNum(r.IRA) }))
+        .filter(x => x.ira !== null);
       const trenLabels = BULAN_LIST.map(b => b.label);
       const trenValues = BULAN_LIST.map(b => {
-        const rows = trenSource.filter(r => bulanLabelToKey(r.Periode) === b.value);
+        const rows = trenSource.filter(x => bulanLabelToKey(x.row.Periode) === b.value);
         if (!rows.length) return null;
-        return Number((rows.reduce((a, x) => a + Number(x.IRA), 0) / rows.length).toFixed(2));
+        return Number((rows.reduce((a, x) => a + x.ira, 0) / rows.length).toFixed(2));
       });
       destroyChart("chartTrenIra");
       const trenCtx = document.getElementById("chartTrenIra");
@@ -1688,11 +1701,10 @@
       }
 
       const gMap = {};
-      performaFiltered.forEach(r => {
-        if (r.IRA === null || r.IRA === undefined) return;
-        const g = String(r.Gudang || "");
+      iraEntries.forEach(x => {
+        const g = String(x.row.Gudang || "");
         if (!gMap[g]) gMap[g] = [];
-        gMap[g].push(Number(r.IRA));
+        gMap[g].push(x.ira);
       });
       const ranking = Object.entries(gMap)
         .map(([g, arr]) => ({ gudang: g, ira: Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) }))
