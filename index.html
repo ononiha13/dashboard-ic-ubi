@@ -133,6 +133,15 @@
     @media (max-width: 640px) {
       .filter-bar, .kpi-grid, .kpi-grid-4, .toolbar, .toolbar-jadwal, .toolbar-performa, .toolbar-pbfpk, .grid-2 { grid-template-columns: 1fr; }
     }
+    #temuanBody td:nth-child(4),
+.temuan-kronologi {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 220px;
+  max-width: 340px;
+  line-height: 1.45;
+}
   </style>
 </head>
 <body class="auth-locked">
@@ -377,7 +386,7 @@
           <thead>
             <tr>
               <th>Periode</th><th>Gudang</th><th>Kategori</th><th>Kronologi</th>
-              <th>Risk</th><th>Status</th><th>PIC</th><th>Keterangan</th><th>Aksi</th>
+              <th>Risk</th><th>PIC</th><th>Status</th><th>Keterangan</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="temuanBody"></tbody>
