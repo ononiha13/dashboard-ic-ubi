@@ -523,8 +523,10 @@
         <div><label class="modal-label">Stok Fisik</label><input id="sFisik" type="number" step="any" class="field" placeholder="Contoh: 85" oninput="calcManualSelisih()" /></div>
       </div>
       <div class="preview-box" id="sSelisihPreview">Selisih (Fisik - Sistem): <b>-</b></div>
-      <label class="modal-label">Keterangan / Reason</label>
-      <input id="sKet" class="field" placeholder="Tulis alasan selisih / no BA / no DO..." />
+      <div class="grid-2">
+        <div><label class="modal-label">Total Item Opname (Manual)</label><input id="sTotalItem" type="number" min="1" step="1" class="field" placeholder="Contoh: 120" /></div>
+        <div><label class="modal-label">Keterangan / Reason</label><input id="sKet" class="field" placeholder="Tulis alasan selisih / no BA / no DO..." /></div>
+      </div>
       <label class="modal-label">Import Excel (.xlsx / .xls / .csv)</label>
       <div style="display:flex;gap:10px;align-items:center;margin:6px 0 12px;flex-wrap:wrap;">
         <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImport(event)" />
@@ -536,6 +538,10 @@
           <thead><tr><th>Product</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Keterangan</th></tr></thead>
           <tbody id="excelPreviewBody"></tbody>
         </table>
+      </div>
+      <div class="preview-box" id="excelTotalItemWrap" style="display:none;">
+        <label class="modal-label" style="margin-top:0;">Total Item Opname (Wajib untuk Import Excel)</label>
+        <input id="excelTotalItem" type="number" min="1" step="1" class="field" placeholder="Masukkan total item gudang yang diopname..." />
       </div>
       <label class="modal-label">PIN Tim IC</label>
       <input id="sPin" type="password" class="field" placeholder="Masukkan PIN tim" />
@@ -1048,12 +1054,13 @@
       importedRows = [];
       resolvedItem = { kode: "", product: "" };
       manualSelisih = null;
-      ["sLookup", "sSistem", "sFisik", "sKet", "sPin", "excelFileInput"].forEach(id => { document.getElementById(id).value = ""; });
+      ["sLookup", "sSistem", "sFisik", "sTotalItem", "sKet", "excelTotalItem", "sPin", "excelFileInput"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>";
       document.getElementById("sSelisihPreview").innerHTML = "Selisih (Fisik - Sistem): <b>-</b>";
       document.getElementById("sMsg").textContent = "";
       document.getElementById("excelSummary").textContent = "Belum ada file diimport";
       document.getElementById("excelPreviewWrap").style.display = "none";
+      document.getElementById("excelTotalItemWrap").style.display = "none";
       document.getElementById("excelPreviewBody").innerHTML = "";
       document.getElementById("selisihModal").classList.add("open");
     }
@@ -1150,9 +1157,15 @@
             ? `${importedRows.length} baris siap diimport`
             : `0 baris siap diimport (sheet: ${wb.SheetNames[0]})`;
           const wrap = document.getElementById("excelPreviewWrap");
+          const totalWrap = document.getElementById("excelTotalItemWrap");
           const body = document.getElementById("excelPreviewBody");
           body.innerHTML = importedRows.slice(0, 30).map(r => `<tr><td>${esc(r.Product)}</td><td>${r.Stok_Sistem}</td><td>${r.Stok_Fisik}</td><td>${r.Selisih}</td><td>${esc(r.Keterangan)}</td></tr>`).join("");
           wrap.style.display = importedRows.length ? "block" : "none";
+          totalWrap.style.display = importedRows.length ? "block" : "none";
+          if (importedRows.length) {
+            const excelTotalEl = document.getElementById("excelTotalItem");
+            if (excelTotalEl && !excelTotalEl.value) excelTotalEl.focus();
+          }
         } catch (err) {
           document.getElementById("excelSummary").textContent = "Gagal baca Excel: " + (err && err.message ? err.message : err);
         } finally {
@@ -1200,17 +1213,40 @@
       const gudang = document.getElementById("sGudang").value;
       const pin = document.getElementById("sPin").value.trim();
       const msg = document.getElementById("sMsg");
+      const isExcel = importedRows.length > 0;
       let rows = importedRows.slice();
-      if (!rows.length) {
+      let totalItemOpname = 0;
+
+      if (isExcel) {
+        totalItemOpname = Number(document.getElementById("excelTotalItem").value || 0);
+        if (!Number.isFinite(totalItemOpname) || totalItemOpname <= 0) {
+          msg.textContent = "Masukkan Total Item Opname untuk Import Excel.";
+          return;
+        }
+      } else {
         const prod = resolvedItem.product || document.getElementById("sLookup").value.trim();
         const sis = Number(document.getElementById("sSistem").value || 0);
         const fis = Number(document.getElementById("sFisik").value || 0);
         const ket = document.getElementById("sKet").value.trim();
+        totalItemOpname = Number(document.getElementById("sTotalItem").value || 0);
         if (!prod) { msg.textContent = "Pilih item atau import Excel."; return; }
-        rows = [{ Product: prod, Stok_Sistem: sis, Stok_Fisik: fis, Selisih: fis - sis, Keterangan: ket }];
+        if (!Number.isFinite(totalItemOpname) || totalItemOpname <= 0) {
+          msg.textContent = "Masukkan Total Item Opname (Manual).";
+          return;
+        }
+        rows = [{ Product: prod, Stok_Sistem: sis, Stok_Fisik: fis, Selisih: fis - sis, Keterangan: ket, Total_Item_Opname: totalItemOpname }];
       }
+
       if (!pin) { msg.textContent = "Masukkan PIN tim."; return; }
-      const data = await postApi({ type: "selisih_batch", Periode: periode, Gudang: gudang, Tanggal: todayISO(), rows, pin });
+      const data = await postApi({
+        type: "selisih_batch",
+        Periode: periode,
+        Gudang: gudang,
+        Tanggal: todayISO(),
+        Total_Item_Opname: totalItemOpname,
+        rows,
+        pin
+      });
       if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("selisihModal"); loadData(); }, 600); }
       else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
