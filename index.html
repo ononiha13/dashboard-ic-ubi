@@ -780,7 +780,6 @@
       { value: "07", label: "Juli" }, { value: "08", label: "Agustus" }, { value: "09", label: "September" },
       { value: "10", label: "Oktober" }, { value: "11", label: "November" }, { value: "12", label: "Desember" }
     ];
-    // Tabel informasi 2 kolom: urutan dan catatan dikunci sesuai referensi
     const KATEGORI_PB_TABLE = [
       ["ELECTRICAL BOX", "box multi"],
       ["FITTING", ""],
@@ -817,6 +816,12 @@
       const cleaned = String(v).replace("%", "").replace(",", ".").trim();
       const n = Number(cleaned);
       return Number.isFinite(n) ? n : null;
+    }
+
+    function getPerfIra(row) {
+      if (!row || typeof row !== "object") return null;
+      const raw = row.IRA ?? row.ira ?? row.Akurasi ?? row.akurasi ?? row.AKURASI;
+      return parseIraNum(raw);
     }
 
     function getAuthRole() { return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase(); }
@@ -1430,16 +1435,16 @@
       }
 
       body.innerHTML = rows.map(r => {
-        const k = String(r.Kategori || "");
+        const iraNum = getPerfIra(r);
+        const k = String(r.Kategori || (iraNum !== null ? (iraNum >= 98 ? "World-Class" : iraNum >= 90 ? "Acceptable" : iraNum >= 80 ? "Substandard" : "Critical") : ""));
         const badgeClass = k === "World-Class" ? "badge-wc" : k === "Acceptable" ? "badge-acc" : k === "Substandard" ? "badge-sub" : "badge-crit";
-        const iraNum = parseIraNum(r.IRA);
         const iraTxt = iraNum !== null ? `${iraNum.toFixed(2)}%` : "-";
         const alertCount = Number(r.Fraud_Critical || 0);
         const alertHtml = alertCount > 0 ? `<span class="badge badge-alert">${alertCount} Fraud/Critical</span>` : `<span style="color:var(--muted);">Aman</span>`;
         return `
           <tr class="clickable-row" onclick="drillDownGudang('${esc(r.Periode)}', '${esc(r.Gudang)}')" title="Klik untuk lihat log selisih & temuan gudang ini">
             <td>${esc(r.Periode)}</td><td><b>${esc(r.Gudang)}</b></td><td>${esc(r.Total_Item)}</td>
-            <td>+${esc(r.Selisih_Plus || 0)}</td><td>-${esc(r.Selisih_Minus || 0)}</td>
+            <td>+${esc(r.Selisih_Plus || 0)}</td><td>-${esc(r.Selisih_Minus || r.Selisih_Item || 0)}</td>
             <td><b>${esc(iraTxt)}</b></td><td><span class="badge ${badgeClass}">${esc(k)}</span></td>
             <td>${esc(r.Action_Required || "-")}</td><td>${alertHtml}</td>
           </tr>
@@ -1637,7 +1642,7 @@
       const temuanFiltered = temuanAll.filter(r => (!pFilter || getRowMonthKey(r) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
 
       const iraEntries = performaFiltered
-        .map(r => ({ row: r, ira: parseIraNum(r.IRA) }))
+        .map(r => ({ row: r, ira: getPerfIra(r) }))
         .filter(x => x.ira !== null);
       const avgIra = iraEntries.length ? (iraEntries.reduce((acc, x) => acc + x.ira, 0) / iraEntries.length) : null;
       document.getElementById("kpiIraText").textContent = avgIra !== null ? `${avgIra.toFixed(1)}%` : "-";
@@ -1668,7 +1673,7 @@
 
       const trenSource = performaAll
         .filter(r => !gFilter || String(r.Gudang || "") === gFilter)
-        .map(r => ({ row: r, ira: parseIraNum(r.IRA) }))
+        .map(r => ({ row: r, ira: getPerfIra(r) }))
         .filter(x => x.ira !== null);
       const trenLabels = BULAN_LIST.map(b => b.label);
       const trenValues = BULAN_LIST.map(b => {
