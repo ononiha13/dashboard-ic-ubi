@@ -1047,6 +1047,53 @@ function formatSelisih(v) {
     maximumFractionDigits: 2
   });
 }
+    function sessionTotalKey(periode, gudang) {
+  return `ic_total_item_${String(periode || "").trim()}__${String(gudang || "").trim()}`;
+}
+
+function getSavedSessionTotal(periode, gudang) {
+  const raw = localStorage.getItem(sessionTotalKey(periode, gudang));
+  return raw === null || raw === "" ? "" : raw;
+}
+
+function setSavedSessionTotal(periode, gudang, val) {
+  const key = sessionTotalKey(periode, gudang);
+  if (val === "" || val === null || val === undefined) {
+    localStorage.removeItem(key);
+  } else {
+    localStorage.setItem(key, String(val));
+  }
+}
+
+function syncManualTotalItemHint() {
+  const periodeEl = document.getElementById("selisihPeriode") || document.querySelector('[name="periode"]');
+  const gudangEl = document.getElementById("selisihGudang") || document.querySelector('[name="gudang"]');
+  const totalEl = document.getElementById("selisihTotalItem") || document.querySelector('[name="totalItem"]');
+  if (!totalEl) return;
+
+  const periode = periodeEl ? periodeEl.value : "";
+  const gudang = gudangEl ? gudangEl.value : "";
+  const saved = getSavedSessionTotal(periode, gudang);
+
+  let hintEl = document.getElementById("sessionTotalHint");
+  if (!hintEl) {
+    hintEl = document.createElement("small");
+    hintEl.id = "sessionTotalHint";
+    hintEl.style.display = "block";
+    hintEl.style.marginTop = "4px";
+    hintEl.style.opacity = "0.85";
+    totalEl.insertAdjacentElement("afterend", hintEl);
+  }
+
+  if (saved !== "") {
+    totalEl.value = "";
+    totalEl.placeholder = `Sudah tercatat: ${saved} (kosongkan jika tidak berubah)`;
+    hintEl.textContent = `Sesi ${periode || "-"} / ${gudang || "-"} sudah mencatat Total Item: ${saved}. Item berikutnya tidak perlu isi ulang.`;
+  } else {
+    totalEl.placeholder = "Contoh: 120";
+    hintEl.textContent = `Isi sekali untuk sesi ${periode || "-"} / ${gudang || "-"} (item berikutnya otomatis kosong).`;
+  }
+}
     function splitCodeAndName(raw) {
       const str = String(raw || "").trim();
       const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
@@ -1251,11 +1298,22 @@ function formatSelisih(v) {
         const sis = Number(document.getElementById("sSistem").value || 0);
         const fis = Number(document.getElementById("sFisik").value || 0);
         const ket = document.getElementById("sKet").value.trim();
-        totalItemOpname = Number(document.getElementById("sTotalItem").value || 0);
-        if (!prod) { msg.textContent = "Pilih item atau import Excel."; return; }
-        if (!Number.isFinite(totalItemOpname) || totalItemOpname <= 0) {
-          msg.textContent = "Masukkan Total Item Opname (Manual).";
-          return;
+        const rawTotal = String(document.getElementById("sTotalItem").value || "").trim();
+    const savedSessionTotal = getSavedSessionTotal(periode, gudang);
+    if (!prod) { msg.textContent = "Pilih item atau import Excel."; return; }
+    if (rawTotal !== "") {
+      totalItemOpname = Number(rawTotal);
+      if (!Number.isFinite(totalItemOpname) || totalItemOpname <= 0) {
+        msg.textContent = "Masukkan Total Item Opname (Manual).";
+        return;
+      }
+      setSavedSessionTotal(periode, gudang, totalItemOpname);
+    } else if (savedSessionTotal !== "") {
+      totalItemOpname = 0;
+    } else {
+      msg.textContent = "Masukkan Total Item Opname (Manual).";
+      return;
+    }
         }
         rows = [{ Product: prod, Stok_Sistem: sis, Stok_Fisik: fis, Selisih: roundNum(fis - sis, 2), Keterangan: ket, Total_Item_Opname: totalItemOpname }];
       }
@@ -1270,7 +1328,7 @@ function formatSelisih(v) {
         rows,
         pin
       });
-      if (data && data.ok) { msg.textContent = "Tersimpan."; setTimeout(() => { closeModal("selisihModal"); loadData(); }, 600); }
+      if (data && data.ok) { msg.textContent = "Tersimpan."; if (!isExcel) syncManualTotalItemHint(); setTimeout(() => { closeModal("selisihModal"); loadData(); }, 600); }
       else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
 
