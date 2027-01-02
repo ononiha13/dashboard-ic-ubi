@@ -1723,7 +1723,7 @@ function syncManualTotalItemHint() {
 
       const iRows = state.iaOdoo || [];
       document.getElementById("iaBody").innerHTML = iRows.length
-        ? iRows.map(r => `<tr><td>${esc(r.Periode || "")}</td><td>${esc(r.Gudang || "")}</td><td>${esc(r.No_PI || "")}</td><td>${esc(r.PIC || "")}</td><td>${esc(r.Reason || "")}</td><td>${esc(r.Status || "Done")}</td></tr>`).join("")
+        ? iRows.map(r => `<tr><td>${esc(r.Periode || "")}</td><td>${esc(r.Gudang || "")}</td><td>${esc(r.No_PI || "")}</td><td>${esc(r.PIC_IC || r.PIC || "")}</td><td>${esc(r.Reason_IA || r.Reason || "")}</td><td>${esc(r.Status || "")}</td></tr>`).join("")
         : `<tr><td colspan="6" class="empty">Tidak ada data</td></tr>`;
     }
 
