@@ -1698,12 +1698,13 @@ function syncManualTotalItemHint() {
               <td>${esc(r.Kronologi)}</td>
               <td>${esc(r.Risk_Rating || r.Risk || "-")}</td>
 <td>${esc(r.PIC_IC || r.PIC || "-")}</td>
-                <select class="inline-select" id="tStatus_${idx}">
-                  <option value="Open" ${r.Status === "Open" ? "selected" : ""}>Open</option>
-                  <option value="In Progress" ${r.Status === "In Progress" ? "selected" : ""}>In Progress</option>
-                  <option value="Closed" ${r.Status === "Closed" ? "selected" : ""}>Closed</option>
-                </select>
-              </td>
+<td>
+  <select class="inline-select" id="tStatus_${idx}">
+    <option value="Open" ${r.Status === "Open" ? "selected" : ""}>Open</option>
+    <option value="In Progress" ${r.Status === "In Progress" ? "selected" : ""}>In Progress</option>
+    <option value="Closed" ${r.Status === "Closed" ? "selected" : ""}>Closed</option>
+  </select>
+</td>
               
               <td><input class="inline-input inline-ket" id="tKet_${idx}" value="${esc(r.Keterangan || "")}" placeholder="Hasil / BA / FPK..." /></td>
               <td><button class="btn btn-sm btn-teal" onclick="saveTemuanInline(${idx}, ${rowIndex})">Simpan</button></td>
