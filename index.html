@@ -169,7 +169,6 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn btn-teal" id="btnInputPerforma" style="display:none;" onclick="openPerformaModal()">Input Rekap IRA</button>
         <button class="btn btn-teal" id="btnInputJadwal" style="display:none;" onclick="openJadwalModal()">Input Jadwal</button>
         <button class="btn btn-teal" id="btnInputSelisih" style="display:none;" onclick="openSelisihModal()">Input Data</button>
         <button class="btn btn-teal" id="btnInputTemuan" style="display:none;" onclick="openTemuanModal()">Input Temuan</button>
@@ -193,7 +192,6 @@
       </div>
     </header>
 
-    <!-- DASHBOARD AUDIT EXECUTIVE -->
     <section id="view-dashboard" class="view active">
       <div class="filter-bar">
         <select id="execPeriodeFilter" class="field" style="margin:0;" onchange="renderDashboard()"></select>
@@ -286,6 +284,7 @@
           <option value="Acceptable">Acceptable (90% - 97%)</option>
           <option value="Substandard">Substandard (80% - 89%)</option>
           <option value="Critical">Critical (&lt; 80%)</option>
+          <option value="Belum Dihitung">Belum Dihitung (Perlu Total Item)</option>
         </select>
         <label class="pic-check" style="margin:0;padding:10px 12px;background:#111827;border:1px solid var(--border);border-radius:10px;">
           <input type="checkbox" id="performaAlertOnly" onchange="renderPerformaGudang()" /> Fraud / Critical
@@ -301,6 +300,9 @@
           </thead>
           <tbody id="performaBody"></tbody>
         </table>
+      </div>
+      <div class="status-line" style="margin-bottom:16px;">
+        <span>Sumber otomatis: agregasi dari <b>LOG_SELISIH</b>, <b>LOG_TEMUAN</b>, <b>JADWAL_OPNAME</b>, dan <b>INVENTORY_ACCURACY</b> (tanpa input manual).</span>
       </div>
       <div class="card">
         <div class="chart-title">Standar Indikator Akurasi (IRA)</div>
@@ -383,7 +385,6 @@
       <div class="status-line" id="temuanInlineStatus">Ubah Status (Open / In Progress / Closed) atau Keterangan penyelesaian, lalu klik Simpan.</div>
     </section>
 
-    <!-- MODUL PB & FPK -->
     <section id="view-pbfpk" class="view">
       <div class="toolbar-pbfpk">
         <select id="pbfpkPeriodeFilter" class="field" style="margin:0;" onchange="renderPbFpk()"></select>
@@ -444,7 +445,6 @@
       </div>
     </section>
 
-    <!-- MODUL INFORMASI KATEGORI PB -->
     <section id="view-kategoripb" class="view">
       <div class="table-wrap kat-table">
         <table>
@@ -469,7 +469,6 @@
     </section>
   </div>
 
-  <!-- MODAL MASTER ITEM -->
   <div class="modal-backdrop" id="masterModal">
     <div class="modal" style="max-width:780px;">
       <h3 style="margin-bottom:10px;">Master Item</h3>
@@ -483,32 +482,6 @@
     </div>
   </div>
 
-  <!-- MODAL INPUT REKAP IRA -->
-  <div class="modal-backdrop" id="performaModal">
-    <div class="modal">
-      <h3 style="margin-bottom:12px;">Input Rekap Performa Gudang (IRA)</h3>
-      <div class="grid-2">
-        <div><label class="modal-label">Periode (Bulan)</label><select id="pPeriode" class="field"></select></div>
-        <div><label class="modal-label">Gudang</label><select id="pGudang" class="field"></select></div>
-      </div>
-      <div class="grid-2">
-        <div><label class="modal-label">Total Item Diopname</label><input id="pTotalItem" type="number" min="0" class="field" placeholder="Contoh: 500" oninput="previewIraInput()" /></div>
-        <div><label class="modal-label">Jumlah Item Selisih</label><input id="pSelisihItem" type="number" min="0" class="field" placeholder="Contoh: 35" oninput="previewIraInput()" /></div>
-      </div>
-      <label class="modal-label">Override IRA (%) — opsional</label>
-      <input id="pAkurasi" type="number" step="0.01" min="0" max="100" class="field" placeholder="Kosongkan untuk hitung otomatis" oninput="previewIraInput()" />
-      <div class="preview-box" id="pPreview">Estimasi IRA: <b>-</b></div>
-      <label class="modal-label">Keterangan</label>
-      <input id="pKet" class="field" placeholder="Catatan evaluasi gudang..." />
-      <div class="modal-msg" id="pMsg"></div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeModal('performaModal')">Batal</button>
-        <button class="btn btn-primary" onclick="savePerformaGudang()">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL INPUT JADWAL -->
   <div class="modal-backdrop" id="jadwalModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Jadwal Opname</h3>
@@ -534,7 +507,6 @@
     </div>
   </div>
 
-  <!-- MODAL LOG OPNAME & SELISIH -->
   <div class="modal-backdrop" id="selisihModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Log Opname &amp; Selisih</h3>
@@ -575,7 +547,6 @@
     </div>
   </div>
 
-  <!-- MODAL TEMUAN AUDIT -->
   <div class="modal-backdrop" id="temuanModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Temuan Audit</h3>
@@ -623,7 +594,6 @@
     </div>
   </div>
 
-  <!-- MODAL INPUT PB -->
   <div class="modal-backdrop" id="pbModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Pembebanan (PB)</h3>
@@ -653,7 +623,6 @@
     </div>
   </div>
 
-  <!-- MODAL INPUT FPK -->
   <div class="modal-backdrop" id="fpkModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Catat FPK (Form Penyimpangan Karyawan)</h3>
@@ -684,7 +653,6 @@
     </div>
   </div>
 
-  <!-- MODAL MONITORING IA ODOO -->
   <div class="modal-backdrop" id="iaModal">
     <div class="modal">
       <h3 style="margin-bottom:12px;">Input Monitoring IA Odoo</h3>
@@ -724,7 +692,6 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN PORTAL IC -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal" style="max-width:420px;">
       <div class="login-brand">
@@ -923,7 +890,7 @@
       document.getElementById("selisihGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("temuanGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
       document.getElementById("pbfpkGudangFilter").innerHTML = `<option value="">Semua Gudang</option>` + opts;
-      ["pGudang", "jGudang", "sGudang", "tGudang", "pbGudang", "fpkGudang", "iGudang"].forEach(id => {
+      ["jGudang", "sGudang", "tGudang", "pbGudang", "fpkGudang", "iGudang"].forEach(id => {
         document.getElementById(id).innerHTML = opts;
       });
     }
@@ -979,7 +946,7 @@
       jEl.innerHTML = opts;
       jEl.value = prevJ || nextMonthLabel;
 
-      ["pPeriode", "sPeriode", "tPeriode", "pbPeriode", "fpkPeriode"].forEach(id => {
+      ["sPeriode", "tPeriode", "pbPeriode", "fpkPeriode"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = opts;
@@ -1010,7 +977,6 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + view).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      document.getElementById("btnInputPerforma").style.display = view === "performa" ? "inline-block" : "none";
       document.getElementById("btnInputJadwal").style.display = view === "jadwal" ? "inline-block" : "none";
       document.getElementById("btnInputSelisih").style.display = view === "selisih" ? "inline-block" : "none";
       document.getElementById("btnInputTemuan").style.display = view === "temuan" ? "inline-block" : "none";
@@ -1018,6 +984,7 @@
       document.getElementById("btnInputFpk").style.display = view === "pbfpk" ? "inline-block" : "none";
       document.getElementById("btnInputIa").style.display = view === "ia" ? "inline-block" : "none";
       if (view === "kategoripb") renderKategoriPb();
+      if (view === "performa") renderPerformaGudang();
       toggleDrawer(false);
     }
 
@@ -1066,28 +1033,6 @@
           <td>${esc(catatan)}</td>
         </tr>
       `).join("");
-    }
-
-    function openPerformaModal() {
-      ["pTotalItem", "pSelisihItem", "pAkurasi", "pKet"].forEach(id => { document.getElementById(id).value = ""; });
-      document.getElementById("pMsg").textContent = "";
-      document.getElementById("pPreview").innerHTML = "Estimasi IRA: <b>-</b>";
-      document.getElementById("performaModal").classList.add("open");
-    }
-
-    function previewIraInput() {
-      const total = Number(document.getElementById("pTotalItem").value || 0);
-      const sel = Number(document.getElementById("pSelisihItem").value || 0);
-      const override = document.getElementById("pAkurasi").value;
-      let ira = null;
-      if (override !== "") ira = parseIraNum(override);
-      else if (total > 0) ira = ((Math.max(0, total - sel)) / total) * 100;
-      if (ira === null || Number.isNaN(ira)) {
-        document.getElementById("pPreview").innerHTML = "Estimasi IRA: <b>-</b>";
-        return;
-      }
-      const kat = ira >= 98 ? "World-Class" : ira >= 90 ? "Acceptable" : ira >= 80 ? "Substandard" : "Critical";
-      document.getElementById("pPreview").innerHTML = `Estimasi IRA: <b>${ira.toFixed(2)}%</b> (${kat})`;
     }
 
     function openJadwalModal() {
@@ -1235,25 +1180,6 @@
         openAuthModal();
       }
       return data;
-    }
-
-    async function savePerformaGudang() {
-      const msg = document.getElementById("pMsg");
-      const totalItem = Number(document.getElementById("pTotalItem").value || 0);
-      const selisihItem = Number(document.getElementById("pSelisihItem").value || 0);
-      const akurasi = document.getElementById("pAkurasi").value;
-      if (totalItem <= 0 && akurasi === "") { msg.textContent = "Isi Total Item atau override IRA (%)."; return; }
-      const data = await postApi({
-        type: "performa_gudang",
-        Periode: document.getElementById("pPeriode").value,
-        Gudang: document.getElementById("pGudang").value,
-        Total_Item: totalItem,
-        Selisih_Item: selisihItem,
-        Akurasi: akurasi,
-        Keterangan: document.getElementById("pKet").value.trim()
-      });
-      if (data && data.ok) { msg.textContent = "Rekap IRA tersimpan."; setTimeout(() => { closeModal("performaModal"); loadData(); }, 600); }
-      else { msg.textContent = (data && data.error) || "Gagal menyimpan."; }
     }
 
     async function saveJadwal() {
@@ -1444,13 +1370,97 @@
       }
     }
 
+    function getComputedPerformaRows() {
+      const map = new Map();
+      const ensure = (periodeLabel, gudang) => {
+        const key = `${periodeLabel}__${gudang}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            Periode: periodeLabel,
+            Gudang: gudang,
+            Total_Item: null,
+            Selisih_Plus: 0,
+            Selisih_Minus: 0,
+            Selisih_Item: 0,
+            IRA: null,
+            Kategori: "",
+            Action_Required: "",
+            Fraud_Critical: 0
+          });
+        }
+        return map.get(key);
+      };
+
+      (state.performaGudang || []).forEach(r => {
+        const g = String(r.Gudang || "").trim();
+        if (!g) return;
+        const pLabel = formatRowPeriode(r) || String(r.Periode || "");
+        const rec = ensure(pLabel, g);
+        const t = Number(r.Total_Item);
+        if (Number.isFinite(t) && t > 0) rec.Total_Item = t;
+        const ira = getPerfIra(r);
+        if (ira !== null) rec.IRA = ira;
+        if (r.Kategori) rec.Kategori = String(r.Kategori);
+        if (r.Action_Required) rec.Action_Required = String(r.Action_Required);
+        rec.Fraud_Critical = Math.max(rec.Fraud_Critical, Number(r.Fraud_Critical || 0));
+      });
+
+      (state.selisih || []).forEach(r => {
+        const g = String(r.Gudang || "").trim();
+        if (!g) return;
+        const pLabel = formatRowPeriode(r) || String(r.Periode || "");
+        const rec = ensure(pLabel, g);
+        const sel = Number(r.Selisih ?? (Number(r.Stok_Fisik || 0) - Number(r.Stok_Sistem || 0)));
+        rec.Selisih_Item += 1;
+        if (sel > 0) rec.Selisih_Plus += 1;
+        else if (sel < 0) rec.Selisih_Minus += 1;
+        const totalCol = Number(r.Total_Item_Opname ?? r.Total_Item ?? r.Total_Opname ?? 0);
+        if (Number.isFinite(totalCol) && totalCol > 0) {
+          rec.Total_Item = Math.max(Number(rec.Total_Item || 0), totalCol);
+        }
+      });
+
+      (state.temuan || []).forEach(r => {
+        const g = String(r.Gudang || "").trim();
+        if (!g) return;
+        const pLabel = formatRowPeriode(r) || String(r.Periode || "");
+        const rec = ensure(pLabel, g);
+        const isClosed = String(r.Status || "").toLowerCase() === "closed";
+        const isAlert = /fraud/i.test(String(r.Kategori || "")) || String(r.Risk || "").toLowerCase() === "critical";
+        if (!isClosed && isAlert) rec.Fraud_Critical += 1;
+      });
+
+      return Array.from(map.values()).map(rec => {
+        let ira = rec.IRA;
+        if (ira === null && rec.Total_Item && rec.Total_Item > 0) {
+          ira = ((Math.max(0, rec.Total_Item - rec.Selisih_Item)) / rec.Total_Item) * 100;
+          ira = Number(ira.toFixed(2));
+        }
+        rec.IRA = ira;
+        if (ira !== null) {
+          rec.Kategori = ira >= 98 ? "World-Class" : ira >= 90 ? "Acceptable" : ira >= 80 ? "Substandard" : "Critical";
+          rec.Action_Required = ira >= 98
+            ? "Lanjutkan Routine Cycle Count"
+            : ira >= 90
+              ? "Penelusuran Selisih Ringan"
+              : ira >= 80
+                ? "Evaluasi Selisih & Laporan Perbaikan"
+                : "Supervisi Ketat & Opname Prioritas";
+        } else {
+          rec.Kategori = "Belum Dihitung";
+          rec.Action_Required = "Lengkapi Total Item Opname";
+        }
+        return rec;
+      });
+    }
+
     function renderPerformaGudang() {
       const p = document.getElementById("performaPeriodeFilter").value;
       const g = document.getElementById("performaGudangFilter").value;
       const kat = document.getElementById("performaKategoriFilter").value;
       const alertOnly = document.getElementById("performaAlertOnly").checked;
 
-      const rows = (state.performaGudang || []).filter(r => {
+      const rows = getComputedPerformaRows().filter(r => {
         if (p && bulanLabelToKey(r.Periode) !== p) return false;
         if (g && String(r.Gudang || "") !== g) return false;
         if (kat && String(r.Kategori || "") !== kat) return false;
@@ -1465,16 +1475,17 @@
       }
 
       body.innerHTML = rows.map(r => {
-        const iraNum = getPerfIra(r);
-        const k = String(r.Kategori || (iraNum !== null ? (iraNum >= 98 ? "World-Class" : iraNum >= 90 ? "Acceptable" : iraNum >= 80 ? "Substandard" : "Critical") : ""));
-        const badgeClass = k === "World-Class" ? "badge-wc" : k === "Acceptable" ? "badge-acc" : k === "Substandard" ? "badge-sub" : "badge-crit";
+        const iraNum = r.IRA;
+        const k = r.Kategori;
+        const badgeClass = k === "World-Class" ? "badge-wc" : k === "Acceptable" ? "badge-acc" : k === "Substandard" ? "badge-sub" : k === "Critical" ? "badge-crit" : "badge-sub";
         const iraTxt = iraNum !== null ? `${iraNum.toFixed(2)}%` : "-";
+        const totalTxt = r.Total_Item && r.Total_Item > 0 ? r.Total_Item : "-";
         const alertCount = Number(r.Fraud_Critical || 0);
         const alertHtml = alertCount > 0 ? `<span class="badge badge-alert">${alertCount} Fraud/Critical</span>` : `<span style="color:var(--muted);">Aman</span>`;
         return `
           <tr class="clickable-row" onclick="drillDownGudang('${esc(r.Periode)}', '${esc(r.Gudang)}')" title="Klik untuk lihat log selisih & temuan gudang ini">
-            <td>${esc(r.Periode)}</td><td><b>${esc(r.Gudang)}</b></td><td>${esc(r.Total_Item)}</td>
-            <td>+${esc(r.Selisih_Plus || 0)}</td><td>-${esc(r.Selisih_Minus || r.Selisih_Item || 0)}</td>
+            <td>${esc(r.Periode)}</td><td><b>${esc(r.Gudang)}</b></td><td>${esc(totalTxt)}</td>
+            <td>+${esc(r.Selisih_Plus || 0)}</td><td>-${esc(r.Selisih_Minus || 0)}</td>
             <td><b>${esc(iraTxt)}</b></td><td><span class="badge ${badgeClass}">${esc(k)}</span></td>
             <td>${esc(r.Action_Required || "-")}</td><td>${alertHtml}</td>
           </tr>
@@ -1663,7 +1674,7 @@
       const gFilter = document.getElementById("execGudangFilter").value;
 
       const master = state.masterItem || [];
-      const performaAll = state.performaGudang || [];
+      const performaAll = getComputedPerformaRows();
       const selisihAll = state.selisih || [];
       const temuanAll = state.temuan || [];
       const jadwalAll = state.jadwal || [];
@@ -1675,7 +1686,7 @@
       const temuanFiltered = temuanAll.filter(r => (!pFilter || getRowMonthKey(r) === pFilter) && (!gFilter || String(r.Gudang || "") === gFilter));
 
       const iraEntries = performaFiltered
-        .map(r => ({ row: r, ira: getPerfIra(r) }))
+        .map(r => ({ row: r, ira: r.IRA }))
         .filter(x => x.ira !== null);
       const avgIra = iraEntries.length ? (iraEntries.reduce((acc, x) => acc + x.ira, 0) / iraEntries.length) : null;
       document.getElementById("kpiIraText").textContent = avgIra !== null ? `${avgIra.toFixed(1)}%` : "-";
@@ -1695,7 +1706,7 @@
 
       const trenSource = performaAll
         .filter(r => !gFilter || String(r.Gudang || "") === gFilter)
-        .map(r => ({ row: r, ira: getPerfIra(r) }))
+        .map(r => ({ row: r, ira: r.IRA }))
         .filter(x => x.ira !== null);
       const trenLabels = BULAN_LIST.map(b => b.label);
       const trenValues = BULAN_LIST.map(b => {
