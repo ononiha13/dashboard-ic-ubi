@@ -60,14 +60,13 @@
     .nav-item:hover { background: rgba(30,41,59,.65); }
     .nav-item.active { background: var(--surface); border-left: 3px solid var(--teal); font-weight: 600; }
 
-    .filter-bar { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto auto; gap: 12px; margin-bottom: 16px; align-items: center; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 16px; }
+    .filter-bar { display: grid; grid-template-columns: 1fr 1.6fr auto auto; gap: 12px; margin-bottom: 16px; align-items: center; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
     .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
     .kpi-value { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-    .rag-dot { width: 14px; height: 14px; border-radius: 999px; display: inline-block; background: #eab308; }
 
     .coverage-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
     .coverage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -80,7 +79,7 @@
     .cov-chip.unopnamed { border-color: rgba(148,163,184,.3); background: rgba(15,23,42,.55); color: var(--muted); cursor: default; }
 
     .exec-grid-main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
-    .exec-grid-sub { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr; gap: 14px; margin-bottom: 16px; }
+    .exec-grid-sub { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-bottom: 16px; }
     .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .chart-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
     .chart-hint { font-size: 11px; color: var(--muted); }
@@ -166,7 +165,7 @@
         <img src="./logo-ic.png.jpeg" alt="Logo IC UBI" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
         <div>
           <h1 class="brand-title">Inventory Control | PT. Universal Bahtera Indo</h1>
-          <div class="brand-sub">DETECT.VERIFY.CONTROL - Audit</div>
+          <div class="brand-sub">DETECT.VERIFY.CONTROL - Visero</div>
         </div>
       </div>
       <div class="actions">
@@ -199,12 +198,8 @@
       <div class="filter-bar">
         <select id="execPeriodeFilter" class="field" style="margin:0;" onchange="renderDashboard()"></select>
         <select id="execGudangFilter" class="field" style="margin:0;" onchange="renderDashboard()"></select>
-        <select id="execScaleMode" class="field" style="margin:0;" onchange="renderDashboard()">
-          <option value="linear">Volume: Skala Linear</option>
-          <option value="logarithmic">Volume: Skala Logaritmik</option>
-        </select>
         <button class="btn" onclick="resetExecFilters()">Reset Filter</button>
-        <button class="btn" onclick="openMasterModal()">Katalog Master Item</button>
+        <button class="btn" onclick="openMasterModal()">Master Item</button>
       </div>
 
       <div class="kpi-grid">
@@ -227,11 +222,6 @@
           <div class="kpi-label">Temuan Aktif</div>
           <div class="kpi-value" id="kpiTemuanOpen">-</div>
           <div class="kpi-sub" id="kpiTemuanSub">Open &amp; In Progress</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Audit RAG</div>
-          <div class="kpi-value"><span class="rag-dot" id="ragDot"></span><span id="ragLabel">-</span></div>
-          <div class="kpi-sub" id="kpiMasterSub">Master: - item</div>
         </div>
       </div>
 
@@ -270,13 +260,6 @@
             <div class="chart-hint" id="topItemHint">Frekuensi LOG_SELISIH</div>
           </div>
           <div class="chart-box-md"><canvas id="chartTopItems"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="chart-head">
-            <div class="chart-title">Komposisi Selisih</div>
-            <div class="chart-hint">Lebih (+) vs Kurang (-)</div>
-          </div>
-          <div class="chart-box-md"><canvas id="chartSelisihType"></canvas></div>
         </div>
         <div class="card">
           <div class="chart-head">
@@ -486,10 +469,10 @@
     </section>
   </div>
 
-  <!-- MODAL KATALOG MASTER ITEM -->
+  <!-- MODAL MASTER ITEM -->
   <div class="modal-backdrop" id="masterModal">
     <div class="modal" style="max-width:780px;">
-      <h3 style="margin-bottom:10px;">Katalog Master Item</h3>
+      <h3 style="margin-bottom:10px;">Master Item</h3>
       <input type="text" id="searchInput" class="search-box" placeholder="Cari nama item atau satuan..." oninput="renderMasterTable()" />
       <div class="table-wrap" style="max-height:420px;">
         <table><thead><tr><th>No</th><th>Item / Produk</th><th>Satuan</th></tr></thead><tbody id="masterBody"></tbody></table>
@@ -824,6 +807,16 @@
       return parseIraNum(raw);
     }
 
+    function getMasterItemName(row) {
+      if (!row || typeof row !== "object") return "";
+      return String(row.Item ?? row.Product ?? row.product ?? row.Nama ?? row.Nama_Barang ?? "").trim();
+    }
+
+    function getMasterItemUnit(row) {
+      if (!row || typeof row !== "object") return "";
+      return String(row.Satuan ?? row.Unit ?? row.unit ?? row.satuan ?? "").trim();
+    }
+
     function getAuthRole() { return (localStorage.getItem("IC_AUTH_ROLE") || "viewer").toLowerCase(); }
     function getAuthToken() { return localStorage.getItem("IC_AUTH_TOKEN") || ""; }
 
@@ -865,6 +858,7 @@
     }
 
     function openMasterModal() {
+      document.getElementById("searchInput").value = "";
       renderMasterTable();
       document.getElementById("masterModal").classList.add("open");
     }
@@ -1004,7 +998,6 @@
     function resetExecFilters() {
       document.getElementById("execPeriodeFilter").value = "";
       document.getElementById("execGudangFilter").value = "";
-      document.getElementById("execScaleMode").value = "linear";
       renderDashboard();
     }
 
@@ -1149,8 +1142,9 @@
       const rawInput = document.getElementById("sLookup").value.trim();
       const q = rawInput.toLowerCase();
       if (!q) { resolvedItem = { kode: "", product: "" }; document.getElementById("sLookupPreview").innerHTML = "Kode Item: <b>-</b> &nbsp;|&nbsp; Nama Produk: <b>-</b>"; return; }
-      const found = state.masterItem.find(r => String(r.Item || "").toLowerCase().includes(q));
-      resolvedItem = found ? { kode: splitCodeAndName(found.Item).kode, product: found.Item } : { kode: splitCodeAndName(rawInput).kode, product: rawInput };
+      const found = state.masterItem.find(r => getMasterItemName(r).toLowerCase().includes(q));
+      const itemName = found ? getMasterItemName(found) : rawInput;
+      resolvedItem = { kode: splitCodeAndName(itemName).kode, product: itemName };
       document.getElementById("sLookupPreview").innerHTML = `Kode Item: <b>${esc(resolvedItem.kode || "-")}</b> &nbsp;|&nbsp; Nama Produk: <b>${esc(resolvedItem.product || "-")}</b>`;
     }
 
@@ -1490,10 +1484,14 @@
 
     function renderMasterTable() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const rows = (state.masterItem || []).filter(r => !q || String(r.Item || "").toLowerCase().includes(q) || String(r.Satuan || "").toLowerCase().includes(q));
+      const rows = (state.masterItem || []).filter(r => {
+        const item = getMasterItemName(r);
+        const unit = getMasterItemUnit(r);
+        return !q || item.toLowerCase().includes(q) || unit.toLowerCase().includes(q);
+      });
       const body = document.getElementById("masterBody");
       if (!rows.length) { body.innerHTML = `<tr><td colspan="3" class="empty">Tidak ada data</td></tr>`; return; }
-      body.innerHTML = rows.slice(0, 200).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.Item)}</td><td>${esc(r.Satuan)}</td></tr>`).join("");
+      body.innerHTML = rows.slice(0, 200).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(getMasterItemName(r))}</td><td>${esc(getMasterItemUnit(r))}</td></tr>`).join("");
     }
 
     function renderJadwal() {
@@ -1663,7 +1661,6 @@
     function renderDashboard() {
       const pFilter = document.getElementById("execPeriodeFilter").value;
       const gFilter = document.getElementById("execGudangFilter").value;
-      const scaleMode = document.getElementById("execScaleMode").value || "linear";
 
       const master = state.masterItem || [];
       const performaAll = state.performaGudang || [];
@@ -1695,17 +1692,6 @@
       const fraudCritOpen = openTemuan.filter(r => /fraud/i.test(String(r.Kategori || "")) || String(r.Risk || "").toLowerCase() === "critical").length;
       document.getElementById("kpiTemuanOpen").textContent = openTemuan.length;
       document.getElementById("kpiTemuanSub").textContent = `${fraudCritOpen} Fraud / Critical aktif`;
-      document.getElementById("kpiMasterSub").textContent = `Master: ${master.length} item`;
-
-      const ragDot = document.getElementById("ragDot");
-      const ragLabel = document.getElementById("ragLabel");
-      if (fraudCritOpen > 0 || (avgIra !== null && avgIra < 80)) {
-        ragDot.style.background = "#ef4444"; ragLabel.textContent = "RED";
-      } else if (openTemuan.length > 0 || (avgIra !== null && avgIra < 90)) {
-        ragDot.style.background = "#eab308"; ragLabel.textContent = "AMBER";
-      } else {
-        ragDot.style.background = "#22c55e"; ragLabel.textContent = "GREEN";
-      }
 
       const trenSource = performaAll
         .filter(r => !gFilter || String(r.Gudang || "") === gFilter)
@@ -1785,7 +1771,7 @@
         itemFreq[name] = (itemFreq[name] || 0) + 1;
       });
       const topItems = Object.entries(itemFreq).sort((a, b) => b[1] - a[1]).slice(0, 7);
-      document.getElementById("topItemHint").textContent = scaleMode === "logarithmic" ? "Skala Logaritmik" : "Frekuensi LOG_SELISIH";
+      document.getElementById("topItemHint").textContent = "Frekuensi LOG_SELISIH";
       destroyChart("chartTopItems");
       const itemCtx = document.getElementById("chartTopItems");
       if (itemCtx && typeof Chart !== "undefined") {
@@ -1798,25 +1784,11 @@
           options: {
             indexAxis: "y", responsive: true, maintainAspectRatio: false,
             scales: {
-              x: { type: scaleMode === "logarithmic" ? "logarithmic" : "linear", ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+              x: { type: "linear", ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
               y: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
             },
             plugins: { legend: { display: false } }
           }
-        });
-      }
-
-      const zeroCount = selisihFiltered.filter(r => Number(r.Selisih) === 0).length;
-      destroyChart("chartSelisihType");
-      const selCtx = document.getElementById("chartSelisihType");
-      if (selCtx && typeof Chart !== "undefined") {
-        charts["chartSelisihType"] = new Chart(selCtx, {
-          type: "doughnut",
-          data: {
-            labels: ["Lebih (+)", "Kurang (-)", "Nol (0)"],
-            datasets: [{ data: [posCount, negCount, zeroCount], backgroundColor: ["#14b8a6", "#ef4444", "#64748b"], borderWidth: 0 }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 10 } } } }
         });
       }
 
@@ -1835,7 +1807,7 @@
           options: {
             responsive: true, maintainAspectRatio: false,
             scales: {
-              y: { type: scaleMode === "logarithmic" ? "logarithmic" : "linear", beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+              y: { type: "linear", beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
               x: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } }
             },
             plugins: { legend: { display: false } }
@@ -1844,7 +1816,7 @@
       }
 
       const list = document.getElementById("masterLookupList");
-      if (list) list.innerHTML = master.slice(0, 500).map(r => `<option value="${esc(r.Item)}"></option>`).join("");
+      if (list) list.innerHTML = master.slice(0, 500).map(r => `<option value="${esc(getMasterItemName(r))}"></option>`).join("");
 
       renderPerformaGudang();
       renderJadwal();
