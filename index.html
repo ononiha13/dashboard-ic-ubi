@@ -410,7 +410,7 @@
           <button type="button" class="btn" id="subtabFpkBtn" onclick="switchPbFpkTab('fpk')">FPK</button>
         </div>
         <a class="btn btn-teal" id="btnOpenFormFpkPabrik" href="#" target="_blank" rel="noopener noreferrer">Form FPK Pabrik</a>
-        <a class="btn" id="btnOpenFormFpkHo" href="#" target="_blank" rel="noopener noreferrer" onclick="handleHoLinkClick(event)" title="Link FPK HO belum diisi">Form FPK HO (Belum Ada)</a>
+        <a class="btn" id="btnOpenFormFpkHo" href="https://docs.google.com/forms/d/e/1FAIpQLSfUFY5UHus2HfBBU4-d8pji1eURAhekva-fqQqKcMNFXgMlew/viewform" target="_blank" rel="noopener noreferrer" onclick="handleHoLinkClick(event)" title="Buka Form FPK HO">Form FPK HO</a>
       </div>
 
       <div class="kpi-grid-4">
@@ -685,7 +685,7 @@
       <label class="modal-label">Unit Form FPK</label>
       <select id="fpkUnit" class="field">
         <option value="Pabrik">Pabrik</option>
-        <option value="HO">HO (Link menyusul)</option>
+        <option value="HO">HO</option>
       </select>
       <label class="modal-label">Kronologi (Di-FPK karena apa)</label>
       <textarea id="fpkKronologi" class="field" rows="3"></textarea>
@@ -767,7 +767,7 @@
   <script>
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyJcvnwBtLa3TfoZcJsBDvrAq0gNTGQx7AndkSLwNaVFH17-VkXywVdej7M-mljMMMO/exec";
     const FPK_FORM_URL_PABRIK = "https://docs.google.com/forms/d/e/1FAIpQLSdammBVz-jzPdjmU7jk3HgRNLcZAPX2um6BBV10KEh3cv3dWQ/viewform";
-    const FPK_FORM_URL_HO = "";
+    const FPK_FORM_URL_HO = "https://docs.google.com/forms/d/e/1FAIpQLSfUFY5UHus2HfBBU4-d8pji1eURAhekva-fqQqKcMNFXgMlew/viewform";
     const GUDANG_LIST = [
       "PROD/Ecer 01", "SPBB/Retur 02", "FG/Retur 03", "FG/Ecer 04", "FG/Titip 05",
       "FG/Retur Pending 06", "SPPBB/Stock ( Sparepart )", "SPBB/Stock ( Bahan Baku + Gilingan )",
@@ -1398,6 +1398,7 @@
       if (hoBtn) {
         hoBtn.href = FPK_FORM_URL_HO || "#";
         hoBtn.textContent = FPK_FORM_URL_HO ? "Form FPK HO" : "Form FPK HO (Belum Ada)";
+        hoBtn.title = FPK_FORM_URL_HO ? "Buka Form FPK HO" : "Link FPK HO belum diisi";
       }
     }
 
