@@ -1033,6 +1033,20 @@
       const d = parseDateObj(v);
       return d ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : String(v ?? "");
     }
+    function roundNum(n, decimals = 2) {
+  const factor = Math.pow(10, decimals);
+  const num = Number(n);
+  return Number.isFinite(num) ? Math.round((num + Number.EPSILON) * factor) / factor : 0;
+}
+
+function formatSelisih(v) {
+  const num = Number(v);
+  if (!Number.isFinite(num)) return esc(v);
+  return roundNum(num, 2).toLocaleString("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
     function splitCodeAndName(raw) {
       const str = String(raw || "").trim();
       const m = str.match(/^\[([^\]]+)\]\s*(.+)$/);
@@ -1160,7 +1174,7 @@
             const sistem = parseExcelNum(pick(["Sistem", "Stok_Sistem", "Stok Sistem"]));
             const fisik = parseExcelNum(pick(["Fisik", "Stok_Fisik", "Stok Fisik"]));
             const ket = String(pick(["Keterangan", "Reason", "Ket"])).trim();
-            return { Product: product, Stok_Sistem: sistem, Stok_Fisik: fisik, Selisih: fisik - sistem, Keterangan: ket };
+            return { Product: product, Stok_Sistem: sistem, Stok_Fisik: fisik, Selisih: roundNum(fisik - sistem, 2), Keterangan: ket };
           }).filter(r => r.Product);
           document.getElementById("excelSummary").textContent = importedRows.length
             ? `${importedRows.length} baris siap diimport`
@@ -1243,7 +1257,7 @@
           msg.textContent = "Masukkan Total Item Opname (Manual).";
           return;
         }
-        rows = [{ Product: prod, Stok_Sistem: sis, Stok_Fisik: fis, Selisih: fis - sis, Keterangan: ket, Total_Item_Opname: totalItemOpname }];
+        rows = [{ Product: prod, Stok_Sistem: sis, Stok_Fisik: fis, Selisih: roundNum(fis - sis, 2), Keterangan: ket, Total_Item_Opname: totalItemOpname }];
       }
 
       if (!pin) { msg.textContent = "Masukkan PIN tim."; return; }
@@ -1607,7 +1621,7 @@
       const sq = (document.getElementById("selisihSearch").value || "").toLowerCase().trim();
       const sRows = (state.selisih || []).filter(r => (!sp || getRowMonthKey(r) === sp) && (!sg || r.Gudang === sg) && (!sq || JSON.stringify(r).toLowerCase().includes(sq)));
       document.getElementById("selisihBody").innerHTML = sRows.length
-        ? sRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${esc(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
+        ? sRows.map(r => `<tr><td>${esc(formatRowPeriode(r))}</td><td>${esc(r.Gudang)}</td><td>${esc(r.Product)}</td><td>${esc(r.Stok_Sistem)}</td><td>${esc(r.Stok_Fisik)}</td><td>${formatSelisih(r.Selisih)}</td><td>${esc(r.Keterangan)}</td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">Tidak ada data</td></tr>`;
 
       const tp = document.getElementById("temuanPeriodeFilter").value;
